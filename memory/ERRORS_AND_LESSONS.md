@@ -62,6 +62,25 @@ Este arquivo funciona como a **memória aversiva** do projeto: registra falhas r
 
 ---
 
+### [ERR-006] `execute_luau` em Play Solo usa cache de `require()` separado da VM principal do Server
+- **Fase / Contexto:** Testes em runtime (`start_stop_play`) da Etapa 1 da Trilha B (`DataService`, `LoadoutService`, `FusionService`).
+- **O que aconteceu:** Durante `Play Solo`, `TrilhaBServerInit` carregou `DataService` e o perfil de `OnFreire` normalmente, mas ao chamar `require(ServerScriptService.Server.Services.DataService)` via `execute_luau` (`datamodel_type: "Server"`), `DataService.GetProfile(player)` retornou `nil`.
+- **Causa Raiz:** O `execute_luau` roda dentro da VM do plugin `sabuiltin_Assistant.rbxm` com cache próprio de `ModuleScript`s, distinto da VM dos scripts do jogo — embora ambos compartilhem o mesmo `DataModel` (`ReplicatedStorage.TrilhaBRemotes`, `RemoteFunction`s, etc.).
+- **Regra Preventiva:**
+  - Nunca assumir que um serviço do servidor não inicializou só porque `execute_luau` leu estado vazio em módulo singleton; conferir `get_console_output` e testar o servidor real chamando `RemoteEvent`/`RemoteFunction` a partir de `execute_luau` (`datamodel_type: "Client"`).
+  - Ao rodar testes unitários em `execute_luau` (`Server`), não invocar `.Init()` se isso sobrescrever callbacks `OnServerInvoke` já registrados pelo servidor real no `DataModel`.
+
+---
+
+### [ERR-007] Retries de `DataStoreService` em Studio sem API Services atrasam carregamento inicial (`1.2s`)
+- **Fase / Contexto:** Teste inicial de `DataService.LoadProfile` em Play Solo sem *API Services* habilitados no Place.
+- **O que aconteceu:** `DataStoreService:GetDataStore()` teve sucesso mesmo com APIs desabilitadas, e `:GetAsync()` falhou com `StudioAccessToApisNotAllowed`, disparando 3 tentativas com backoff exponencial antes de ativar o fallback em memória.
+- **Causa Raiz:** O `withRetry` tratava `StudioAccessToApisNotAllowed` como erro transitório de rede.
+- **Regra Preventiva:**
+  - Quando `RunService:IsStudio()` e o erro contiver `StudioAccessToApisNotAllowed`, interromper retries imediatamente na 1ª falha e acionar o fallback em memória para manter o Play Solo instantâneo.
+
+---
+
 ## Modelo para Novos Registros
 
 ```markdown

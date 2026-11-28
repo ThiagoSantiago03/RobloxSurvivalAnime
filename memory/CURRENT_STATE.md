@@ -1,7 +1,7 @@
 # CURRENT_STATE.md — Memória de Trabalho (Estado Atual do Projeto)
 
 **Última atualização:** `2026-11-28`  
-**Place Roblox Studio:** `Sobrevivência de Anime` (`placeId`: `99560341100249` | `universeId`: `10779473165` | `studio_id`: `974c9ddc-5a0a-48e8-9374-a50d1716169e`)  
+**Place Roblox Studio:** `Sobrevivência de Anime` (`placeId`: `99560341100249` | `universeId`: `10779473165` | `studio_id`: `974c9ddc-5a0a-48e8-9374-a50d1716169e` / Trilha B: `c7fc0d12-6a26-43c2-8026-67187c6d65bc`)  
 **URL ao Vivo (Cloudflare):** `https://roblox-survival-anime.contatoplataformadelta.workers.dev`  
 **Repositório GitHub:** `https://github.com/ThiagoSantiago03/RobloxSurvivalAnime`
 
@@ -27,7 +27,15 @@
 - `memory/` — Criada com os 6 módulos cognitivos (`BRAIN_INDEX.md`, `CURRENT_STATE.md`, `LOCKED_MODULES.md`, `ERRORS_AND_LESSONS.md`, `SUCCESS_PATTERNS.md`, `DECISIONS_LOG.md`).
 - `docs/` (`ROADMAP.md` com Fases 0–6 e bloqueadores `OPEN-002`..`OPEN-004`; `PROJECT_STRUCTURE.md` com mapa do workspace, serviços do Studio e futura árvore `src/`; `TEAM_WORKFLOW.md` com divisão sem conflito entre 2 devs + Team Create) — Criado em `2026-11-28` e verificado em disco.
 - `.agents/` (`AGENTS_ROSTER.md` + 7 skills em `.agents/skills/*/SKILL.md`: `agente-memoria-arquiteto`, `agente-mapa-arenas-3d`, `agente-combate-waves`, `agente-cartas-gacha`, `agente-economia-monetizacao`, `agente-ui-ux-roblox`, `agente-qa-studio`) — Criado em `2026-11-28` (`#8`) e verificado em disco.
-- `src/` (código Luau do jogo) — **Ainda não iniciado.** Aguarda conclusão do planejamento, inventário do Studio e respostas do Administrador para os bloqueadores em aberto.
+- `src/` (código Luau do jogo) — **Iniciado (Trilha B — Etapa 1 implementada em `2026-11-28`):**
+  - `src/ReplicatedStorage/Shared/Config/RarityConfig.luau` — Motor de 15 raridades (`DEC-018`) usando as fórmulas de dano/cooldown alinhadas ao `StarterLoadoutProvider` (Trilha A) e placeholders para Tiers 2..15 pendentes de `OPEN-002`.
+  - `src/ReplicatedStorage/Shared/Config/CardCatalog.luau` — Catálogo inicial com os 5 personagens demonstrativos (`goku`, `naruto`, `luffy`, `gojo`, `tanjiro`) e `BuildSkillSlot` compatível com `GameTypes.CardSkillSlot` (pronto para escalar até 50).
+  - `src/ReplicatedStorage/Shared/Network/TrilhaBRemotes.luau` — Pasta dedicada `ReplicatedStorage.TrilhaBRemotes` (`ProfileUpdated`, `IndexUnlockedNotice`, `GetProfileSnapshot`, `EquipCard`, `UnequipSlot`, `FuseCards`) sem colidir com `Remotes.luau` (Trilha A).
+  - `src/ServerScriptService/Server/Services/DataService.luau` — Persistência `DataStore` (`SobrevivenciaDeAnime_Profiles_v1`) com `UpdateAsync`, retry + fallback imediato em Studio (`StudioAccessToApisNotAllowed`), `BindToClose`, auto-save e garantia anti-Rebirth (`REBIRTH_ENABLED == false`).
+  - `src/ServerScriptService/Server/Services/IndexService.luau` — Registro e consulta de desbloqueios `<cardId>:<rarityTier>`.
+  - `src/ServerScriptService/Server/Services/LoadoutService.luau` — Gerencia até 5 slots livres (sem trava por franquia, `DEC-007`) e integra automaticamente na ponte `StarterLoadoutProvider.RegisterExternalProvider`.
+  - `src/ServerScriptService/Server/Services/FusionService.luau` — Fusão atômica `3 → 1` no servidor com prioridade para cópias não equipadas, promoção segura de slot equipado e desbloqueio no Index.
+  - `src/ServerScriptService/Server/TrilhaBServerInit.server.luau` — Bootstrap idempotente dos serviços da Etapa 1 da Trilha B.
 
 ---
 
@@ -44,17 +52,20 @@
 - **Place:** `Sobrevivência de Anime`
 - **Place ID:** `99560341100249`
 - **Universe ID:** `10779473165`
-- **Studio ID:** `974c9ddc-5a0a-48e8-9374-a50d1716169e`
-- **Sessão Inspecionada (`2026-11-28`, `#10`):** `Mode: Edit` | `persistedToCloud: true` | usuário `Sanntiag03` *(inspecionado pela sessão principal/coordenador via `Roblox_Studio` MCP; nota: workers isolados do swarm não possuem `call_mcp_tool` — ver `[ERR-005]`)*.
-- **Inventário Verificado dos Serviços:**
-  - **`Workspace`:** apenas template padrão (`Terrain`, `Baseplate` + `Texture`, `SpawnLocation` + `Decal`, `Camera`).
+- **Studio ID (sessão Trilha B):** `c7fc0d12-6a26-43c2-8026-67187c6d65bc` (versão salva `11`, `TeamCreate` com `Sanntiag03` e `OnFreire`)
+- **Inventário Verificado dos Serviços (`2026-11-28`, pós-Etapa 1 Trilha B):**
+  - **`Workspace`:** template padrão + `Workspace.Map` (`Bases`, `HubCentral`, `BossRushArena`, `BossRaidArena` criados pela Trilha A). *Nota: `CuboAzulTeste` de teste foi criado e removido.*
   - **`Lighting`:** template padrão (`Sky`, `SunRays`, `Atmosphere`, `Bloom`, `DepthOfField`).
-  - **`ReplicatedStorage`:** vazio (`0 BaseScript`, `0 ModuleScript`).
-  - **`ServerScriptService`:** vazio (`0 BaseScript`, `0 ModuleScript`).
-  - **`ServerStorage`:** vazio (`0 BaseScript`, `0 ModuleScript`).
+  - **`ReplicatedStorage.Shared`:**
+    - Trilha A (já presente no Studio): `Config/{GameConstants, WaveConfig, StarterLoadoutProvider}`, `Network/Remotes`, `Types/GameTypes`, `Utils/`.
+    - Trilha B (criado e salvo na versão 11): `Config/{RarityConfig, CardCatalog}`, `Network/TrilhaBRemotes`.
+  - **`ServerScriptService.Server`:** `TrilhaBServerInit` (`Script`) + `Services/{DataService, IndexService, LoadoutService, FusionService}`.
+  - **`ServerStorage`:** pastas base (`ServerConfig`, `Enemies/{Melee, Ranged}`, `Bosses/{WaveBosses, RaidBosses}`) criadas pela Trilha A.
   - **`StarterGui`:** vazio (`0 BaseScript`, `0 ModuleScript`).
-  - **`StarterPlayerScripts` e `StarterCharacterScripts`:** vazios (`0 BaseScript`, `0 ModuleScript`).
-- **Resumo do Estado no Studio:** Place limpo em template Baseplate padrão, pronto para construção do zero seguindo o `ROADMAP.md` após o aval do Administrador (respeitando as instâncias existentes listadas em `memory/LOCKED_MODULES.md`).
+  - **`StarterPlayerScripts`:** pasta `Client/Controllers` criada pela Trilha A (`0` scripts ainda).
+- **Verificação em Runtime (`start_stop_play` em `2026-11-28`):**
+  - `TrilhaBServerInit` inicializou sem erros no servidor; `Client` invocou `TrilhaBRemotes` (`GetProfileSnapshot`, `EquipCard`, `UnequipSlot`, `FuseCards`) com resposta limpa do servidor ao vivo (`Gold=0, Cards=0`).
+  - Bateria unitária via `execute_luau` (`Server`) validou `RarityConfig` (15 tiers), `CardCatalog` (5 cartas), fallback `StarterLoadoutProvider`, swap de slots, fusão `3 → 1` (`naruto` T1 → T2), promoção de slot, trava de cópias insuficientes/tier máximo e contagem do Index (`3/75`).
 
 ---
 
@@ -67,5 +78,5 @@
 4. **`OPEN-004` (Pendente):** Premiação exata do Leaderboard (Top 3/5) e da Boss Raid cooperativa (5 jogadores).
 
 ### Próximos Passos Operacionais Imediatos
-1. Confirmar com o Administrador se podemos **destravar e atualizar `GDD.md` / `arquitetura_jogo.html`** com `DEC-016`, `DEC-017` e `DEC-018`.
-2. Confirmar início da **Fase 0 / Fase 1** no Place `Sobrevivência de Anime` (`src/` + pastas no Studio + 8 Bases Amplas e Hub Central).
+1. **Trilha B — Próximas etapas:** Definir `OPEN-002` (nomes das ~15 raridades, drop rates e Pity) para implementar `PackGachaService`, `EconomyService` (ouro por abate + 2x Ouro) e `RunShopService` / `LevelUpDraftGui` (`DEC-016`), além da UI de Loadout/Index/Fusão.
+2. **Alinhamento Trilha A ↔ Trilha B:** Trilha A pode subir seus scripts já presentes no Studio (`GameConstants`, `WaveConfig`, `StarterLoadoutProvider`, `Remotes`, `GameTypes`) para o GitHub; `LoadoutService` já está conectado automaticamente ao `StarterLoadoutProvider.RegisterExternalProvider`.
