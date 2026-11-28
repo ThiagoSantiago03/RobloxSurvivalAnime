@@ -75,11 +75,12 @@ function TradingController.Init()
 	modalConstraint.Parent = modal
 
 	local header = UITheme.CreateFrame(modal, UDim2.fromScale(0.96, 0.115), UDim2.fromScale(0.02, 0.02), UITheme.Colors.BgDeep, 10)
-	UITheme.CreateLabel(header, "Trocas Seguras", UDim2.fromScale(0.28, 0.78), UDim2.fromScale(0.02, 0.11), UITheme.Colors.AccentCyan, 18, true).TextXAlignment = Enum.TextXAlignment.Left
+	UITheme.CreateLabel(header, "Trocas Seguras", UDim2.fromScale(0.24, 0.78), UDim2.fromScale(0.015, 0.11), UITheme.Colors.AccentCyan, 17, true).TextXAlignment = Enum.TextXAlignment.Left
 
-	local tokensLbl = UITheme.CreateLabel(header, "Tokens: 0", UDim2.fromScale(0.22, 0.78), UDim2.fromScale(0.31, 0.11), UITheme.Colors.AccentGold, 15, true)
-	local buyTokenBtn = UITheme.CreateButton(header, `Comprar Token ({TradingConfig.TOKEN_GOLD_COST} Ouro)`, UDim2.fromScale(0.28, 0.74), UDim2.fromScale(0.54, 0.13), UITheme.Colors.AccentGold, 12, 8)
+	local tokensLbl = UITheme.CreateLabel(header, "Tokens: 0", UDim2.fromScale(0.16, 0.78), UDim2.fromScale(0.26, 0.11), UITheme.Colors.AccentGold, 15, true)
+	local buyTokenBtn = UITheme.CreateButton(header, `Token ({TradingConfig.TOKEN_GOLD_COST} Ouro)`, UDim2.fromScale(0.22, 0.74), UDim2.fromScale(0.425, 0.13), UITheme.Colors.AccentGold, 11, 8)
 	buyTokenBtn.TextColor3 = UITheme.Colors.BgDeep
+	local buyTokenRobuxBtn = UITheme.CreateButton(header, "Token (Robux)", UDim2.fromScale(0.18, 0.74), UDim2.fromScale(0.655, 0.13), UITheme.Colors.AccentPurple, 11, 8)
 	local closeBtn = UITheme.CreateButton(header, "X Fechar", UDim2.fromScale(0.14, 0.74), UDim2.fromScale(0.845, 0.13), UITheme.Colors.AccentRed, 13, 8)
 
 	local statusLbl = UITheme.CreateLabel(modal, "Toda troca exige 1 Token de Troca de cada jogador.", UDim2.fromScale(0.94, 0.06), UDim2.fromScale(0.03, 0.145), UITheme.Colors.TextMuted, 13, true)
@@ -263,6 +264,11 @@ function TradingController.Init()
 	buyTokenBtn.MouseButton1Click:Connect(function()
 		local _, res = invokeSafely("BuyTradeTokenWithGold")
 		setStatus(res.message or "Atualizado", if res.success then UITheme.Colors.AccentGreen else UITheme.Colors.AccentRed)
+	end)
+
+	buyTokenRobuxBtn.MouseButton1Click:Connect(function()
+		local ok, msg = UIController.PromptRobuxPurchase("trade_token_1x")
+		setStatus(msg, if ok then UITheme.Colors.AccentPurple else UITheme.Colors.AccentGold)
 	end)
 
 	closeBtn.MouseButton1Click:Connect(function()

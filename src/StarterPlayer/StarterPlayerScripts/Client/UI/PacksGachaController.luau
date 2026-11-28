@@ -234,13 +234,25 @@ function PacksGachaController.Init()
 		false
 	).TextXAlignment = Enum.TextXAlignment.Left
 
+	local ultPack = PackConfig.GetPack("ultimate")
+	local ultPrice = if ultPack then ultPack.robuxPrice else 149
+	local ultimateBuyBtn = UITheme.CreateButton(
+		ultimateCard,
+		`Comprar ({ultPrice} R$)`,
+		UDim2.fromScale(0.56, 0.32),
+		UDim2.fromScale(0.04, 0.62),
+		UITheme.Colors.AccentPurple,
+		13,
+		8
+	)
+
 	local ultimateBtn = UITheme.CreateButton(
 		ultimateCard,
-		"Robux na Fase 4\n(Ver Chances)",
-		UDim2.fromScale(0.92, 0.32),
-		UDim2.fromScale(0.04, 0.62),
+		"Chances %",
+		UDim2.fromScale(0.32, 0.32),
+		UDim2.fromScale(0.64, 0.62),
 		UITheme.Colors.BgPanel,
-		13,
+		12,
 		8
 	)
 
@@ -382,13 +394,42 @@ function PacksGachaController.Init()
 		renderBottom()
 	end)
 
+	ultimateBuyBtn.MouseButton1Click:Connect(function()
+		local ok, msg = UIController.PromptRobuxPurchase("ultimate_1x")
+		statusLbl.Text = msg
+		statusLbl.TextColor3 = if ok then UITheme.Colors.AccentPurple else UITheme.Colors.AccentGold
+	end)
+
 	ultimateBtn.MouseButton1Click:Connect(function()
-		ratesPackId = "ultimate"
-		showRates = true
-		ratesToggleBtn.Text = "Ver Cartas"
-		statusLbl.Text = "Chances do Pacote Ultimate exibidas abaixo (Robux na Fase 4 — MonetizationService)."
-		statusLbl.TextColor3 = UITheme.Colors.AccentPurple
+		if showRates and ratesPackId == "ultimate" then
+			showRates = false
+			ratesToggleBtn.Text = "Chances %"
+			statusLbl.Text = "Exibindo últimas cartas sorteadas."
+			statusLbl.TextColor3 = UITheme.Colors.TextMuted
+		else
+			ratesPackId = "ultimate"
+			showRates = true
+			ratesToggleBtn.Text = "Ver Cartas"
+			statusLbl.Text = "Chances do Pacote Ultimate exibidas abaixo (Tier 5 até Tier 15)."
+			statusLbl.TextColor3 = UITheme.Colors.AccentPurple
+		end
 		renderBottom()
+	end)
+
+	task.spawn(function()
+		TrilhaBRemotes.GetEvent("RobuxPurchaseCompleted").OnClientEvent:Connect(function(info: any)
+			if type(info) ~= "table" or info.productKey ~= "ultimate_1x" then
+				return
+			end
+			if type(info.payload) == "table" and type(info.payload.results) == "table" then
+				lastResults = info.payload.results
+				showRates = false
+				ratesToggleBtn.Text = "Chances %"
+			end
+			statusLbl.Text = info.message or "Pacote Ultimate entregue!"
+			statusLbl.TextColor3 = UITheme.Colors.AccentGreen
+			renderBottom()
+		end)
 	end)
 
 	closeBtn.MouseButton1Click:Connect(function()

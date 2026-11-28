@@ -16,6 +16,7 @@ local EVENT_NAMES = {
 	"StarterPackGranted",
 	"TradeSessionUpdated",
 	"LeaderboardUpdated",
+	"RobuxPurchaseCompleted",
 }
 
 local FUNCTION_NAMES = {
@@ -34,6 +35,7 @@ local FUNCTION_NAMES = {
 	"UpdateTradeOffer",
 	"SetTradeReady",
 	"CancelTrade",
+	"RequestRobuxPurchase",
 }
 
 local folder: Folder? = nil

@@ -200,11 +200,53 @@ function HubMenusController.Init()
 		setStatus(`{BattlePassConfig.SEASON_NAME} • Nível {currentTier}/{BattlePassConfig.MAX_TIER} ({xp} XP) • Status: {if isPrem then "PREMIUM" else "Grátis"}`, UITheme.Colors.AccentPurple)
 
 		local scroll = createListScroll(bodyFrame)
+
+		local hasDoubleGold = Players.LocalPlayer:GetAttribute("HasDoubleGoldPass") == true
+		local shopRow = UITheme.CreateFrame(scroll, UDim2.fromScale(0.98, 0.19), UDim2.fromScale(0, 0), UITheme.Colors.BgPanel, 10)
+		shopRow.LayoutOrder = 0
+		UITheme.AddStroke(shopRow, UITheme.Colors.AccentGold, 1.3, 0.2)
+
+		local premBuyBtn = UITheme.CreateButton(
+			shopRow,
+			if isPrem then "Passe Sazonal PREMIUM ATIVO" else "Desbloquear Passe Premium (Robux)",
+			UDim2.fromScale(0.47, 0.74),
+			UDim2.fromScale(0.02, 0.13),
+			if isPrem then UITheme.Colors.AccentGreen else UITheme.Colors.AccentPurple,
+			12,
+			8
+		)
+		if isPrem then
+			premBuyBtn.TextColor3 = UITheme.Colors.BgDeep
+		else
+			premBuyBtn.MouseButton1Click:Connect(function()
+				local ok, msg = UIController.PromptRobuxPurchase("battlepass_premium")
+				setStatus(msg, if ok then UITheme.Colors.AccentPurple else UITheme.Colors.AccentGold)
+			end)
+		end
+
+		local dgBuyBtn = UITheme.CreateButton(
+			shopRow,
+			if hasDoubleGold then "Gamepass 2x Ouro ATIVO (+100%)" else "Gamepass 2x Ouro (+100% Robux)",
+			UDim2.fromScale(0.47, 0.74),
+			UDim2.fromScale(0.51, 0.13),
+			if hasDoubleGold then UITheme.Colors.AccentGreen else UITheme.Colors.AccentGold,
+			12,
+			8
+		)
+		dgBuyBtn.TextColor3 = UITheme.Colors.BgDeep
+		if not hasDoubleGold then
+			dgBuyBtn.MouseButton1Click:Connect(function()
+				local ok, msg = UIController.PromptRobuxPurchase("double_gold_pass")
+				setStatus(msg, if ok then UITheme.Colors.AccentGold else UITheme.Colors.AccentCyan)
+			end)
+		end
+
 		for _, def in ipairs(BattlePassConfig.GetAllTiers()) do
 			local unlocked = (def.tier <= currentTier)
 			local key = tostring(def.tier)
 
 			local row = UITheme.CreateFrame(scroll, UDim2.fromScale(0.98, 0.22), UDim2.fromScale(0, 0), UITheme.Colors.BgCard, 10)
+			row.LayoutOrder = def.tier
 			UITheme.AddStroke(row, if unlocked then UITheme.Colors.AccentPurple else UITheme.Colors.StrokeSubtle, 1.4, 0.1)
 
 			UITheme.CreateLabel(row, `Nível {def.tier}`, UDim2.fromScale(0.14, 0.72), UDim2.fromScale(0.02, 0.14), if unlocked then UITheme.Colors.AccentGold else UITheme.Colors.TextMuted, 16, true)
@@ -317,6 +359,18 @@ function HubMenusController.Init()
 		if gui.Enabled and renderFn then
 			renderFn()
 		end
+	end)
+
+	task.spawn(function()
+		TrilhaBRemotes.GetEvent("RobuxPurchaseCompleted").OnClientEvent:Connect(function(info: any)
+			if type(info) ~= "table" then
+				return
+			end
+			if gui.Enabled and renderFn then
+				renderFn()
+			end
+			setStatus(info.message or "Compra Robux aplicada!", UITheme.Colors.AccentGreen)
+		end)
 	end)
 
 	task.spawn(function()

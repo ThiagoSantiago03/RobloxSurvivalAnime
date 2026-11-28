@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Estado Atual do Workspace Local (`d:\RobloxSurvivalAnime\`)
+## 1. Estado Atual do Workspace Local (`d:\Rogue like anime\` / `d:\RobloxSurvivalAnime\`)
 
 ### Artefatos Validados e Existentes na Raiz / Subpastas
 - `GDD.md` (`10.338` bytes) — Especificação oficial em 10 seções (status: `PRONTO / LOCKED`).
@@ -25,12 +25,18 @@
 - `README.md` e `.gitignore` — Guia de onboarding para parceiro/agentes externos e exclusão de cache local (`.wrangler/`, `_deploy/`, `.zip`).
 - `GEMINI.md` e `AGENTS.md` — Criados na raiz (sem YAML frontmatter, `< 24 KB`), aplicando boot obrigatório, regra de imutabilidade, pergunta antes de supor e atualização pós-trabalho.
 - `memory/` — Criada com os 6 módulos cognitivos (`BRAIN_INDEX.md`, `CURRENT_STATE.md`, `LOCKED_MODULES.md`, `ERRORS_AND_LESSONS.md`, `SUCCESS_PATTERNS.md`, `DECISIONS_LOG.md`).
-- `docs/` (`ROADMAP.md` com Fases 0–6 e bloqueadores `OPEN-002`..`OPEN-004`; `PROJECT_STRUCTURE.md` com mapa do workspace, serviços do Studio e futura árvore `src/`; `TEAM_WORKFLOW.md` com divisão sem conflito entre 2 devs + Team Create) — Criado em `2026-11-28` e verificado em disco.
-- `.agents/` (`AGENTS_ROSTER.md` + 7 skills em `.agents/skills/*/SKILL.md`: `agente-memoria-arquiteto`, `agente-mapa-arenas-3d`, `agente-combate-waves`, `agente-cartas-gacha`, `agente-economia-monetizacao`, `agente-ui-ux-roblox`, `agente-qa-studio`) — Criado em `2026-11-28` (`#8`) e verificado em disco.
-- `src/` (código Luau espelhado da Trilha A) — **Iniciado e sincronizado com o Studio (`2026-11-28`):**
-  - `src/ReplicatedStorage/Shared/`: `Config/{GameConstants, WaveConfig, StarterLoadoutProvider}.luau`, `Network/Remotes.luau`, `Types/GameTypes.luau`.
-  - `src/ServerScriptService/Server/`: `ServerMain.server.luau` + `Services/{BaseAllocationService, RunLevelService, EnemyAIService, BossService, AutoCastService, WaveManager}.luau`.
-  - `src/StarterPlayer/StarterPlayerScripts/Client/`: `ClientMain.client.luau` + `Controllers/{AutoCastVFXController, RunHUDController}.luau`.
+- `docs/` (`ROADMAP.md`, `PROJECT_STRUCTURE.md`, `TEAM_WORKFLOW.md`).
+- `.agents/` (`AGENTS_ROSTER.md` + 7 skills em `.agents/skills/*/SKILL.md`).
+- `src/` (código Luau unificado **Trilha A + Trilha B** e sincronizado com o Studio em `2026-11-28`):
+  - **Trilha A (Core, Mapa & Combate):**
+    - `src/ReplicatedStorage/Shared/`: `Config/{GameConstants, WaveConfig, StarterLoadoutProvider}.luau`, `Network/Remotes.luau`, `Types/GameTypes.luau`.
+    - `src/ServerScriptService/Server/`: `ServerMain.server.luau` + `Services/{BaseAllocationService, RunLevelService, EnemyAIService, BossService, AutoCastService, WaveManager}.luau`.
+    - `src/StarterPlayer/StarterPlayerScripts/Client/`: `ClientMain.client.luau` + `Controllers/{AutoCastVFXController, RunHUDController}.luau`.
+  - **Trilha B (Cartas, Pacotes, Economia, Meta-Jogo, Monetização & UI — Etapas 1–5):**
+    - `src/ReplicatedStorage/Shared/`: `Config/{RarityConfig, CardCatalog, EconomyConfig, PackConfig, DailyMissionsConfig, BattlePassConfig, TradingConfig}.luau`, `Network/TrilhaBRemotes.luau`.
+    - `src/ServerStorage/ServerConfig/DropTables.luau`.
+    - `src/ServerScriptService/Server/`: `TrilhaBServerInit.server.luau` + `Services/{DataService, EconomyService, IndexService, LoadoutService, FusionService, PackGachaService, BattlePassService, DailyMissionsService, LeaderboardService, TradingService, MonetizationService}.luau`.
+    - `src/StarterPlayer/StarterPlayerScripts/Client/`: `TrilhaBClientInit.client.luau` + `UI/{UITheme, UIController, ClientProfileState, RunHUDController, LevelUpDraftController, CardMenuController, PacksGachaController, HubMenusController, TradingController}.luau`.
 
 ---
 
@@ -44,31 +50,33 @@
 
 ## 3. Estado do Roblox Studio (`Sobrevivência de Anime`)
 
-- **Place:** `Sobrevivência de Anime`
-- **Place ID:** `99560341100249`
-- **Universe ID:** `10779473165`
-- **Studio ID:** `974c9ddc-5a0a-48e8-9374-a50d1716169e`
-- **Sessão Inspecionada & Testada em Playtest (`2026-11-28`):** `Mode: Edit` (retornado após Playtest) | `persistedToCloud: true` | usuário `Sanntiag03` *(Team Create ativo com contribuições paralelas de Trilha A e Trilha B).*
-- **Inventário Verificado dos Serviços após Fases 0–2 (Trilha A) + Trilha B:**
+- **Place:** `Sobrevivência de Anime` (`placeId`: `99560341100249` | `universeId`: `10779473165`)
+- **Sessão Trilha A:** `studio_id: 974c9ddc-5a0a-48e8-9374-a50d1716169e` (`Sanntiag03`)
+- **Sessão Trilha B:** `studio_id: c7fc0d12-6a26-43c2-8026-67187c6d65bc` (`Mode: Edit`, `persistedToCloud: true`, **versão salva `20`** no `TeamCreate`)
+- **Inventário Verificado dos Serviços após Integração Trilha A + Trilha B (Etapas 1–5):**
   - **`Workspace`:** Template preservado (`Terrain`, `Baseplate`, `SpawnLocation`, `Camera`) + **`Workspace.Map` construído**: `HubCentral` (`MercadinhoCentral`, `RoletaSazonal`, `LeaderboardMonument`, `PortalBossRush`, `PortalBossRaid` + 8 pontes), `Bases` (`Base_1..Base_8` amplas `120×120` com `ArenaFloor`, `ArenaBounds`, `PlayerSpawn`, `RunControlPad`, `BaseShopStand`, `OwnerSign`, `EnemySpawns` ×8 e `ActiveEnemies`), `BossRushArena` e `BossRaidArena`.
   - **`Lighting`:** Template padrão preservado (`Sky`, `SunRays`, `Atmosphere`, `Bloom`, `DepthOfField`).
-  - **`ReplicatedStorage.Shared`:** Trilha A (`GameConstants`, `WaveConfig`, `StarterLoadoutProvider`, `Remotes`, `GameTypes`) + Trilha B (`RarityConfig`, `CardCatalog`, `EconomyConfig`, `TrilhaBRemotes`).
-  - **`ServerScriptService.Server`:** `ServerMain` + `TrilhaBServerInit` e Services (`BaseAllocationService`, `RunLevelService`, `EnemyAIService`, `BossService`, `AutoCastService`, `WaveManager`, `DataService`, `EconomyService`, `IndexService`, `LoadoutService`, `FusionService`, `PackGachaService`).
-  - **`ServerStorage`:** Templates leves criados em `Enemies/Melee/ShadowOniMelee`, `Enemies/Ranged/VoidCasterRanged` e `Bosses/WaveBosses/OverlordBoss`.
-  - **`StarterPlayer.StarterPlayerScripts.Client`:** `ClientMain` (`AutoCastVFXController`, `RunHUDController` → `TrilhaAHUD`) + `TrilhaBClientInit` (`UI/*` → `TrilhaBCardsDock`, `LevelUpDraftController`, `CardMenuController`, `PacksGachaController`).
-  - **Resultado do Playtest em Runtime (`start_stop_play`):** `BASE_ATTR=1`, `HAS_A=true`, `HAS_B=true`, `ENEMIES_IN_BASE1=5`, `TOTAL_GOLD=5`, `TOP_HUD=Base 1 • Wave 1 | 18s | Inimigos: 5/8`, **0 erros vermelhos** no `get_console_output`. *(Nota: `BossService` Wave 10 e múltiplos níveis AFK implementados no código, ainda não testados em wave 10 ao vivo; `screen_capture` capturou quadro cinza-escuro por janela sem foco — ver `[ERR-007]`.)*
+  - **`ReplicatedStorage.Shared`:** Trilha A (`GameConstants`, `WaveConfig`, `StarterLoadoutProvider`, `Remotes`, `GameTypes`) + Trilha B (`RarityConfig`, `CardCatalog`, `EconomyConfig`, `PackConfig`, `DailyMissionsConfig`, `BattlePassConfig`, `TradingConfig`, `TrilhaBRemotes`).
+  - **`ServerScriptService.Server`:** `ServerMain` + `TrilhaBServerInit` e 17 módulos em `Services/` (6 Trilha A + 11 Trilha B, incluindo `MonetizationService`).
+  - **`ServerStorage`:** Templates leves em `Enemies/Melee/ShadowOniMelee`, `Enemies/Ranged/VoidCasterRanged`, `Bosses/WaveBosses/OverlordBoss` e `ServerConfig/DropTables`.
+  - **`StarterPlayer.StarterPlayerScripts.Client`:** `ClientMain` (`AutoCastVFXController`, `RunHUDController` → `TrilhaAHUD`) + `TrilhaBClientInit` (`UI/*` → `TrilhaBCardsDock`, `LevelUpDraftController`, `CardMenuController`, `PacksGachaController`, `HubMenusController`, `TradingController`).
+- **Verificação Integrada em Runtime (`start_stop_play` em `2026-11-28`, pré-save `v20`):**
+  - **Console sem erros de script:** `[ServerMain] ... inicializado`, `[TrilhaB] Todos os serviços inicializados (Etapas 1–5: Cartas, Pacotes, Economia, Passe, Missões, Ranking, Trading, Monetização).`, `[ClientMain]` e `[TrilhaB] UI do cliente inicializada`.
+  - **Integração Ao Vivo Trilha A × Trilha B (Wave 1):** `AutoCastService` (consumindo loadout via `StarterLoadoutProvider`) combateu inimigos na `Base_1` (`ActiveEnemies=6` → `4` abates), gerando `TotalGold=20`, `ProfileGold=20`, `MissionKills=4`, `Nv.2`, `BestWave=1` e `LeaderboardService Top1=FreireAura:W1`.
+  - **`MonetizationService.ProcessReceiptPayload`:** Validado com idempotência (`MONETIZATION_TESTS_PASSED | UltCardTier=5 | DupPrevented=true | IsPremium=true | Tokens=1 | Unknown=NotProcessedYet`) + validação de `RequestRobuxPurchase` (`ID = 0` aguardando publicação no Creator Hub).
+  - **Inspeção Visual (`screen_capture` + cliques via `user_mouse_input`):** `TrilhaBCardsDock` (`3x2`), `TradingGui` (`Trocas Seguras` + botões Ouro/Robux), `HubMenusGui` (`Missões Diárias`, `Passe Sazonal` com Passe Premium + Gamepass 2x Ouro, `Ranking`), `PacksGachaGui` (`Comprar (149 R$)` + `[NOVA!] Goku Elite`) e `CardMenuGui` (`Index da Coleção: 1 / 75`), todos sem sobreposição nem cortes.
 
 ---
 
 ## 4. Próximos Passos e Bloqueadores Abertos
 
 ### Bloqueadores de Decisão (ver `memory/DECISIONS_LOG.md`)
-1. **Resolvidos (`2026-11-28`):** `DEC-016` (XP por abate → Level-Up Draft entre waves com 3 opções, fila sequencial para múltiplos níveis e timer AFK aleatório), `DEC-017` (Câmera em 3ª pessoa padrão do Roblox) e `DEC-018` (~15 raridades por carta). *Pendente autorização do Admin para destravar e sincronizar `GDD.md` e `arquitetura_jogo.html`.*
-2. **`OPEN-002` (Parcial):** Nomes exatos das ~15 raridades, drop rates (%) e número exato do Pity.
+1. **Resolvidos (`2026-11-28`):** `DEC-016` (XP por abate → Level-Up Draft com fila + timer AFK), `DEC-017` (Câmera 3ª pessoa), `DEC-018` (~15 raridades) e `DEC-019` (15 raridades oficiais, pacotes Inicial/Comum/Ultimate, Pity 25/100 e 5 cartas base). *Pendente autorização do Admin para destravar e sincronizar `GDD.md` e `arquitetura_jogo.html`.*
+2. **`OPEN-002` (Restante):** Probabilidades (%) e intervalo do giro grátis da **Roleta Sazonal** (`SeasonalWheelService`) + lista oficial dos outros **45 personagens** até completar 50.
 3. **`OPEN-003` (Parcial):** Público-alvo, direção de arte e áudio (`GDD.md §1, §9`) — câmera já definida (`DEC-017`).
 4. **`OPEN-004` (Pendente):** Premiação exata do Leaderboard (Top 3/5) e da Boss Raid cooperativa (5 jogadores).
 
 ### Próximos Passos Operacionais Imediatos
-1. Validar no Studio com o Administrador (`Ctrl+S` / `save_place` quando quiser criar versão) e confirmar se trava Fases 0–1 como `PRONTO / LOCKED`.
-2. Testar em Playtest a **Wave 10 (Boss)**, fila de múltiplos Level-Ups + timer AFK (`12s`), e depois avançar Trilha A para **Boss Rush** e **Boss Raid (5 jogadores)**.
-3. Confirmar com o Administrador se podemos **destravar e atualizar `GDD.md` / `arquitetura_jogo.html`** com `DEC-016`, `DEC-017` e `DEC-018`.
+1. **Trilha B (Aguardando Admin):** Respostas de `OPEN-002` (Roleta Sazonal + 45 personagens) e `OPEN-004` (prêmios Top 3/5 e Raid) + IDs publicados no Creator Hub (`EconomyConfig`, `PackConfig`, `BattlePassConfig`, `TradingConfig`).
+2. **Trilha A (Endgame & Testes):** Testar em Playtest a **Wave 10 (Boss)**, fila de múltiplos Level-Ups + timer AFK (`12s`), e depois avançar para **Boss Rush** e **Boss Raid (5 jogadores)**.
+3. **Governança:** Confirmar com o Administrador se aprova travar os módulos concluídos em `memory/LOCKED_MODULES.md` e se podemos destravar/atualizar `GDD.md` e `arquitetura_jogo.html`.
