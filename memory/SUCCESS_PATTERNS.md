@@ -35,3 +35,8 @@ Este arquivo registra **técnicas, fluxos de trabalho e decisões arquiteturais*
 - **Contexto:** Governança entre Administrador e agentes de IA.
 - **Padrão:** Separar explicitamente artefatos `PRONTO / LOCKED` (`memory/LOCKED_MODULES.md`), registrar lacunas abertas antes da fase de implementação e exigir pergunta explícita ao Administrador sempre que faltar definição no GDD.
 - **Benefício:** Zero retrabalho por suposição errada e preservação total do que o Administrador já aprovou.
+
+### [SUC-007] Integração desacoplada Trilha A + Trilha B no Roblox Studio
+- **Contexto:** Trabalho paralelo entre os 2 desenvolvedores/agentes no mesmo Place (`Sobrevivência de Anime`).
+- **Padrão:** Trilha A usa `Remotes`, `StarterLoadoutProvider.RegisterExternalProvider(...)` e atributos (`TotalGold`, `BestWave`, `BaseIndex`); Trilha B usa `TrilhaBRemotes` separado, registra o loadout real no `StarterLoadoutProvider` e escuta `TotalGold`/`BestWave` no `EconomyService` sem editar os mesmos arquivos.
+- **Benefício:** Zero conflito de código entre equipes, compilação limpa no primeiro playtest conjunto e compatibilidade imediata de HUD (`TrilhaAHUD` + `TrilhaBCardsDock`).

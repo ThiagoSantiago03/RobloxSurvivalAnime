@@ -62,22 +62,21 @@ Este arquivo funciona como a **memória aversiva** do projeto: registra falhas r
 
 ---
 
-### [ERR-006] `execute_luau` em Play Solo usa cache de `require()` separado da VM principal do Server
-- **Fase / Contexto:** Testes em runtime (`start_stop_play`) da Etapa 1 da Trilha B (`DataService`, `LoadoutService`, `FusionService`).
-- **O que aconteceu:** Durante `Play Solo`, `TrilhaBServerInit` carregou `DataService` e o perfil de `OnFreire` normalmente, mas ao chamar `require(ServerScriptService.Server.Services.DataService)` via `execute_luau` (`datamodel_type: "Server"`), `DataService.GetProfile(player)` retornou `nil`.
-- **Causa Raiz:** O `execute_luau` roda dentro da VM do plugin `sabuiltin_Assistant.rbxm` com cache próprio de `ModuleScript`s, distinto da VM dos scripts do jogo — embora ambos compartilhem o mesmo `DataModel` (`ReplicatedStorage.TrilhaBRemotes`, `RemoteFunction`s, etc.).
+### [ERR-006] `execute_luau` em Playtest usa cache de módulos isolado de `ServerMain`
+- **Fase / Contexto:** Teste runtime da Trilha A (`start_stop_play` + `execute_luau` em `datamodel_type: "Server"`).
+- **O que aconteceu:** Chamar `require(Services.BaseAllocationService)` dentro de `execute_luau` retornou tabela vazia/não inicializada (`BASE=-1`), mesmo quando `ServerMain` já havia alocado a `Base_1` e teleportado o jogador para `(216, 4.7, 0)`.
+- **Causa Raiz:** `execute_luau` executa em ambiente/chunk separado do `ServerMain`, não compartilhando necessariamente o cache de módulos em memória do script principal.
 - **Regra Preventiva:**
-  - Nunca assumir que um serviço do servidor não inicializou só porque `execute_luau` leu estado vazio em módulo singleton; conferir `get_console_output` e testar o servidor real chamando `RemoteEvent`/`RemoteFunction` a partir de `execute_luau` (`datamodel_type: "Client"`).
-  - Ao rodar testes unitários em `execute_luau` (`Server`), não invocar `.Init()` se isso sobrescrever callbacks `OnServerInvoke` já registrados pelo servidor real no `DataModel`.
+  - Para testar fluxos ao vivo no Playtest via `execute_luau`, interagir pelas **interfaces públicas reais** (ex.: disparar `Remotes` no `datamodel_type: "Client"`, ler `Attributes` no `Player`, inspecionar `Workspace.Map.Bases.*.ActiveEnemies` e conferir `get_console_output`).
 
 ---
 
-### [ERR-007] Retries de `DataStoreService` em Studio sem API Services atrasam carregamento inicial (`1.2s`)
-- **Fase / Contexto:** Teste inicial de `DataService.LoadProfile` em Play Solo sem *API Services* habilitados no Place.
-- **O que aconteceu:** `DataStoreService:GetDataStore()` teve sucesso mesmo com APIs desabilitadas, e `:GetAsync()` falhou com `StudioAccessToApisNotAllowed`, disparando 3 tentativas com backoff exponencial antes de ativar o fallback em memória.
-- **Causa Raiz:** O `withRetry` tratava `StudioAccessToApisNotAllowed` como erro transitório de rede.
+### [ERR-007] `screen_capture` captura quadro escuro quando a janela do Studio está minimizada/sem foco
+- **Fase / Contexto:** Verificação visual de `Workspace.Map` via `screen_capture`.
+- **O que aconteceu:** Capturas retornaram imagem cinza-escura sólida apenas com o gizmo de orientação no canto superior direito.
+- **Causa Raiz:** Janela de viewport do Roblox Studio minimizada, sem foco gráfico ou oclusa no sistema operacional.
 - **Regra Preventiva:**
-  - Quando `RunService:IsStudio()` e o erro contiver `StudioAccessToApisNotAllowed`, interromper retries imediatamente na 1ª falha e acionar o fallback em memória para manter o Play Solo instantâneo.
+  - Nunca assumir que a geometria não existe baseado apenas em `screen_capture` escuro: validar via `search_game_tree`, coordenadas reais do jogador em Playtest (`CHAR_POS`) e solicitar janela do Studio visível/em foco quando precisar de inspeção visual por imagem.
 
 ---
 
