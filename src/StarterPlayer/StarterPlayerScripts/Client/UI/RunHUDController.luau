@@ -1,7 +1,7 @@
 --!strict
 -- RunHUDController.luau
--- Dock inferior direito da Trilha B (5 Slots Equipados + botões Cartas / Fusão 3->1 / Index).
--- Posicionado em X=0.31..0.98, Y=0.85..0.97 para complementar o TrilhaAHUD sem nenhuma sobreposição.
+-- Dock inferior direito da Trilha B (5 Slots Equipados + botões Cartas / Pacotes / Fusão 3->1 / Index).
+-- Posicionado em X=0.31..0.98, Y=0.84..0.97 para complementar o TrilhaAHUD sem nenhuma sobreposição.
 
 local Players = game:GetService("Players")
 
@@ -26,7 +26,7 @@ local function findInstanceByUid(inventory: { any }, uid: string): any?
 	return nil
 end
 
-function RunHUDController.Init(onOpenCardTab: (string) -> ())
+function RunHUDController.Init(onAction: (string) -> ())
 	if initialized then
 		return
 	end
@@ -47,13 +47,13 @@ function RunHUDController.Init(onOpenCardTab: (string) -> ())
 
 	local dockConstraint = Instance.new("UISizeConstraint")
 	dockConstraint.MinSize = Vector2.new(280, 58)
-	dockConstraint.MaxSize = Vector2.new(920, 112)
+	dockConstraint.MaxSize = Vector2.new(940, 112)
 	dockConstraint.Parent = bottomDock
 
 	-- 5 Slots equipados à esquerda do Dock
 	local slotsContainer = UITheme.CreateFrame(
 		bottomDock,
-		UDim2.fromScale(0.61, 0.84),
+		UDim2.fromScale(0.55, 0.84),
 		UDim2.fromScale(0.015, 0.08),
 		UITheme.Colors.BgDeep,
 		8
@@ -102,11 +102,11 @@ function RunHUDController.Init(onOpenCardTab: (string) -> ())
 		}
 	end
 
-	-- Botões de Cartas, Fusão e Index à direita do Dock
+	-- Botões de Cartas, Pacotes, Fusão e Index à direita do Dock
 	local actionsContainer = UITheme.CreateFrame(
 		bottomDock,
-		UDim2.fromScale(0.355, 0.84),
-		UDim2.fromScale(0.635, 0.08),
+		UDim2.fromScale(0.415, 0.84),
+		UDim2.fromScale(0.575, 0.08),
 		UITheme.Colors.BgDeep,
 		8
 	)
@@ -114,7 +114,7 @@ function RunHUDController.Init(onOpenCardTab: (string) -> ())
 
 	local actionsLayout = Instance.new("UIListLayout")
 	actionsLayout.FillDirection = Enum.FillDirection.Horizontal
-	actionsLayout.Padding = UDim.new(0.025, 0)
+	actionsLayout.Padding = UDim.new(0.02, 0)
 	actionsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 	actionsLayout.VerticalAlignment = Enum.VerticalAlignment.Center
 	actionsLayout.Parent = actionsContainer
@@ -122,43 +122,57 @@ function RunHUDController.Init(onOpenCardTab: (string) -> ())
 	local cardsBtn = UITheme.CreateButton(
 		actionsContainer,
 		"Cartas",
-		UDim2.fromScale(0.30, 0.90),
+		UDim2.fromScale(0.22, 0.90),
 		UDim2.fromScale(0, 0),
 		UITheme.Colors.AccentCyan,
-		14,
+		13,
 		8
 	)
 	cardsBtn.TextColor3 = UITheme.Colors.BgDeep
 
+	local packsBtn = UITheme.CreateButton(
+		actionsContainer,
+		"Pacotes",
+		UDim2.fromScale(0.24, 0.90),
+		UDim2.fromScale(0, 0),
+		UITheme.Colors.AccentGreen,
+		13,
+		8
+	)
+	packsBtn.TextColor3 = UITheme.Colors.BgDeep
+
 	local fusionBtn = UITheme.CreateButton(
 		actionsContainer,
 		"Fusão 3→1",
-		UDim2.fromScale(0.36, 0.90),
+		UDim2.fromScale(0.27, 0.90),
 		UDim2.fromScale(0, 0),
 		UITheme.Colors.AccentPurple,
-		14,
+		13,
 		8
 	)
 
 	local indexBtn = UITheme.CreateButton(
 		actionsContainer,
 		"Index",
-		UDim2.fromScale(0.28, 0.90),
+		UDim2.fromScale(0.21, 0.90),
 		UDim2.fromScale(0, 0),
 		UITheme.Colors.AccentGold,
-		14,
+		13,
 		8
 	)
 	indexBtn.TextColor3 = UITheme.Colors.BgDeep
 
 	cardsBtn.MouseButton1Click:Connect(function()
-		onOpenCardTab("Loadout")
+		onAction("Loadout")
+	end)
+	packsBtn.MouseButton1Click:Connect(function()
+		onAction("Packs")
 	end)
 	fusionBtn.MouseButton1Click:Connect(function()
-		onOpenCardTab("Fusion")
+		onAction("Fusion")
 	end)
 	indexBtn.MouseButton1Click:Connect(function()
-		onOpenCardTab("Index")
+		onAction("Index")
 	end)
 
 	-- Limpa eventual RunHUD antigo se existir

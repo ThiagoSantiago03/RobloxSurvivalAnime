@@ -27,24 +27,24 @@
 - `memory/` — Criada com os 6 módulos cognitivos (`BRAIN_INDEX.md`, `CURRENT_STATE.md`, `LOCKED_MODULES.md`, `ERRORS_AND_LESSONS.md`, `SUCCESS_PATTERNS.md`, `DECISIONS_LOG.md`).
 - `docs/` (`ROADMAP.md` com Fases 0–6 e bloqueadores `OPEN-002`..`OPEN-004`; `PROJECT_STRUCTURE.md` com mapa do workspace, serviços do Studio e futura árvore `src/`; `TEAM_WORKFLOW.md` com divisão sem conflito entre 2 devs + Team Create) — Criado em `2026-11-28` e verificado em disco.
 - `.agents/` (`AGENTS_ROSTER.md` + 7 skills em `.agents/skills/*/SKILL.md`: `agente-memoria-arquiteto`, `agente-mapa-arenas-3d`, `agente-combate-waves`, `agente-cartas-gacha`, `agente-economia-monetizacao`, `agente-ui-ux-roblox`, `agente-qa-studio`) — Criado em `2026-11-28` (`#8`) e verificado em disco.
-- `src/` (código Luau da Trilha B — Etapa 1 + Etapa 2 Economia + UI Base implementados em `2026-11-28`):
+- `src/` (código Luau da Trilha B — Etapas 1, 2 Economia e 3 Cartas/Pacotes concluídas em `2026-11-28`):
   - **Shared Configs & Network:**
-    - `src/ReplicatedStorage/Shared/Config/RarityConfig.luau` — Motor de 15 raridades (`DEC-018`) alinhado ao `StarterLoadoutProvider` (placeholders Tiers 2..15 pendentes de `OPEN-002`).
-    - `src/ReplicatedStorage/Shared/Config/CardCatalog.luau` — Catálogo inicial com os 5 personagens demonstrativos (`goku`, `naruto`, `luffy`, `gojo`, `tanjiro`); `BuildSkillSlot` retorna stats base (Tier 1) para o `AutoCastService` (Trilha A) aplicar o multiplicador de raridade sem duplicação.
+    - `src/ReplicatedStorage/Shared/Config/RarityConfig.luau` — 15 raridades oficiais (`DEC-018` / `DEC-019`: `Comum` até `Transcendente`) com fórmula de dano/cooldown alinhada ao `StarterLoadoutProvider`.
+    - `src/ReplicatedStorage/Shared/Config/CardCatalog.luau` — Catálogo inicial com os 5 personagens demonstrativos (`goku`, `naruto`, `luffy`, `gojo`, `tanjiro`); `BuildSkillSlot` retorna stats base (Tier 1) para o `AutoCastService` (Trilha A).
     - `src/ReplicatedStorage/Shared/Config/EconomyConfig.luau` — Multiplicador Gamepass 2x Ouro (`2x`, referência `~100` Robux, ID `0` pendente de publicação).
-    - `src/ReplicatedStorage/Shared/Network/TrilhaBRemotes.luau` — Pasta dedicada `ReplicatedStorage.TrilhaBRemotes` (zero conflito com `Remotes.luau`).
+    - `src/ReplicatedStorage/Shared/Config/PackConfig.luau` — Pacote Inicial (grátis), Pacote Comum (`100 Ouro`, `1x/3x/10x`), Pacote Ultimate (`149 Robux`) e Pity `25` (`Elite+`) / `100` (`Mítico+`), validados com soma exata `10000` bps.
+    - `src/ReplicatedStorage/Shared/Network/TrilhaBRemotes.luau` — Pasta dedicada `ReplicatedStorage.TrilhaBRemotes` (`ProfileUpdated`, `IndexUnlockedNotice`, `StarterPackGranted`, `GetProfileSnapshot`, `EquipCard`, `UnequipSlot`, `FuseCards`, `ClaimStarterPack`, `BuyAndOpenPack`).
+  - **ServerStorage:**
+    - `src/ServerStorage/ServerConfig/DropTables.luau` — Rolagem autoritativa server-side com `Random.new()` e suporte a `minTierOverride` (Pity).
   - **Server Services (`ServerScriptService/Server/`):**
-    - `Services/DataService.luau` — Persistência `DataStore` (`SobrevivenciaDeAnime_Profiles_v1`) com `UpdateAsync`, fast-fallback em Studio (`Studio access to APIs is not allowed`), `BindToClose`, auto-save e garantia anti-Rebirth (`REBIRTH_ENABLED == false`).
-    - `Services/EconomyService.luau` — Ouro persistente, `SpendGold`, `AddGold`, `RecordWaveProgress`, Gamepass 2x Ouro (+100%) e ponte automática com os atributos `TotalGold` e `BestWave` da Trilha A (`RunLevelService` / `WaveManager`).
-    - `Services/IndexService.luau` — Registro e consulta de desbloqueios `<cardId>:<rarityTier>`.
-    - `Services/LoadoutService.luau` — 5 slots livres (`DEC-007`) conectados via `StarterLoadoutProvider.RegisterExternalProvider`.
-    - `Services/FusionService.luau` — Fusão atômica `3 → 1` no servidor com promoção segura de slot equipado e desbloqueio no Index.
-    - `TrilhaBServerInit.server.luau` — Bootstrap idempotente dos serviços da Trilha B.
+    - `Services/DataService.luau`, `Services/EconomyService.luau`, `Services/IndexService.luau`, `Services/LoadoutService.luau`, `Services/FusionService.luau`, `Services/PackGachaService.luau`
+    - `TrilhaBServerInit.server.luau` — Bootstrap idempotente dos 6 serviços da Trilha B.
   - **Client UI (`StarterPlayer/StarterPlayerScripts/Client/`):**
     - `UI/UITheme.luau`, `UI/UIController.luau`, `UI/ClientProfileState.luau`
-    - `UI/RunHUDController.luau` (`TrilhaBCardsDock` no canto inferior direito `X=0.31..0.98`, exibindo 5 slots + botões `Cartas`, `Fusão 3→1`, `Index` sem sobrepor o `TrilhaAHUD`).
-    - `UI/CardMenuController.luau` (`CardMenuGui` centralizado com abas `Loadout 5 Slots`, `Fusão 3→1` e `Index`).
-    - `UI/LevelUpDraftController.luau` (fallback automático caso `TrilhaAHUD` não exista).
+    - `UI/RunHUDController.luau` (`TrilhaBCardsDock`: 5 slots + botões `Cartas`, `Pacotes`, `Fusão 3→1`, `Index` sem sobrepor `TrilhaAHUD`).
+    - `UI/PacksGachaController.luau` (`PacksGachaGui`, Toast de Pacote Inicial, Multi-Open `1x/3x/10x`, visualização de Chances `%`, conexão com `MercadinhoCentral` no Hub e `BaseShopStand` da base alocada).
+    - `UI/CardMenuController.luau` (`CardMenuGui` centralizado: `Loadout`, `Fusão 3→1`, `Index`).
+    - `UI/LevelUpDraftController.luau` (fallback caso `TrilhaAHUD` não exista).
     - `TrilhaBClientInit.client.luau` — Bootstrap da UI da Trilha B.
 
 ---
@@ -62,32 +62,29 @@
 - **Place:** `Sobrevivência de Anime`
 - **Place ID:** `99560341100249`
 - **Universe ID:** `10779473165`
-- **Studio ID (sessão Trilha B):** `c7fc0d12-6a26-43c2-8026-67187c6d65bc` (versão salva `16`, `TeamCreate` com `Sanntiag03` e `OnFreire`)
-- **Inventário Verificado dos Serviços (`2026-11-28`, pós-Etapa 2 Economia + UI Base):**
+- **Studio ID (sessão Trilha B):** `c7fc0d12-6a26-43c2-8026-67187c6d65bc` (versão salva `18`, `TeamCreate` com `Sanntiag03` e `OnFreire`)
+- **Inventário Verificado dos Serviços (`2026-11-28`, pós-Etapa Pacotes & Gacha):**
   - **`Workspace`:** template padrão + `Workspace.Map` construído pela Trilha A (`Bases` Base_1..Base_8, `HubCentral`, `BossRushArena`, `BossRaidArena`).
   - **`Lighting`:** template padrão (`Sky`, `SunRays`, `Atmosphere`, `Bloom`, `DepthOfField`).
-  - **`ReplicatedStorage.Shared`:**
-    - Trilha A: `Config/{GameConstants, WaveConfig, StarterLoadoutProvider}`, `Network/Remotes`, `Types/GameTypes`, `Utils/`.
-    - Trilha B: `Config/{RarityConfig, CardCatalog, EconomyConfig}`, `Network/TrilhaBRemotes`.
-  - **`ServerScriptService.Server`:** `ServerMain` (Trilha A) + `TrilhaBServerInit` (Trilha B) + `Services/{BaseAllocationService, RunLevelService, EnemyAIService, BossService, AutoCastService, WaveManager, DataService, EconomyService, IndexService, LoadoutService, FusionService}`.
-  - **`ServerStorage`:** pastas base (`ServerConfig`, `Enemies/{Melee, Ranged}`, `Bosses/{WaveBosses, RaidBosses}`).
-  - **`StarterGui`:** vazio (UIs criadas dinamicamente em `Scale` pelos controladores de `Client/`).
-  - **`StarterPlayerScripts.Client`:** `ClientMain` + `Controllers/{AutoCastVFXController, RunHUDController}` (Trilha A) e `TrilhaBClientInit` + `UI/{UITheme, UIController, ClientProfileState, RunHUDController, LevelUpDraftController, CardMenuController}` (Trilha B).
+  - **`ReplicatedStorage.Shared`:** Trilha A (`GameConstants`, `WaveConfig`, `StarterLoadoutProvider`, `Remotes`, `GameTypes`) + Trilha B (`RarityConfig`, `CardCatalog`, `EconomyConfig`, `PackConfig`, `TrilhaBRemotes`).
+  - **`ServerScriptService.Server`:** `ServerMain` (Trilha A) + `TrilhaBServerInit` (Trilha B) + 12 módulos em `Services/` (6 da Trilha A + 6 da Trilha B).
+  - **`ServerStorage`:** `ServerConfig/DropTables` (Trilha B) + `Enemies` / `Bosses` (Trilha A).
+  - **`StarterGui`:** vazio (UIs responsivas `Scale` em `PlayerGui`).
+  - **`StarterPlayerScripts.Client`:** `ClientMain` + `Controllers/` (Trilha A) e `TrilhaBClientInit` + `UI/` (Trilha B).
 - **Verificação em Runtime (`start_stop_play` em `2026-11-28`):**
-  - `ServerMain` + `TrilhaBServerInit` + `ClientMain` + `TrilhaBClientInit` inicializaram juntos sem erros nem avisos de infinite yield; `DataService` acionou o fallback em memória na 1ª tentativa.
-  - `PlayerGui` exibiu `TrilhaAHUD` + `TrilhaBCardsDock` lado a lado sem sobreposição (`screen_capture`), clique via `user_mouse_input` no botão `Index` abriu `CardMenuGui` centralizado exibindo as 5 cartas (`0 / 75 variações desbloqueadas`).
-  - Bateria unitária de `EconomyService` & `CardCatalog.BuildSkillSlot` validou `2x Ouro` (`25` → `50`), `SpendGold`, `RecordWaveProgress` (`14`) e retorno dos stats base de `gojo` (`baseDamage = 32`).
+  - **Entrega automática do Pacote Inicial:** `StarterOk=true`, equipando automaticamente a 1ª carta no Slot 1 e exibindo no `PacksGachaGui` (`[NOVA!]`) e na dock `TrilhaBCardsDock`.
+  - **Stands do Mapa:** `Base_1.BaseShopStand` recebeu `ProximityPrompt` (`ActionText = "Abrir Pacotes"`) e `MercadinhoCentral.ProximityPrompt` conectado.
+  - **Bateria estatística & Pity (`execute_luau` Server):** 1.000 rolagens (`T1In1000=470`), Multi-Open `10x`, débito exato de ouro, Soft Pity `25` (`Tier >= 5` → `SoftTier=6`) e Hard Pity `100` (`Tier >= 8` → `HardTier=8`, reset para `0`) validados com `PACK_TESTS_PASSED`.
 
 ---
 
 ## 4. Próximos Passos e Bloqueadores Abertos
 
 ### Bloqueadores de Decisão (ver `memory/DECISIONS_LOG.md`)
-1. **Resolvidos (`2026-11-28`):** `DEC-016` (XP por abate → Level-Up Draft entre waves com 3 opções, fila sequencial para múltiplos níveis e timer AFK aleatório), `DEC-017` (Câmera em 3ª pessoa padrão do Roblox) e `DEC-018` (~15 raridades por carta). *Pendente autorização do Admin para destravar e sincronizar `GDD.md` e `arquitetura_jogo.html`.*
-2. **`OPEN-002` (Parcial):** Nomes exatos das ~15 raridades, drop rates (%) e número exato do Pity (+ lista final dos 50 personagens e preços em Ouro/Robux).
-3. **`OPEN-003` (Parcial):** Público-alvo, direção de arte e áudio (`GDD.md §1, §9`) — câmera já definida (`DEC-017`).
+1. **Resolvidos (`2026-11-28`):** `DEC-016` (XP + Level-Up Draft), `DEC-017` (câmera 3ª pessoa), `DEC-018` (15 raridades) e `DEC-019` (nomes das 15 raridades, Pacotes Inicial/Comum/Ultimate, Pity 25/100).
+2. **`OPEN-002` (Parcial):** Chances (%) da **Roleta Sazonal**, cooldown do giro grátis e expansão dos outros 45 personagens no `CardCatalog`.
+3. **`OPEN-003` (Parcial):** Público-alvo, direção de arte e áudio (`GDD.md §1, §9`).
 4. **`OPEN-004` (Pendente):** Premiação exata do Leaderboard (Top 3/5) e da Boss Raid cooperativa (5 jogadores).
 
-### Próximos Passos Operacionais Imediatos
-1. **Fechar `OPEN-002` com Admin/Parceiro:** Definir nomes dos 15 tiers, taxas (%) de drop dos pacotes/roleta, valor do Pity e preços em Ouro/Robux para implementar `PackGachaService` + `PacksGachaGui` + Mercado de Pacotes na base/Hub (`BasePackStand` e `PackShopNPC` já estão visíveis no mapa!).
-2. **Etapa 4 da Trilha B (não bloqueados por `OPEN-002`):** `DailyMissionsService`, `BattlePassService` (Grátis + Pago), `TradingService` (Tokens de Troca) e `LeaderboardService` (placar de maior wave).
+### Próximo Passo Sugerido (Etapa 4 — Trilha B)
+- Implementar sistemas não bloqueados da **Etapa 4**: `DailyMissionsService`, `BattlePassService` (Grátis + Pago), `TradingService` (com Tokens de Troca) e `LeaderboardService` (`OrderedDataStore` por maior wave) + UIs em `HubMenusGui` / `TradingGui` / `LeaderboardGui`.

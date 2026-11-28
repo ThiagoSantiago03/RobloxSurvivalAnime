@@ -1,6 +1,6 @@
 --!strict
 -- TrilhaBRemotes.luau
--- Contrato de rede exclusivo dos sistemas da Trilha B (Perfil, Loadout, Fusão, Index).
+-- Contrato de rede exclusivo dos sistemas da Trilha B (Perfil, Loadout, Fusão, Index, Pacotes).
 -- Usa uma pasta dedicada (ReplicatedStorage.TrilhaBRemotes) para zero colisão com Remotes.luau (Trilha A).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +13,7 @@ local FOLDER_NAME = "TrilhaBRemotes"
 local EVENT_NAMES = {
 	"ProfileUpdated",
 	"IndexUnlockedNotice",
+	"StarterPackGranted",
 }
 
 local FUNCTION_NAMES = {
@@ -20,6 +21,8 @@ local FUNCTION_NAMES = {
 	"EquipCard",
 	"UnequipSlot",
 	"FuseCards",
+	"ClaimStarterPack",
+	"BuyAndOpenPack",
 }
 
 local folder: Folder? = nil
