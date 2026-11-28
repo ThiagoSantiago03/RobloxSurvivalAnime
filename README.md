@@ -40,3 +40,5 @@ Ao abrir este repositório no **Antigravity** (ou passar o link para outro agent
 - **Imutabilidade (`PRONTO / LOCKED`):** Nunca altere, mova ou sobrescreva nada marcado como `LOCKED` em `memory/LOCKED_MODULES.md` sem autorização explícita do Administrador do Jogo (`Thiago Santiago`).
 - **Perguntar Antes de Chutar:** Qualquer dúvida de game design ou ponto marcado como `OPEN-*` em `memory/DECISIONS_LOG.md` deve ser perguntado ao Administrador antes de implementar.
 - **Zero Sobrescrita Entre Parceiros:** Cada desenvolvedor/agente atua apenas nas suas pastas e milestones atribuídos em [`docs/TEAM_WORKFLOW.md`](./docs/TEAM_WORKFLOW.md), usando branches separadas no Git e *Drafts* / scripts distintos no *Team Create* do Roblox Studio.
+
+<!-- LÉO ESTEVE AQUI -->
