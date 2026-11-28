@@ -1,6 +1,6 @@
 --!strict
 -- TrilhaBServerInit.server.luau
--- Inicialização automática e idempotente dos serviços da Trilha B (Cartas, Dados, Loadout, Index, Fusão).
+-- Inicialização automática e idempotente dos serviços da Trilha B (Cartas, Dados, Economia, Loadout, Index, Fusão).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -12,14 +12,16 @@ local Server = ServerScriptService:WaitForChild("Server")
 local Services = Server:WaitForChild("Services")
 
 local DataService = require(Services:WaitForChild("DataService"))
+local EconomyService = require(Services:WaitForChild("EconomyService"))
 local IndexService = require(Services:WaitForChild("IndexService"))
 local LoadoutService = require(Services:WaitForChild("LoadoutService"))
 local FusionService = require(Services:WaitForChild("FusionService"))
 
 TrilhaBRemotes.Init()
 DataService.Init()
+EconomyService.Init()
 IndexService.Init()
 LoadoutService.Init()
 FusionService.Init()
 
-print("[TrilhaB] Serviços da Etapa 1 inicializados (DataService, IndexService, LoadoutService, FusionService).")
+print("[TrilhaB] Serviços inicializados (DataService, EconomyService, IndexService, LoadoutService, FusionService).")

@@ -129,16 +129,13 @@ function CardCatalog.ComputeStats(cardId: string, rarityTier: number): (number?,
 	return scaledDamage, scaledCooldown
 end
 
--- Constrói o CardSkillSlot exatamente no formato esperado pela Trilha A (GameTypes.CardSkillSlot)
+-- Constrói o CardSkillSlot exatamente no formato esperado pela Trilha A (GameTypes.CardSkillSlot).
+-- IMPORTANTE: AutoCastService (Trilha A) aplica GetRarityDamageMultiplier e GetRarityCooldownFactor sobre baseDamage/cooldownSec,
+-- portanto este slot retorna os valores BASE (Tier 1) da carta para evitar multiplicação dupla.
 function CardCatalog.BuildSkillSlot(cardId: string, rarityTier: number): GameTypes.CardSkillSlot?
 	local def = BY_ID[cardId]
 	local rarity = RarityConfig.GetTier(rarityTier)
 	if not def or not rarity then
-		return nil
-	end
-
-	local scaledDamage, scaledCooldown = CardCatalog.ComputeStats(cardId, rarityTier)
-	if not scaledDamage or not scaledCooldown then
 		return nil
 	end
 
@@ -148,8 +145,8 @@ function CardCatalog.BuildSkillSlot(cardId: string, rarityTier: number): GameTyp
 		skillName = def.skillName,
 		rarityTier = rarity.tier,
 		attackStyle = def.attackStyle,
-		baseDamage = scaledDamage,
-		cooldownSec = scaledCooldown,
+		baseDamage = def.baseDamage,
+		cooldownSec = def.baseCooldownSec,
 		rangeStuds = def.rangeStuds,
 		aoeRadius = def.aoeRadius,
 		vfxColor = def.vfxColor,

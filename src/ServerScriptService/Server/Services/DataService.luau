@@ -49,6 +49,7 @@ export type PlayerProfile = {
 	dailyMissions: DailyMissionsState,
 	seasonalWheelLastFreeSpin: number,
 	hasStarterPack: boolean,
+	hasDoubleGoldPass: boolean,
 	processedReceipts: { [string]: boolean },
 }
 
@@ -109,6 +110,7 @@ local function createDefaultProfile(): PlayerProfile
 		},
 		seasonalWheelLastFreeSpin = 0,
 		hasStarterPack = false,
+		hasDoubleGoldPass = false,
 		processedReceipts = {},
 	}
 end
@@ -165,7 +167,10 @@ local function withRetry(operationName: string, fn: () -> any): (boolean, any)
 		end
 		lastErr = result
 		local errStr = tostring(lastErr)
-		if RunService:IsStudio() and string.find(errStr, "StudioAccessToApisNotAllowed", 1, true) then
+		if RunService:IsStudio() and (
+			string.find(errStr, "Studio access to APIs is not allowed", 1, true)
+			or string.find(errStr, "StudioAccessToApisNotAllowed", 1, true)
+		) then
 			return false, lastErr
 		end
 		if attempt < MAX_RETRIES then
