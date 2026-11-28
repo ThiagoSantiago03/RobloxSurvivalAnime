@@ -19,6 +19,11 @@ FusionService.REQUIRED_COPIES = 3
 
 local initialized = false
 local activeFusions: { [Player]: boolean } = {}
+local fusedCallbacks: { (Player, string, number) -> () } = {}
+
+function FusionService.OnCardFused(cb: (Player, string, number) -> ())
+	table.insert(fusedCallbacks, cb)
+end
 
 export type FusionResult = {
 	success: boolean,
@@ -140,6 +145,9 @@ function FusionService.FuseCards(player: Player, cardId: string, rarityTier: num
 		end)
 
 		IndexService.Unlock(player, cardId, nextTier)
+		for _, cb in ipairs(fusedCallbacks) do
+			task.spawn(cb, player, cardId, nextTier)
+		end
 
 		result = {
 			success = true,

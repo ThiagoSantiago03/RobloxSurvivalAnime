@@ -1,6 +1,6 @@
 --!strict
 -- RunHUDController.luau
--- Dock inferior direito da Trilha B (5 Slots Equipados + botões Cartas / Pacotes / Fusão 3->1 / Index).
+-- Dock inferior direito da Trilha B (5 Slots Equipados + grade 3x2 de menus Cartas / Pacotes / Fusão / Index / Passe & Rank / Trocas).
 -- Posicionado em X=0.31..0.98, Y=0.84..0.97 para complementar o TrilhaAHUD sem nenhuma sobreposição.
 
 local Players = game:GetService("Players")
@@ -34,11 +34,10 @@ function RunHUDController.Init(onAction: (string) -> ())
 
 	local gui = UITheme.CreateScreenGui("TrilhaBCardsDock", 6)
 
-	-- Dock Inferior Direito (complementa TrilhaAHUD que fica em X=0.02..0.29)
 	local bottomDock = UITheme.CreateFrame(
 		gui,
-		UDim2.fromScale(0.67, 0.13),
-		UDim2.fromScale(0.31, 0.84),
+		UDim2.fromScale(0.67, 0.135),
+		UDim2.fromScale(0.31, 0.835),
 		UITheme.Colors.BgPanel,
 		12
 	)
@@ -46,14 +45,14 @@ function RunHUDController.Init(onAction: (string) -> ())
 	UITheme.AddStroke(bottomDock, UITheme.Colors.StrokeSubtle, 1.5, 0.2)
 
 	local dockConstraint = Instance.new("UISizeConstraint")
-	dockConstraint.MinSize = Vector2.new(280, 58)
-	dockConstraint.MaxSize = Vector2.new(940, 112)
+	dockConstraint.MinSize = Vector2.new(280, 62)
+	dockConstraint.MaxSize = Vector2.new(960, 118)
 	dockConstraint.Parent = bottomDock
 
 	-- 5 Slots equipados à esquerda do Dock
 	local slotsContainer = UITheme.CreateFrame(
 		bottomDock,
-		UDim2.fromScale(0.55, 0.84),
+		UDim2.fromScale(0.54, 0.84),
 		UDim2.fromScale(0.015, 0.08),
 		UITheme.Colors.BgDeep,
 		8
@@ -102,80 +101,51 @@ function RunHUDController.Init(onAction: (string) -> ())
 		}
 	end
 
-	-- Botões de Cartas, Pacotes, Fusão e Index à direita do Dock
+	-- Grade 3x2 de botões à direita do Dock
 	local actionsContainer = UITheme.CreateFrame(
 		bottomDock,
-		UDim2.fromScale(0.415, 0.84),
-		UDim2.fromScale(0.575, 0.08),
+		UDim2.fromScale(0.425, 0.86),
+		UDim2.fromScale(0.565, 0.07),
 		UITheme.Colors.BgDeep,
 		8
 	)
 	actionsContainer.BackgroundTransparency = 1
 
-	local actionsLayout = Instance.new("UIListLayout")
-	actionsLayout.FillDirection = Enum.FillDirection.Horizontal
-	actionsLayout.Padding = UDim.new(0.02, 0)
-	actionsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-	actionsLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	actionsLayout.Parent = actionsContainer
+	local actionsGrid = Instance.new("UIGridLayout")
+	actionsGrid.CellSize = UDim2.fromScale(0.318, 0.46)
+	actionsGrid.CellPadding = UDim2.fromScale(0.022, 0.08)
+	actionsGrid.SortOrder = Enum.SortOrder.LayoutOrder
+	actionsGrid.Parent = actionsContainer
 
-	local cardsBtn = UITheme.CreateButton(
-		actionsContainer,
-		"Cartas",
-		UDim2.fromScale(0.22, 0.90),
-		UDim2.fromScale(0, 0),
-		UITheme.Colors.AccentCyan,
-		13,
-		8
-	)
-	cardsBtn.TextColor3 = UITheme.Colors.BgDeep
+	local buttonSpecs = {
+		{ text = "Cartas",     action = "Loadout",    bg = UITheme.Colors.AccentCyan,   darkText = true },
+		{ text = "Pacotes",    action = "Packs",      bg = UITheme.Colors.AccentGreen,  darkText = true },
+		{ text = "Fusão 3→1",  action = "Fusion",     bg = UITheme.Colors.AccentPurple, darkText = false },
+		{ text = "Index",      action = "Index",      bg = UITheme.Colors.AccentGold,   darkText = true },
+		{ text = "Passe/Rank", action = "Missions",   bg = UITheme.Colors.BgCardHover,  darkText = false },
+		{ text = "Trocas",     action = "Trading",    bg = UITheme.Colors.BgCard,       darkText = false },
+	}
 
-	local packsBtn = UITheme.CreateButton(
-		actionsContainer,
-		"Pacotes",
-		UDim2.fromScale(0.24, 0.90),
-		UDim2.fromScale(0, 0),
-		UITheme.Colors.AccentGreen,
-		13,
-		8
-	)
-	packsBtn.TextColor3 = UITheme.Colors.BgDeep
+	for idx, spec in ipairs(buttonSpecs) do
+		local btn = UITheme.CreateButton(
+			actionsContainer,
+			spec.text,
+			UDim2.fromScale(1, 1),
+			UDim2.fromScale(0, 0),
+			spec.bg,
+			12,
+			6
+		)
+		btn.LayoutOrder = idx
+		if spec.darkText then
+			btn.TextColor3 = UITheme.Colors.BgDeep
+		end
+		UITheme.AddStroke(btn, UITheme.Colors.StrokeSubtle, 1, 0.3)
+		btn.MouseButton1Click:Connect(function()
+			onAction(spec.action)
+		end)
+	end
 
-	local fusionBtn = UITheme.CreateButton(
-		actionsContainer,
-		"Fusão 3→1",
-		UDim2.fromScale(0.27, 0.90),
-		UDim2.fromScale(0, 0),
-		UITheme.Colors.AccentPurple,
-		13,
-		8
-	)
-
-	local indexBtn = UITheme.CreateButton(
-		actionsContainer,
-		"Index",
-		UDim2.fromScale(0.21, 0.90),
-		UDim2.fromScale(0, 0),
-		UITheme.Colors.AccentGold,
-		13,
-		8
-	)
-	indexBtn.TextColor3 = UITheme.Colors.BgDeep
-
-	cardsBtn.MouseButton1Click:Connect(function()
-		onAction("Loadout")
-	end)
-	packsBtn.MouseButton1Click:Connect(function()
-		onAction("Packs")
-	end)
-	fusionBtn.MouseButton1Click:Connect(function()
-		onAction("Fusion")
-	end)
-	indexBtn.MouseButton1Click:Connect(function()
-		onAction("Index")
-	end)
-
-	-- Limpa eventual RunHUD antigo se existir
 	local pg = Players.LocalPlayer:FindFirstChild("PlayerGui")
 	if pg then
 		local old = pg:FindFirstChild("RunHUD")
@@ -184,7 +154,6 @@ function RunHUDController.Init(onAction: (string) -> ())
 		end
 	end
 
-	-- Atualiza os 5 slots com base no perfil sincronizado da Trilha B
 	ClientProfileState.OnUpdated(function(snapshot)
 		local inv = snapshot.cardsInventory or {}
 		local equipped = snapshot.equippedLoadout or {}

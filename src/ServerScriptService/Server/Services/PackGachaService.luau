@@ -40,6 +40,11 @@ export type PackOpenResponse = {
 
 local initialized = false
 local activeOpens: { [Player]: boolean } = {}
+local openedCallbacks: { (Player, string, number) -> () } = {}
+
+function PackGachaService.OnPacksOpened(cb: (Player, string, number) -> ())
+	table.insert(openedCallbacks, cb)
+end
 
 local function rollSingleCardIntoProfile(
 	profile: DataService.PlayerProfile,
@@ -208,6 +213,9 @@ function PackGachaService.BuyAndOpenPack(player: Player, packId: string, count: 
 			results = results,
 			pityCount = profile.pityCounters.comum or 0,
 		}
+		for _, cb in ipairs(openedCallbacks) do
+			task.spawn(cb, player, packId, count)
+		end
 	end)
 
 	activeOpens[player] = nil
@@ -235,6 +243,10 @@ function PackGachaService.GrantPaidPack(player: Player, packId: string, count: n
 		end
 		return true
 	end)
+
+	for _, cb in ipairs(openedCallbacks) do
+		task.spawn(cb, player, packId, count)
+	end
 
 	return {
 		success = true,

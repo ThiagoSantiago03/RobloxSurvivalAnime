@@ -19,6 +19,49 @@ local lastSyncedGold: { [Player]: number } = {}
 local syncingGoldAttr: { [Player]: boolean } = {}
 local doubleGoldCache: { [Player]: boolean } = {}
 local playerConnections: { [Player]: { RBXScriptConnection } } = {}
+local bestWaveCallbacks: { (Player, number) -> () } = {}
+local killGoldCallbacks: { (Player, number) -> () } = {}
+
+function EconomyService.OnBestWaveRecorded(cb: (Player, number) -> ())
+	table.insert(bestWaveCallbacks, cb)
+end
+
+function EconomyService.OnKillGoldEarned(cb: (Player, number) -> ())
+	table.insert(killGoldCallbacks, cb)
+end
+
+function EconomyService.GetTradeTokens(player: Player): number
+	local profile = DataService.GetProfile(player)
+	return if profile then (profile.tradeTokens or 0) else 0
+end
+
+function EconomyService.AddTradeTokens(player: Player, amount: number): boolean
+	if type(amount) ~= "number" or amount <= 0 or math.floor(amount) ~= amount then
+		return false
+	end
+	return DataService.UpdateProfile(player, function(p)
+		p.tradeTokens = (p.tradeTokens or 0) + amount
+		return true
+	end)
+end
+
+function EconomyService.SpendTradeTokens(player: Player, amount: number): (boolean, string)
+	if type(amount) ~= "number" or amount <= 0 or math.floor(amount) ~= amount then
+		return false, "Quantidade de tokens inválida."
+	end
+	local profile = DataService.GetProfile(player)
+	if not profile then
+		return false, "Perfil não carregado."
+	end
+	if (profile.tradeTokens or 0) < amount then
+		return false, "Tokens de Troca insuficientes."
+	end
+	DataService.UpdateProfile(player, function(p)
+		p.tradeTokens -= amount
+		return true
+	end)
+	return true, "Token consumido."
+end
 
 local function setGoldAttributeSafe(player: Player, amount: number)
 	syncingGoldAttr[player] = true
@@ -122,6 +165,9 @@ function EconomyService.RecordWaveProgress(player: Player, waveNumber: number): 
 
 	if updated and player.Parent then
 		player:SetAttribute("BestWave", cleanWave)
+		for _, cb in ipairs(bestWaveCallbacks) do
+			task.spawn(cb, player, cleanWave)
+		end
 	end
 	return updated
 end
@@ -187,6 +233,10 @@ local function setupPlayerBridge(player: Player, profile: DataService.PlayerProf
 			setGoldAttributeSafe(player, finalTotal)
 		else
 			lastSyncedGold[player] = finalTotal
+		end
+
+		for _, cb in ipairs(killGoldCallbacks) do
+			task.spawn(cb, player, delta + bonus)
 		end
 	end))
 
