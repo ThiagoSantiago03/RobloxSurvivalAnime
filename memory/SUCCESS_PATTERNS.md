@@ -1,0 +1,37 @@
+# SUCCESS_PATTERNS.md — Memória Procedural e Padrões Comprovados
+
+Este arquivo registra **técnicas, fluxos de trabalho e decisões arquiteturais** que já deram resultados concretos e eficientes neste projeto, para que sejam reutilizados consistentemente.
+
+---
+
+## Padrões Comprovados neste Projeto
+
+### [SUC-001] Deploy estático direto via Wrangler CLI com pasta espelho `_deploy/`
+- **Contexto:** Publicação da página de arquitetura interativa e assets visuais.
+- **Padrão:** Manter um diretório dedicado de build estático (`_deploy/` contendo `index.html` e `assets/`) e publicar diretamente via Wrangler CLI para o Worker Cloudflare (`https://roblox-survival-anime.contatoplataformadelta.workers.dev`).
+- **Benefício:** Elimina cliques lentos em painel web, garante entrega rápida e mantém separação clara entre arquivos-fonte (`arquitetura_jogo.html`) e bundle publicado (`_deploy/`). *(Nota: respeitar [ERR-003] conferindo o nome do Worker antes do comando.)*
+
+### [SUC-002] Documentação visual interativa autocontida (`arquitetura_jogo.html`)
+- **Contexto:** Alinhamento do fluxo do jogo com o Administrador.
+- **Padrão:** Consolidar o fluxograma interativo (11 etapas clicáveis + filtros por categoria), inspetor didático com exemplos práticos, catálogo visual de 5 animes × 5 raridades com VFX em CSS e resumo integral do GDD em uma única página HTML responsiva.
+- **Benefício:** O Administrador consegue validar mecânicas, core loop e progressão visualmente antes de gastar esforço construindo scripts e UI no Roblox Studio.
+
+### [SUC-003] Fallback vetorial SVG inline quando há limite de cota de imagem
+- **Contexto:** Carta do Gojo (`GOJO_SVG` em `arquitetura_jogo.html`).
+- **Padrão:** Quando uma ferramenta de geração de imagem atinge o limite de cota, substituir imediatamente por SVG vetorial estilizado com gradientes/filtros CSS por raridade em vez de deixar placeholder vazio ou quebrar o layout.
+- **Benefício:** Mantém 100% da consistência visual do catálogo sem atrasar o projeto.
+
+### [SUC-004] Escopo enxuto de produção no Roblox: Cartas 2D + VFX em Arena
+- **Contexto:** `GDD.md §3` e `§4` (~50 personagens de anime × 5 raridades).
+- **Padrão:** Não modelar nem riggar 50 personagens 3D completos. O avatar do jogador se movimenta livremente sem animações travadas de ataque, enquanto as cartas equipadas (até 5 slots) disparam habilidades automaticamente em torno do avatar com VFX dedicados (projéteis à distância e efeitos de proximidade corpo a corpo).
+- **Benefício:** Reduz drasticamente o custo de produção 3D/animação, evita bugs de *animation lock* no movimento estilo *Brotato* e escala com facilidade até 50+ habilidades.
+
+### [SUC-005] Otimização nativa para servidor de 8 Bases Amplas
+- **Contexto:** `GDD.md §1` e `§5`.
+- **Padrão:** Definir limites rígidos de **mínimo e máximo de monstros por wave** em cada base e evitar teleporte individual por onda (cada jogador já luta dentro da própria base ampla).
+- **Benefício:** Garante estabilidade de FPS e uso controlado de memória/rede no Roblox mesmo com 8 jogadores ativos simultaneamente em ondas altas.
+
+### [SUC-006] Bloqueio rígido de artefatos validados + validação antes de supor
+- **Contexto:** Governança entre Administrador e agentes de IA.
+- **Padrão:** Separar explicitamente artefatos `PRONTO / LOCKED` (`memory/LOCKED_MODULES.md`), registrar lacunas abertas antes da fase de implementação e exigir pergunta explícita ao Administrador sempre que faltar definição no GDD.
+- **Benefício:** Zero retrabalho por suposição errada e preservação total do que o Administrador já aprovou.

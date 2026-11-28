@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Survival Anime — Arquitetura & Fluxo do Jogo</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #121826;
+      --surface-2: #1a2234;
+      --border: #263147;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --combat: #38bdf8;
+      --cards: #a855f7;
+      --social: #f59e0b;
+      --danger: #f43f5e;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #162036 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 24, 38, 0.85);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover { color: var(--text); border-color: var(--accent); }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #09101d;
+      border-color: var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 24px;
+      padding: 24px 28px 40px;
+      max-width: 1520px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    /* Flowchart Board */
+    .board {
+      background: rgba(18, 24, 38, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .board-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(195px, 1fr));
+      gap: 34px 26px;
+      position: relative;
+      min-width: 840px;
+    }
+
+    .flow-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .node-card {
+      position: relative;
+      z-index: 2;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .node-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .node-card.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--accent), 0 14px 30px rgba(56, 189, 248, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .node-card.dimmed { opacity: 0.24; }
+
+    .node-thumb {
+      width: 100%;
+      height: 86px;
+      object-fit: cover;
+      display: block;
+      border-bottom: 1px solid var(--border);
+      background: #0d1320;
+    }
+
+    .node-body {
+      padding: 10px 12px 12px;
+    }
+
+    .node-step {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .cat-combat .node-step { background: rgba(56, 189, 248, 0.16); color: var(--combat); }
+    .cat-cards .node-step  { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+    .cat-social .node-step { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .cat-danger .node-step { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+
+    .cat-combat { border-top: 3px solid var(--combat); }
+    .cat-cards  { border-top: 3px solid var(--cards); }
+    .cat-social { border-top: 3px solid var(--social); }
+    .cat-danger { border-top: 3px solid var(--danger); }
+
+    .node-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: var(--text);
+    }
+
+    .node-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Didactic Inspector Panel */
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      position: sticky;
+      top: 92px;
+    }
+
+    .inspector-img {
+      width: 100%;
+      height: 205px;
+      object-fit: cover;
+      display: block;
+      border-bottom: 1px solid var(--border);
+      background: #0d1320;
+    }
+
+    .inspector-content {
+      padding: 18px 20px 20px;
+    }
+
+    .inspector-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .inspector h2 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .section-block {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-block h3 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .section-block p, .section-block li {
+      font-size: 0.87rem;
+      color: #cbd5e1;
+    }
+
+    .section-block ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .example-box {
+      background: var(--surface-2);
+      border-left: 3px solid var(--cards);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+    }
+
+    .nav-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover { background: #232e45; border-color: var(--accent); }
+
+    /* ===== Catálogo de Cartas & Raridades (VFX) ===== */
+    .catalog-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 8px 28px 64px;
+    }
+
+    .catalog-header {
+      background: rgba(18, 24, 38, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .catalog-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .catalog-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .anime-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .anime-tab {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .anime-tab:hover { color: var(--text); border-color: var(--accent); }
+    .anime-tab.active { background: var(--cards); color: #ffffff; border-color: var(--cards); }
+
+    .anime-group {
+      background: rgba(18, 24, 38, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .anime-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .anime-group-head h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .anime-group-head span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .rarity-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(170px, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 1180px) {
+      .rarity-row { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    }
+
+    /* Card Shell & VFX */
+    .tcg-card {
+      position: relative;
+      border-radius: 14px;
+      padding: 3px;
+      background: #334155;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .tcg-card:hover { transform: translateY(-6px) scale(1.02); }
+
+    .tcg-inner {
+      position: relative;
+      z-index: 2;
+      background: #0d1322;
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .tcg-art-box {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background: #090d18;
+    }
+
+    .tcg-art-box img, .tcg-art-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tcg-rarity-pill {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 4;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .tcg-stars {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+    }
+
+    .tcg-meta {
+      padding: 10px 11px 12px;
+      background: linear-gradient(180deg, #121a2e 0%, #0b101d 100%);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .tcg-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .tcg-skill {
+      font-size: 0.74rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .tcg-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 0.72rem;
+    }
+
+    .tcg-stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px;
+      padding: 4px 6px;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    /* 1. Comum VFX */
+    .r-comum {
+      background: linear-gradient(135deg, #64748b, #94a3b8, #475569);
+      box-shadow: 0 4px 14px rgba(100, 116, 139, 0.2);
+    }
+    .r-comum .tcg-rarity-pill { background: rgba(71, 85, 105, 0.85); color: #e2e8f0; }
+    .r-comum .tcg-stars { color: #cbd5e1; }
+
+    /* 2. Raro VFX */
+    .r-raro {
+      background: linear-gradient(135deg, #0284c7, #38bdf8, #0369a1);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      animation: pulseRare 2.6s ease-in-out infinite;
+    }
+    .r-raro .tcg-rarity-pill { background: rgba(2, 132, 199, 0.88); color: #e0f2fe; }
+    .r-raro .tcg-stars { color: #38bdf8; }
+
+    /* 3. Elite VFX */
+    .r-elite {
+      background: linear-gradient(135deg, #7e22ce, #c084fc, #581c87);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.45);
+      animation: pulseElite 2.2s ease-in-out infinite;
+    }
+    .r-elite .tcg-rarity-pill { background: rgba(126, 34, 206, 0.9); color: #f3e8ff; }
+    .r-elite .tcg-stars { color: #d8b4fe; }
+    .r-elite .tcg-art-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 80%, rgba(192, 132, 252, 0.35), transparent 65%);
+      mix-blend-mode: screen;
+      animation: auraFloat 2.4s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    /* 4. Lendaria VFX */
+    .r-lendaria {
+      background: linear-gradient(135deg, #b45309, #facc15, #f59e0b, #fde047);
+      box-shadow: 0 0 26px rgba(250, 204, 21, 0.5);
+      animation: pulseLegend 2s ease-in-out infinite;
+    }
+    .r-lendaria .tcg-rarity-pill { background: rgba(180, 83, 9, 0.92); color: #fef08a; }
+    .r-lendaria .tcg-stars { color: #fde047; }
+    .r-lendaria .tcg-art-box::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 35%, rgba(254, 240, 138, 0.5) 50%, transparent 65%);
+      transform: translateX(-100%);
+      animation: shimmerSweep 2.8s linear infinite;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* 5. Mitica VFX */
+    .r-mitica {
+      background: linear-gradient(135deg, #f43f5e, #a855f7, #38bdf8, #facc15, #f43f5e);
+      background-size: 300% 300%;
+      box-shadow: 0 0 32px rgba(244, 63, 94, 0.55), 0 0 18px rgba(56, 189, 248, 0.45);
+      animation: mythicBorder 3.5s linear infinite;
+    }
+    .r-mitica .tcg-rarity-pill {
+      background: linear-gradient(90deg, #e11d48, #9333ea);
+      color: #ffffff;
+    }
+    .r-mitica .tcg-stars { color: #fda4af; }
+    .r-mitica .tcg-art-box::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.45) 48%, rgba(56, 189, 248, 0.35) 55%, transparent 70%);
+      transform: translateX(-100%);
+      animation: shimmerSweep 2.1s linear infinite;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .r-mitica .tcg-art-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(255,255,255,0.65) 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 35%, rgba(56,189,248,0.85) 0 2px, transparent 4px),
+        radial-gradient(circle at 35% 75%, rgba(244,63,94,0.85) 0 2px, transparent 4px),
+        radial-gradient(circle at 75% 80%, rgba(250,204,21,0.85) 0 2px, transparent 3px);
+      animation: sparkleFloat 1.8s ease-in-out infinite alternate;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    @keyframes pulseRare {
+      0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.3); }
+      50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.6); }
+    }
+    @keyframes pulseElite {
+      0%, 100% { box-shadow: 0 0 18px rgba(168, 85, 247, 0.4); }
+      50% { box-shadow: 0 0 30px rgba(192, 132, 252, 0.75); }
+    }
+    @keyframes pulseLegend {
+      0%, 100% { box-shadow: 0 0 20px rgba(250, 204, 21, 0.45); }
+      50% { box-shadow: 0 0 34px rgba(250, 204, 21, 0.85); }
+    }
+    @keyframes auraFloat {
+      from { opacity: 0.45; transform: translateY(4px); }
+      to { opacity: 0.9; transform: translateY(-4px); }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) rotate(12deg); }
+      100% { transform: translateX(120%) rotate(12deg); }
+    }
+    @keyframes mythicBorder {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes sparkleFloat {
+      from { opacity: 0.4; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1.04); }
+    }
+
+    /* ===== Planejamento Completo (GDD) ===== */
+    .gdd-wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 0 28px 72px;
+    }
+
+    .gdd-banner {
+      background: rgba(18, 24, 38, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .gdd-banner h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+    .gdd-banner p { font-size: 0.85rem; color: var(--muted); }
+
+    .gdd-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .gdd-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .gdd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .gdd-card {
+      background: rgba(18, 24, 38, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gdd-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gdd-card ul, .gdd-card ol {
+      padding-left: 18px;
+      display: grid;
+      gap: 7px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .gdd-card strong { color: var(--text); }
+
+    .gdd-pending {
+      color: #fbbf24;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Roblox Survival Anime — Arquitetura Visual do Jogo</h1>
+      <p>Fluxograma interativo baseado no GDD: clique em qualquer mecânica para ver a explicação didática completa</p>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Tudo</button>
+      <button class="filter-btn" data-filter="combat">Combate &amp; Waves</button>
+      <button class="filter-btn" data-filter="cards">Cartas &amp; Gacha</button>
+      <button class="filter-btn" data-filter="social">Hub, Social &amp; Endgame</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: Visual Flowchart -->
+    <section class="board">
+      <div class="board-hint">
+        <span>Fluxo principal da esquerda para a direita e retorno ao loop (Fusão → Mão → Nova Run)</span>
+        <div class="legend">
+          <span><i class="dot" style="background: var(--combat)"></i> Combate &amp; Arena</span>
+          <span><i class="dot" style="background: var(--cards)"></i> Cartas &amp; Gacha</span>
+          <span><i class="dot" style="background: var(--social)"></i> Hub &amp; Endgame</span>
+          <span><i class="dot" style="background: var(--danger)"></i> Chefes &amp; Fim da Run</span>
+        </div>
+      </div>
+
+      <div id="flowGrid" class="flow-grid">
+        <svg id="flowSvg" class="flow-svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+            <marker id="arrow-hi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+        </svg>
+
+        <!-- Row 1: Entrada -> Base -> Waves -> Boss -->
+        <article class="node-card cat-combat selected" data-id="server" data-cat="combat" style="grid-column:1; grid-row:1;">
+          <img class="node-thumb" src="./assets/base_arena.jpg" alt="Servidor com 8 bases" />
+          <div class="node-body">
+            <span class="node-step">1. Entrada</span>
+            <div class="node-title">Servidor (8 Bases)</div>
+            <div class="node-sub">Alocação automática + 1 pacote comum</div>
+          </div>
+        </article>
+
+        <article class="node-card cat-combat" data-id="base" data-cat="combat" style="grid-column:2; grid-row:1;">
+          <img class="node-thumb" src="./assets/base_arena.jpg" alt="Base ampla de combate" />
+          <div class="node-body">
+            <span class="node-step">2. Início da Run</span>
+            <div class="node-title">Base / Arena Ampla</div>
+            <div class="node-sub">Combate em tempo real na própria base</div>
+          </div>
+        </article>
+
+        <article class="node-card cat-combat" data-id="waves" data-cat="combat" style="grid-column:3; grid-row:1;">
+          <img class="node-thumb" src="./assets/waves_combat.jpg" alt="Combate por waves" />
+          <div class="node-body">
+            <span class="node-step">3. Combate</span>
+            <div class="node-title">Ondas (Waves)</div>
+            <div class="node-sub">Auto-Cast + Tempo + Cap de monstros</div>
+          </div>
+        </article>
+
+        <article class="node-card cat-danger" data-id="boss" data-cat="combat" style="grid-column:4; grid-row:1;">
+          <img class="node-thumb" src="./assets/boss_raid.jpg" alt="Boss a cada 10 waves" />
+          <div class="node-body">
+            <span class="node-step">4. Marco (10 em 10)</span>
+            <div class="node-title">Boss Wave</div>
+            <div class="node-sub">Chefe com combos e vida alta</div>
+          </div>
+        </article>
+
+        <!-- Row 2: Mão Equipada | Lojinha | Fim da Run | Leaderboard -->
+        <article class="node-card cat-cards" data-id="loadout" data-cat="cards" style="grid-column:1; grid-row:2;">
+          <img class="node-thumb" src="./assets/card_packs.jpg" alt="Mão de até 5 cartas" />
+          <div class="node-body">
+            <span class="node-step">10. Loadout</span>
+            <div class="node-title">Mão (Até 5 Cartas)</div>
+            <div class="node-sub">Builds livres sem trava de franquia</div>
+          </div>
+        </article>
+
+        <article class="node-card cat-combat" data-id="shop" data-cat="combat" style="grid-column:3; grid-row:2;">
+          <img class="node-thumb" src="./assets/waves_combat.jpg" alt="Lojinha dinâmica entre waves" />
+          <div class="node-body">
+            <span class="node-step">5. Entre Waves</span>
+            <div class="node-title">Lojinha Dinâmica</div>
+            <div class="node-sub">Painel rápido com buffs temporários</div>
+          </div>
+        </article>
+
+        <article class="node-card cat-danger" data-id="death" data-cat="combat" style="grid-column:4; grid-row:2;">
+          <img class="node-thumb" src="./assets/waves_combat.jpg" alt="Fim da run" />
+          <div class="node-body">
+            <span class="node-step">6. Fim da Run</span>
+            <div class="node-title">Derrota &amp; Recorde</div>
+            <div class="node-sub">Leva o ouro coletado + salva wave</div>
+          </div>
+        </article>
+
+        <!-- Row 3: Fusão <- Pacotes <- Hub -> Endgame & Raid -->
+        <article class="node-card cat-cards" data-id="merge" data-cat="cards" style="grid-column:1; grid-row:3;">
+          <img class="node-thumb" src="./assets/card_merge.jpg" alt="Fusão 3 para 1" />
+          <div class="node-body">
+            <span class="node-step">9. Evolução</span>
+            <div class="node-title">Fusão (3 → 1)</div>
+            <div class="node-sub">3 iguais sobem para raridade maior</div>
+          </div>
+        </article>
+
+        <article class="node-card cat-cards" data-id="packs" data-cat="cards" style="grid-column:2; grid-row:3;">
+          <img class="node-thumb" src="./assets/card_packs.jpg" alt="Pacotes, Pity e Index" />
+          <div class="node-body">
+            <span class="node-step">8. Coleção</span>
+            <div class="node-title">Pacotes, Pity &amp; Index</div>
+            <div class="node-sub">50 personagens em todas raridades</div>
+          </div>
+        </article>
+
+        <article class="node-card cat-social" data-id="hub" data-cat="social" style="grid-column:3; grid-row:3;">
+          <img class="node-thumb" src="./assets/hub_shop.jpg" alt="Hub Central" />
+          <div class="node-body">
+            <span class="node-step">7. Meta-Jogo</span>
+            <div class="node-title">Hub Central &amp; Loja</div>
+            <div class="node-sub">Pacotes, Roleta, Passe e Trading</div>
+          </div>
+        </article>
+
+        <article class="node-card cat-social" data-id="endgame" data-cat="social" style="grid-column:4; grid-row:3;">
+          <img class="node-thumb" src="./assets/boss_raid.jpg" alt="Endgame, Ranking e Boss Raid" />
+          <div class="node-body">
+            <span class="node-step">11. Endgame &amp; Co-op</span>
+            <div class="node-title">Boss Rush, Raid &amp; Rank</div>
+            <div class="node-sub">Raid 5p, Boss Rush e Top 3–5</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Right: Didactic Explanation Panel -->
+    <aside class="inspector" id="inspector">
+      <img id="insImg" class="inspector-img" src="./assets/base_arena.jpg" alt="Ilustração da mecânica" />
+      <div class="inspector-content">
+        <span id="insBadge" class="inspector-badge">1. Entrada • Combate &amp; Arena</span>
+        <h2 id="insTitle">Servidor com 8 Bases</h2>
+        <div id="insBody"></div>
+        <div class="nav-controls">
+          <button id="prevBtn" class="nav-btn">← Etapa Anterior</button>
+          <button id="nextBtn" class="nav-btn">Próxima Etapa →</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- New Section: Catálogo de 5 Animes x 5 Raridades com VFX HTML/CSS -->
+  <section class="catalog-wrap" id="cardsCatalog">
+    <div class="catalog-header">
+      <div>
+        <h2>Catálogo de Cartas &amp; Variações de Raridade (VFX)</h2>
+        <p>5 personagens de anime × 5 raridades (Comum, Raro, Elite, Lendária e Mítica) com efeitos visuais em HTML/CSS</p>
+      </div>
+      <div class="anime-tabs" id="animeTabs">
+        <button class="anime-tab active" data-anime="all">Todos (25 Cartas)</button>
+        <button class="anime-tab" data-anime="goku">Goku</button>
+        <button class="anime-tab" data-anime="naruto">Naruto</button>
+        <button class="anime-tab" data-anime="luffy">Luffy</button>
+        <button class="anime-tab" data-anime="gojo">Gojo</button>
+        <button class="anime-tab" data-anime="tanjiro">Tanjiro</button>
+      </div>
+    </div>
+    <div id="catalogGrid"></div>
+  </section>
+
+  <!-- New Section: Planejamento Completo do Jogo (GDD.md) -->
+  <section class="gdd-wrap" id="gddPlan">
+    <div class="gdd-banner">
+      <div>
+        <h2>Planejamento Completo do Jogo (GDD)</h2>
+        <p>Documentação consolidada de todas as regras, sistemas e decisões aprovadas no GDD.md</p>
+      </div>
+      <div class="gdd-meta-pills">
+        <span class="gdd-pill">Plataforma: Roblox</span>
+        <span class="gdd-pill">Gênero: Arena Survivor / Roguelite (Brotato-like) + Anime</span>
+        <span class="gdd-pill">Status: Em rascunho iterativo</span>
+      </div>
+    </div>
+
+    <div class="gdd-grid">
+      <article class="gdd-card">
+        <h3>1. Visão Geral e Conceito</h3>
+        <ul>
+          <li><strong>Elevator Pitch:</strong> Mistura do ritmo de sobrevivência em arena de <em>Brotato</em> com personagens, habilidades e estética de anime no Roblox.</li>
+          <li><strong>Estrutura de Servidor (Bases):</strong> O servidor comporta <strong>8 bases de jogadores</strong>. Ao entrar no mapa, o jogador é alocado automaticamente a uma base própria.</li>
+          <li><strong>Diferencial da Base:</strong> As bases são maiores do que o padrão comum no Roblox para comportar o <strong>combate em tempo real</strong> diretamente dentro delas.</li>
+          <li><strong>Público-alvo:</strong> <span class="gdd-pending">(A definir)</span></li>
+        </ul>
+      </article>
+
+      <article class="gdd-card">
+        <h3>2. Core Loop (Ciclo Principal)</h3>
+        <ol>
+          <li><strong>Alocação na Base e Pacote Inicial:</strong> Entra no servidor, é alocado a 1 das 8 bases e recebe <strong>1 pacote comum inicial</strong> (chance muito baixa de raridades altas).</li>
+          <li><strong>Equipar e Iniciar a Run:</strong> Equipa a carta obtida e inicia a Wave 1 na própria base; com a carta inicial, avança cerca de <strong>5 a 10 ondas</strong> antes de morrer.</li>
+          <li><strong>Combate por Ondas:</strong> Hordas spawnam na arena; sobrevive durante o tempo da onda enquanto coleta <strong>dinheiro</strong> dos monstros abatidos.</li>
+          <li><strong>Entre Ondas (Lojinha Dinâmica):</strong> Painel rápido na tela ao fim de cada wave para escolher melhorias/buffs e partir para a próxima onda.</li>
+          <li><strong>Fim da Run e Pacotes:</strong> Ao perder toda a vida, usa o dinheiro acumulado para comprar novos pacotes no mercadinho da base ou no mercado central.</li>
+        </ol>
+      </article>
+
+      <article class="gdd-card">
+        <h3>3. Sistema de Pacotes e Cartas</h3>
+        <ul>
+          <li><strong>Abertura de Pacotes:</strong> Pacotes colecionáveis estilo TCG que entregam cartas aleatórias de personagens de anime.</li>
+          <li><strong>5 Raridades e Atributos:</strong> <strong>Comum → Raro → Elite → Lendária → Mítica</strong>. Quanto maior a raridade, maiores os atributos e mais forte a habilidade.</li>
+          <li><strong>Catálogo e Index:</strong> Base de ~<strong>50 personagens = 50 habilidades únicas</strong>, existindo em todos os tiers. O <strong>Index</strong> exibe todas as cartas e desbloqueia conforme são obtidas.</li>
+          <li><strong>Fusão (3 → 1):</strong> Juntar <strong>3 cartas iguais</strong> da mesma raridade permite fundi-las em <strong>1 carta da raridade seguinte</strong> (ex.: 3x Goku Comum → 1x Goku Raro).</li>
+          <li><strong>Sistema de Pity:</strong> A cada X pacotes abertos (ex.: 100 comuns, com ouro ou Robux), o seguinte (ex.: 101º) tem chance elevada/garantida de raridade maior.</li>
+          <li><strong>Escopo Enxuto:</strong> Sem modelos 3D completos de cada anime; foco na <strong>arte da carta</strong> e nos <strong>VFX das habilidades</strong>.</li>
+        </ul>
+      </article>
+
+      <article class="gdd-card">
+        <h3>4. Combate, Slots e Habilidades</h3>
+        <ul>
+          <li><strong>Slots Equipáveis:</strong> Até <strong>5 cartas</strong> equipadas simultaneamente ("mão" do jogador).</li>
+          <li><strong>Liberdade de Builds:</strong> Sem bônus obrigatórios por franquia/grupo (ex.: "5 Saiyajins"), evitando meta engessado e incentivando criatividade.</li>
+          <li><strong>Disparo Automático (Auto-Cast):</strong> Habilidades disparam automaticamente a cada X segundos ao redor do personagem, mirando o <strong>monstro mais próximo</strong>.</li>
+          <li><strong>Corpo a Corpo vs. Distância:</strong> À distância projeta raios/golpes (ex.: Goku → <em>Kamehameha</em>); corpo a corpo gera VFX de golpe ao se aproximar.</li>
+          <li><strong>Sem Animação Travada no Avatar:</strong> O avatar apenas se movimenta e desvia na arena.</li>
+        </ul>
+      </article>
+
+      <article class="gdd-card">
+        <h3>5. Inimigos, Waves e Otimização</h3>
+        <ul>
+          <li><strong>Progressão Infinita Nativa:</strong> Cada wave tem tempo determinado e limite de <strong>mínimo e máximo de monstros</strong>. Sem teto de ondas (dispensa modo Endless separado).</li>
+          <li><strong>Otimização (8 Bases):</strong> O teto máximo de spawn por wave evita <em>lag</em> no servidor com até 8 bases ativas simultaneamente em ondas altas.</li>
+          <li><strong>Escalonamento e Variedade:</strong> Monstros ganham mais <strong>vida</strong> e <strong>dano</strong> por onda e variam entre <strong>corpo a corpo</strong> e <strong>ataque à distância</strong>.</li>
+          <li><strong>Chefes (Boss Waves):</strong> A cada <strong>10 waves</strong> (10, 20, 30...), spawna um <strong>Boss</strong> com muita vida, habilidades exclusivas e combos.</li>
+        </ul>
+      </article>
+
+      <article class="gdd-card">
+        <h3>6. Loja, Economia e Itens Temporários</h3>
+        <ul>
+          <li><strong>Economia por Abate:</strong> Cada monstro derrotado dropa moedas de ouro que escalam conforme o número da onda.</li>
+          <li><strong>Mercado de Pacotes:</strong> Dinheiro das runs é gasto fora da luta no mercadinho da base ou no mercado central.</li>
+          <li><strong>Lojinha Dinâmica Entre Waves:</strong> Aparece rapidamente na tela ao final de cada wave e fecha logo após a escolha.</li>
+          <li><strong>Simplificação de Balanceamento:</strong> Progressão permanente concentrada nas <strong>cartas</strong>; itens da lojinha são <strong>buffs temporários apenas da run</strong> e o avatar não tem variáveis paralelas complexas.</li>
+        </ul>
+      </article>
+
+      <article class="gdd-card">
+        <h3>7. Meta-Progressão, Endgame e Ranking</h3>
+        <ul>
+          <li><strong>Hub Central:</strong> Concentra o NPC de pacotes e a <strong>Roleta Sazonal</strong> (prêmios sazonais e 1 giro gratuito periódico).</li>
+          <li><strong>Sem Rebirth:</strong> Decisão de não resetar/remover cartas, preservando 100% da coleção e das builds montadas.</li>
+          <li><strong>Leaderboard (Maior Wave):</strong> Ranking pelo recorde de ondas alcançadas; Top 3 ou Top 5 recebem premiações <span class="gdd-pending">(prêmio exato a definir)</span>.</li>
+          <li><strong>Endgame — Boss Rush:</strong> Modo alternativo para testar builds avançadas contra uma sequência de chefes.</li>
+        </ul>
+      </article>
+
+      <article class="gdd-card">
+        <h3>8. Multiplayer / Co-op (Raid e Trocas)</h3>
+        <ul>
+          <li><strong>Servidor Social de 8 Bases:</strong> Jogadores compartilham o mesmo mapa com suas bases visíveis.</li>
+          <li><strong>Boss Raid Cooperativa (Até 5 Jogadores):</strong> Teleporte para arena dedicada com amigos/outros jogadores contra um Boss imenso e grande recompensa <span class="gdd-pending">(prêmio a definir)</span>.</li>
+          <li><strong>Sistema de Trocas (Tokens de Troca):</strong> Troca de cartas entre jogadores exige <strong>Tokens de Troca</strong> (custo alto em ouro ou comprados com Robux) para evitar desequilíbrio com doações livres.</li>
+        </ul>
+      </article>
+
+      <article class="gdd-card">
+        <h3>9. Direção de Arte, UI e Áudio</h3>
+        <ul>
+          <li><strong>Status:</strong> <span class="gdd-pending">(A definir — câmera 3ª pessoa vs. top-down, estilo visual final e áudio)</span></li>
+        </ul>
+      </article>
+
+      <article class="gdd-card">
+        <h3>10. Monetização e Retenção</h3>
+        <ul>
+          <li><strong>Moeda / Pacotes com Robux:</strong> Compra de moeda ou pacotes avançados (ex.: <em>Pacote Ultimate</em>) com maior chance de raridades altas.</li>
+          <li><strong>Gamepass 2x Ouro (+100%):</strong> Passe permanente (~100 Robux, a calibrar) que dobra moedas de ouro por abate.</li>
+          <li><strong>Roleta Sazonal &amp; Tokens de Troca:</strong> Giros extras ilimitados e Tokens de Troca disponíveis por Robux.</li>
+          <li><strong>Conveniência (Sugestões):</strong> Multi-Open (3x/10x), Auto-Fusão, Expansão de Inventário e Luck Boost temporário.</li>
+          <li><strong>Passe de Batalha (Grátis + Pago):</strong> Trilha Grátis (mais longa) e Trilha Premium (prêmios sazonais e cartas exclusivas), além de <strong>Missões Diárias</strong> e sistema de <strong>Pity</strong> para F2P.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    const ORDER = ["server", "base", "waves", "boss", "shop", "death", "hub", "packs", "merge", "loadout", "endgame"];
+
+    const DETAILS = {
+      server: {
+        badge: "1. Entrada • Servidor",
+        title: "Servidor com 8 Bases e Pacote Inicial",
+        img: "./assets/base_arena.jpg",
+        how: "Ao entrar no mapa, o servidor aloca o jogador automaticamente em uma das 8 bases disponíveis e entrega 1 pacote comum inicial.",
+        bullets: [
+          "O pacote inicial tem chance baixíssima de raridade alta — normalmente entrega 1 carta Comum.",
+          "Todos os 8 jogadores ficam no mesmo servidor, vendo as bases uns dos outros e o Hub Central."
+        ],
+        example: "Você entra pela primeira vez, ganha 1 pacote comum, tira um Goku Comum e já pode equipá-lo para começar."
+      },
+      base: {
+        badge: "2. Início da Run • Arena",
+        title: "Base Ampla como Arena de Combate",
+        img: "./assets/base_arena.jpg",
+        how: "Diferente de jogos comuns de base no Roblox, cada base é grande o bastante para comportar a luta em tempo real sem precisar teleportar o jogador.",
+        bullets: [
+          "O jogador inicia sua run direto na Wave 1 dentro da própria base.",
+          "Com a carta comum inicial, a expectativa é avançar entre 5 e 10 ondas antes de morrer."
+        ],
+        example: "Você aperta Iniciar Run na sua base, as bordas da arena acendem e os primeiros monstros começam a spawnar."
+      },
+      waves: {
+        badge: "3. Combate • Waves & Auto-Cast",
+        title: "Ondas Infinitas com Disparo Automático",
+        img: "./assets/waves_combat.jpg",
+        how: "Cada onda tem tempo determinado e um mínimo/máximo de monstros. Enquanto você foca em andar e desviar, suas cartas atacam sozinhas.",
+        bullets: [
+          "Sem animações travadas no avatar: as habilidades surgem ao redor do personagem mirando o inimigo mais próximo.",
+          "Habilidades corpo a corpo ativam por proximidade; à distância disparam projéteis/raios.",
+          "Cada monstro abatido dropa moedas de ouro que aumentam conforme a onda. O limite máximo de spawn evita lag nas 8 bases."
+        ],
+        example: "A cada poucos segundos sai um Kamehameha automático no monstro mais perto enquanto você desvia das hordas."
+      },
+      boss: {
+        badge: "4. Desafio • Boss Wave",
+        title: "Chefes a Cada 10 Waves",
+        img: "./assets/boss_raid.jpg",
+        how: "Nas ondas 10, 20, 30 e assim por diante, surge um Boss para testar se a sua build e suas cartas estão fortes o suficiente.",
+        bullets: [
+          "Possui muito mais vida que os monstros normais.",
+          "Executa habilidades próprias e combos direcionados para tentar derrotar o jogador."
+        ],
+        example: "Ao chegar na Wave 10, em vez de apenas hordas comuns, entra um Boss que exige movimentação constante para desviar dos combos."
+      },
+      shop: {
+        badge: "5. Entre Waves • Lojinha Dinâmica",
+        title: "Lojinha Rápida na Tela",
+        img: "./assets/waves_combat.jpg",
+        how: "Assim que o tempo de uma onda termina, abre-se um painel rápido na tela para o jogador escolher melhorias sem quebrar o ritmo frenético.",
+        bullets: [
+          "Diretriz atual: itens da lojinha funcionam como buffs temporários apenas para a run atual (estilo Brotato).",
+          "A progressão permanente fica concentrada nas cartas, mantendo o balanceamento simples e claro."
+        ],
+        example: "Acabou a Wave 4: você escolhe rapidamente um buff temporário de dano ou velocidade de ataque, fecha o painel e já entra na Wave 5."
+      },
+      death: {
+        badge: "6. Fim da Run • Retorno",
+        title: "Derrota, Ouro Acumulado e Recorde",
+        img: "./assets/waves_combat.jpg",
+        how: "Como não há limite máximo de ondas, a run termina quando o jogador perde toda a vida. Todo o ouro coletado dos monstros é levado para fora da arena.",
+        bullets: [
+          "O recorde de onda alcançada é salvo para o Ranking (Leaderboard).",
+          "Não existe Rebirth que apaga cartas — sua coleção é 100% preservada."
+        ],
+        example: "Você caiu na Wave 8 com 450 moedas de ouro: volta ao mercado da base ou Hub Central para investir em novos pacotes."
+      },
+      hub: {
+        badge: "7. Meta-Jogo • Hub Central",
+        title: "Mercado, Roleta, Passe e Trading",
+        img: "./assets/hub_shop.jpg",
+        how: "No mercadinho da base ou no Hub Central do mapa, o jogador transforma o ouro da run em evolução permanente e interage com sistemas sazonais.",
+        bullets: [
+          "Compra de pacotes com ouro do jogo ou pacotes avançados (ex.: Pacote Ultimate) com Robux.",
+          "Roleta Sazonal: 1 giro gratuito periódico + giros extras ilimitados por Robux.",
+          "Passe de Batalha (Grátis e Pago), Missões Diárias e Gamepass 2x Ouro (+100%).",
+          "Trading com Tokens de Troca (custo alto em ouro ou Robux) para evitar doações desequilibradas."
+        ],
+        example: "Você gira a Roleta Sazonal grátis do dia, completa uma missão diária e usa o ouro da run para comprar novos pacotes."
+      },
+      packs: {
+        badge: "8. Coleção • Pacotes, Pity & Index",
+        title: "50 Personagens, Pity e Index Colecionável",
+        img: "./assets/card_packs.jpg",
+        how: "Em vez de modelar 50 avatares 3D completos, cada personagem de anime é uma carta colecionável com sua habilidade e VFX próprios.",
+        bullets: [
+          "50 personagens = 50 habilidades únicas, repetidos em todos os tiers de raridade (Comum, Raro, etc.).",
+          "Index: mostra todas as cartas do jogo; ao tirar uma nova, ela desbloqueia no Index com seus atributos.",
+          "Sistema de Pity: após X pacotes abertos (ex.: 100 comuns), o próximo garante chance alta de raridade maior."
+        ],
+        example: "Mesmo abrindo pacotes comuns com ouro, o contador de Pity garante que no 101º pacote você tenha chance real de tirar uma carta rara."
+      },
+      merge: {
+        badge: "9. Upgrade • Fusão 3 → 1",
+        title: "Fusão de Cartas Repetidas",
+        img: "./assets/card_merge.jpg",
+        how: "Cartas repetidas nunca são desperdício: ao juntar 3 cópias iguais da mesma raridade, você as funde para criar 1 cópia da raridade seguinte.",
+        bullets: [
+          "Raridades maiores aumentam os atributos básicos da carta e deixam a habilidade mais forte.",
+          "Cria um objetivo claro para abrir pacotes mesmo quando saem cartas comuns."
+        ],
+        example: "Juntou 3x Goku Comum? Você funde os três e recebe 1x Goku Raro com Kamehameha muito mais forte."
+      },
+      loadout: {
+        badge: "10. Loadout • Mão de 5 Cartas",
+        title: "Equipar Até 5 Cartas com Liberdade Total",
+        img: "./assets/card_packs.jpg",
+        how: "Antes de iniciar a próxima run na base, o jogador monta sua 'mão' equipando até 5 cartas diferentes no personagem.",
+        bullets: [
+          "Decisão de design: sem sinergias obrigatórias por anime/franquia (ex.: '5 Saiyajins').",
+          "Isso evita builds engessadas e incentiva cada jogador a testar combinações criativas."
+        ],
+        example: "Você equipa Goku + Naruto + outras 3 habilidades de animes diferentes e parte para bater seu recorde de waves."
+      },
+      endgame: {
+        badge: "11. Endgame & Co-op",
+        title: "Boss Rush, Boss Raid (5p) e Ranking",
+        img: "./assets/boss_raid.jpg",
+        how: "Quando o jogador já tem cartas fortes e quer variar das waves normais ou jogar em grupo, entram os modos de endgame e competição.",
+        bullets: [
+          "Boss Rush: sequência de chefes para testar builds avançadas no limite.",
+          "Boss Raid Cooperativa: teleporte para arena dedicada em equipes de até 5 amigos contra um Boss gigante e premiação alta.",
+          "Leaderboard: ranking por maior wave alcançada, premiando os Top 3 ou Top 5."
+        ],
+        example: "Você chama 4 amigos para a Boss Raid, todos usam suas 5 cartas juntos contra o chefe colossal e dividem uma grande recompensa."
+      }
+    };
+
+    const EDGES = [
+      ["server", "base"],
+      ["base", "waves"],
+      ["waves", "boss"],
+      ["waves", "shop"],
+      ["waves", "death"],
+      ["death", "hub"],
+      ["hub", "packs"],
+      ["packs", "merge"],
+      ["merge", "loadout"],
+      ["loadout", "base"],
+      ["hub", "endgame"]
+    ];
+
+    const cards = Array.from(document.querySelectorAll(".node-card"));
+    const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
+    const svg = document.getElementById("flowSvg");
+    const grid = document.getElementById("flowGrid");
+
+    const insImg = document.getElementById("insImg");
+    const insBadge = document.getElementById("insBadge");
+    const insTitle = document.getElementById("insTitle");
+    const insBody = document.getElementById("insBody");
+
+    let currentId = "server";
+
+    function renderDetail(id) {
+      currentId = id;
+      const d = DETAILS[id];
+      if (!d) return;
+
+      cards.forEach(c => c.classList.toggle("selected", c.dataset.id === id));
+      insImg.src = d.img;
+      insBadge.textContent = d.badge;
+      insTitle.textContent = d.title;
+      insBody.innerHTML = `
+        <div class="section-block" style="margin-top:0; padding-top:0; border-top:none;">
+          <h3>Como Funciona</h3>
+          <p>${d.how}</p>
+        </div>
+        <div class="section-block">
+          <h3>Regras &amp; Decisões</h3>
+          <ul>${d.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        </div>
+        <div class="section-block">
+          <h3>Exemplo Prático</h3>
+          <div class="example-box">${d.example}</div>
+        </div>
+      `;
+      drawEdges();
+    }
+
+    function getAnchor(el, side) {
+      const gr = grid.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const x = r.left - gr.left;
+      const y = r.top - gr.top;
+      if (side === "right") return { x: x + r.width, y: y + r.height / 2 };
+      if (side === "left") return { x, y: y + r.height / 2 };
+      if (side === "top") return { x: x + r.width / 2, y };
+      return { x: x + r.width / 2, y: y + r.height };
+    }
+
+    function drawEdges() {
+      svg.querySelectorAll("path.edge-line").forEach(p => p.remove());
+      const byId = Object.fromEntries(cards.map(c => [c.dataset.id, c]));
+
+      EDGES.forEach(([fromId, toId]) => {
+        const aEl = byId[fromId];
+        const bEl = byId[toId];
+        if (!aEl || !bEl) return;
+
+        let p1, p2, d;
+        if (fromId === "waves" && toId === "shop") {
+          p1 = getAnchor(aEl, "bottom");
+          p2 = getAnchor(bEl, "top");
+          d = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
+        } else if (fromId === "waves" && toId === "death") {
+          p1 = getAnchor(aEl, "bottom");
+          p2 = getAnchor(bEl, "top");
+          d = `M ${p1.x + 25} ${p1.y} C ${p1.x + 25} ${(p1.y + p2.y)/2}, ${p2.x - 25} ${(p1.y + p2.y)/2}, ${p2.x - 25} ${p2.y}`;
+        } else if (fromId === "death" && toId === "hub") {
+          p1 = getAnchor(aEl, "bottom");
+          p2 = getAnchor(bEl, "top");
+          d = `M ${p1.x - 25} ${p1.y} C ${p1.x - 25} ${(p1.y + p2.y)/2}, ${p2.x + 25} ${(p1.y + p2.y)/2}, ${p2.x + 25} ${p2.y}`;
+        } else if (fromId === "merge" && toId === "loadout") {
+          p1 = getAnchor(aEl, "top");
+          p2 = getAnchor(bEl, "bottom");
+          d = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
+        } else if (fromId === "loadout" && toId === "base") {
+          p1 = getAnchor(aEl, "top");
+          p2 = getAnchor(bEl, "bottom");
+          d = `M ${p1.x + 20} ${p1.y} C ${p1.x + 20} ${(p1.y + p2.y)/2}, ${p2.x - 20} ${(p1.y + p2.y)/2}, ${p2.x - 20} ${p2.y}`;
+        } else if (["hub", "packs"].includes(fromId) && ["packs", "merge"].includes(toId)) {
+          p1 = getAnchor(aEl, "left");
+          p2 = getAnchor(bEl, "right");
+          d = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
+        } else {
+          p1 = getAnchor(aEl, "right");
+          p2 = getAnchor(bEl, "left");
+          d = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
+        }
+
+        const active = fromId === currentId || toId === currentId;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("class", "edge-line");
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", active ? "#38bdf8" : "#475569");
+        path.setAttribute("stroke-width", active ? "2.4" : "1.6");
+        if (fromId === "loadout" && toId === "base") {
+          path.setAttribute("stroke-dasharray", "6 4");
+        }
+        path.setAttribute("marker-end", active ? "url(#arrow-hi)" : "url(#arrow)");
+        svg.appendChild(path);
+      });
+    }
+
+    cards.forEach(c => c.addEventListener("click", () => renderDetail(c.dataset.id)));
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const f = btn.dataset.filter;
+        filterBtns.forEach(b => b.classList.toggle("active", b === btn));
+        cards.forEach(c => {
+          const show = f === "all" || c.dataset.cat === f;
+          c.classList.toggle("dimmed", !show);
+        });
+      });
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      const idx = ORDER.indexOf(currentId);
+      const prev = ORDER[(idx - 1 + ORDER.length) % ORDER.length];
+      renderDetail(prev);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const idx = ORDER.indexOf(currentId);
+      const next = ORDER[(idx + 1) % ORDER.length];
+      renderDetail(next);
+    });
+
+    window.addEventListener("resize", drawEdges);
+    window.addEventListener("load", () => renderDetail("server"));
+    renderDetail("server");
+
+    // ===== Render 5 Animes x 5 Raridades =====
+    const RARITIES = [
+      { key: "comum",    label: "Comum",    stars: "★☆☆☆☆", mult: 1.0,  cd: 1.0 },
+      { key: "raro",     label: "Raro",     stars: "★★☆☆☆", mult: 1.6,  cd: 0.92 },
+      { key: "elite",    label: "Elite",    stars: "★★★☆☆", mult: 2.5,  cd: 0.84 },
+      { key: "lendaria", label: "Lendária", stars: "★★★★☆", mult: 4.0,  cd: 0.75 },
+      { key: "mitica",   label: "Mítica",   stars: "★★★★★", mult: 6.5,  cd: 0.65 }
+    ];
+
+    const GOJO_SVG = `
+      <svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gojoBg" cx="50%" cy="45%" r="65%">
+            <stop offset="0%" stop-color="#4c1d95" />
+            <stop offset="55%" stop-color="#1e1b4b" />
+            <stop offset="100%" stop-color="#090d18" />
+          </radialGradient>
+          <radialGradient id="purpleOrb" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="35%" stop-color="#e879f9" />
+            <stop offset="75%" stop-color="#9333ea" />
+            <stop offset="100%" stop-color="#4c1d95" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="300" height="400" fill="url(#gojoBg)" />
+        <circle cx="150" cy="195" r="115" fill="url(#purpleOrb)" opacity="0.55" />
+        <path d="M90 380 L110 245 L150 225 L190 245 L210 380 Z" fill="#0f172a" stroke="#6366f1" stroke-width="2" />
+        <circle cx="150" cy="155" r="42" fill="#fde68a" opacity="0.92" />
+        <path d="M106 142 Q150 132 194 142 L192 165 Q150 158 108 165 Z" fill="#020617" />
+        <path d="M102 135 L118 92 L138 115 L155 82 L172 115 L192 94 L198 135 Q150 120 102 135 Z" fill="#f8fafc" />
+        <circle cx="150" cy="245" r="54" fill="url(#purpleOrb)" />
+        <path d="M60 190 L115 225 M240 185 L185 225 M85 295 L125 265 M220 295 L178 265" stroke="#e879f9" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+      </svg>
+    `;
+
+    const ANIMES = [
+      { id: "goku",    name: "Goku",    skill: "Kamehameha (Distância)", baseDmg: 25, baseCd: 2.2, img: "./assets/carta_goku_exemplo.jpg" },
+      { id: "naruto",  name: "Naruto",  skill: "Rasengan (Proximidade)", baseDmg: 22, baseCd: 1.8, img: "./assets/carta_naruto.jpg" },
+      { id: "luffy",   name: "Luffy",   skill: "Gomu Gatling (Corpo a Corpo)", baseDmg: 20, baseCd: 1.5, img: "./assets/carta_luffy.jpg" },
+      { id: "gojo",    name: "Gojo",    skill: "Vazio Roxo (Área / AoE)", baseDmg: 32, baseCd: 2.8, svg: GOJO_SVG },
+      { id: "tanjiro", name: "Tanjiro", skill: "Hinokami Kagura (Corte)", baseDmg: 24, baseCd: 1.9, img: "./assets/carta_tanjiro.jpg" }
+    ];
+
+    const catalogGrid = document.getElementById("catalogGrid");
+    const animeTabs = Array.from(document.querySelectorAll(".anime-tab"));
+
+    function renderCatalog(filterAnime = "all") {
+      const list = filterAnime === "all" ? ANIMES : ANIMES.filter(a => a.id === filterAnime);
+      catalogGrid.innerHTML = list.map(a => `
+        <div class="anime-group">
+          <div class="anime-group-head">
+            <h3>${a.name} — ${a.skill}</h3>
+            <span>5 variações de raridade • Fusão 3 → 1</span>
+          </div>
+          <div class="rarity-row">
+            ${RARITIES.map(r => {
+              const dmg = Math.round(a.baseDmg * r.mult);
+              const cd = (a.baseCd * r.cd).toFixed(2);
+              const art = a.img ? `<img src="${a.img}" alt="${a.name} ${r.label}" />` : a.svg;
+              return `
+                <div class="tcg-card r-${r.key}">
+                  <div class="tcg-inner">
+                    <div class="tcg-art-box">
+                      <span class="tcg-rarity-pill">${r.label}</span>
+                      <span class="tcg-stars">${r.stars}</span>
+                      ${art}
+                    </div>
+                    <div class="tcg-meta">
+                      <div class="tcg-name">${a.name} (${r.label})</div>
+                      <div class="tcg-skill">${a.skill}</div>
+                      <div class="tcg-stats">
+                        <div class="tcg-stat">⚔️ Dano: <strong>${dmg}</strong></div>
+                        <div class="tcg-stat">⏱️ CD: <strong>${cd}s</strong></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    animeTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        animeTabs.forEach(t => t.classList.toggle("active", t === tab));
+        renderCatalog(tab.dataset.anime);
+      });
+    });
+
+    renderCatalog("all");
+  </script>
+</body>
+</html>

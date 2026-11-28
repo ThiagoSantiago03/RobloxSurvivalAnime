@@ -1,0 +1,13 @@
+# Cache local do Wrangler CLI (nunca subir para o GitHub)
+.wrangler/
+
+# Temporários e sistema operacional
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Pacote zip local e pasta espelho de deploy estático (opcional manter fora ou gerar via script)
+_deploy/
+roblox-survival-anime.zip
