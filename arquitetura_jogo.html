@@ -792,11 +792,11 @@
         </article>
 
         <article class="node-card cat-combat" data-id="shop" data-cat="combat" style="grid-column:3; grid-row:2;">
-          <img class="node-thumb" src="./assets/waves_combat.jpg" alt="Lojinha dinâmica entre waves" />
+          <img class="node-thumb" src="./assets/waves_combat.jpg" alt="Level-Up Draft entre waves" />
           <div class="node-body">
             <span class="node-step">5. Entre Waves</span>
-            <div class="node-title">Lojinha Dinâmica</div>
-            <div class="node-sub">Painel rápido com buffs temporários</div>
+            <div class="node-title">Level-Up Draft</div>
+            <div class="node-sub">XP → 1 de 3 buffs + timer AFK</div>
           </div>
         </article>
 
@@ -913,7 +913,7 @@
           <li><strong>Alocação na Base e Pacote Inicial:</strong> Entra no servidor, é alocado a 1 das 8 bases e recebe <strong>1 pacote comum inicial</strong> (chance muito baixa de raridades altas).</li>
           <li><strong>Equipar e Iniciar a Run:</strong> Equipa a carta obtida e inicia a Wave 1 na própria base; com a carta inicial, avança cerca de <strong>5 a 10 ondas</strong> antes de morrer.</li>
           <li><strong>Combate por Ondas:</strong> Hordas spawnam na arena; sobrevive durante o tempo da onda enquanto coleta <strong>dinheiro</strong> dos monstros abatidos.</li>
-          <li><strong>Entre Ondas (Lojinha Dinâmica):</strong> Painel rápido na tela ao fim de cada wave para escolher melhorias/buffs e partir para a próxima onda.</li>
+          <li><strong>Entre Ondas (Level-Up Draft por XP):</strong> Monstros dão XP; ao upar, escolhe <strong>1 de 3 buffs</strong> válidos pela run inteira (fila sequencial para múltiplos níveis + timer AFK aleatório).</li>
           <li><strong>Fim da Run e Pacotes:</strong> Ao perder toda a vida, usa o dinheiro acumulado para comprar novos pacotes no mercadinho da base ou no mercado central.</li>
         </ol>
       </article>
@@ -922,7 +922,7 @@
         <h3>3. Sistema de Pacotes e Cartas</h3>
         <ul>
           <li><strong>Abertura de Pacotes:</strong> Pacotes colecionáveis estilo TCG que entregam cartas aleatórias de personagens de anime.</li>
-          <li><strong>5 Raridades e Atributos:</strong> <strong>Comum → Raro → Elite → Lendária → Mítica</strong>. Quanto maior a raridade, maiores os atributos e mais forte a habilidade.</li>
+          <li><strong>~15 Raridades e Atributos:</strong> Progressão gigante com cerca de <strong>15 raridades por carta</strong> (começando por Comum → Raro → Elite → Lendária → Mítica e tiers superiores).</li>
           <li><strong>Catálogo e Index:</strong> Base de ~<strong>50 personagens = 50 habilidades únicas</strong>, existindo em todos os tiers. O <strong>Index</strong> exibe todas as cartas e desbloqueia conforme são obtidas.</li>
           <li><strong>Fusão (3 → 1):</strong> Juntar <strong>3 cartas iguais</strong> da mesma raridade permite fundi-las em <strong>1 carta da raridade seguinte</strong> (ex.: 3x Goku Comum → 1x Goku Raro).</li>
           <li><strong>Sistema de Pity:</strong> A cada X pacotes abertos (ex.: 100 comuns, com ouro ou Robux), o seguinte (ex.: 101º) tem chance elevada/garantida de raridade maior.</li>
@@ -952,12 +952,12 @@
       </article>
 
       <article class="gdd-card">
-        <h3>6. Loja, Economia e Itens Temporários</h3>
+        <h3>6. Economia &amp; Buffs de Run (Level-Up)</h3>
         <ul>
-          <li><strong>Economia por Abate:</strong> Cada monstro derrotado dropa moedas de ouro que escalam conforme o número da onda.</li>
+          <li><strong>Economia por Abate:</strong> Cada monstro derrotado dropa <strong>ouro</strong> (para pacotes) e <strong>XP</strong> (para subir de nível na run), escalando conforme a onda.</li>
           <li><strong>Mercado de Pacotes:</strong> Dinheiro das runs é gasto fora da luta no mercadinho da base ou no mercado central.</li>
-          <li><strong>Lojinha Dinâmica Entre Waves:</strong> Aparece rapidamente na tela ao final de cada wave e fecha logo após a escolha.</li>
-          <li><strong>Simplificação de Balanceamento:</strong> Progressão permanente concentrada nas <strong>cartas</strong>; itens da lojinha são <strong>buffs temporários apenas da run</strong> e o avatar não tem variáveis paralelas complexas.</li>
+          <li><strong>Level-Up Draft Entre Waves:</strong> Ao subir N níveis na wave, abre N janelas em sequência (1 de 3 buffs para toda a run) com <strong>timer AFK</strong> que escolhe aleatoriamente.</li>
+          <li><strong>Simplificação de Balanceamento:</strong> Progressão permanente concentrada nas <strong>cartas</strong>; buffs do Level-Up Draft são <strong>temporários apenas da run</strong>.</li>
         </ul>
       </article>
 
@@ -966,7 +966,7 @@
         <ul>
           <li><strong>Hub Central:</strong> Concentra o NPC de pacotes e a <strong>Roleta Sazonal</strong> (prêmios sazonais e 1 giro gratuito periódico).</li>
           <li><strong>Sem Rebirth:</strong> Decisão de não resetar/remover cartas, preservando 100% da coleção e das builds montadas.</li>
-          <li><strong>Leaderboard (Maior Wave):</strong> Ranking pelo recorde de ondas alcançadas; Top 3 ou Top 5 recebem premiações <span class="gdd-pending">(prêmio exato a definir)</span>.</li>
+          <li><strong>Leaderboard (Maior Wave):</strong> Ranking pelo recorde de ondas alcançadas; Top 3 ou Top 5 recebem premiações <span class="gdd-pending">(definidas na reta final)</span>.</li>
           <li><strong>Endgame — Boss Rush:</strong> Modo alternativo para testar builds avançadas contra uma sequência de chefes.</li>
         </ul>
       </article>
@@ -975,15 +975,16 @@
         <h3>8. Multiplayer / Co-op (Raid e Trocas)</h3>
         <ul>
           <li><strong>Servidor Social de 8 Bases:</strong> Jogadores compartilham o mesmo mapa com suas bases visíveis.</li>
-          <li><strong>Boss Raid Cooperativa (Até 5 Jogadores):</strong> Teleporte para arena dedicada com amigos/outros jogadores contra um Boss imenso e grande recompensa <span class="gdd-pending">(prêmio a definir)</span>.</li>
+          <li><strong>Boss Raid Cooperativa (Até 5 Jogadores):</strong> Teleporte para arena dedicada com amigos/outros jogadores contra um Boss imenso e grande recompensa <span class="gdd-pending">(definida na reta final)</span>.</li>
           <li><strong>Sistema de Trocas (Tokens de Troca):</strong> Troca de cartas entre jogadores exige <strong>Tokens de Troca</strong> (custo alto em ouro ou comprados com Robux) para evitar desequilíbrio com doações livres.</li>
         </ul>
       </article>
 
       <article class="gdd-card">
-        <h3>9. Direção de Arte, UI e Áudio</h3>
+        <h3>9. Câmera, Direção de Arte, UI e Áudio</h3>
         <ul>
-          <li><strong>Status:</strong> <span class="gdd-pending">(A definir — câmera 3ª pessoa vs. top-down, estilo visual final e áudio)</span></li>
+          <li><strong>Câmera Oficial:</strong> <strong>Terceira pessoa padrão</strong> do Roblox.</li>
+          <li><strong>Arte e Áudio:</strong> <span class="gdd-pending">(Estilo visual final e áudio na etapa de polimento)</span></li>
         </ul>
       </article>
 
@@ -1050,15 +1051,15 @@
         example: "Ao chegar na Wave 10, em vez de apenas hordas comuns, entra um Boss que exige movimentação constante para desviar dos combos."
       },
       shop: {
-        badge: "5. Entre Waves • Lojinha Dinâmica",
-        title: "Lojinha Rápida na Tela",
+        badge: "5. Entre Waves • Level-Up Draft",
+        title: "Level-Up por XP com Timer AFK",
         img: "./assets/waves_combat.jpg",
-        how: "Assim que o tempo de uma onda termina, abre-se um painel rápido na tela para o jogador escolher melhorias sem quebrar o ritmo frenético.",
+        how: "Inimigos mortos dão XP. Ao subir de nível, no fim da wave abre-se uma janela com 3 opções de buff (válidos por toda a run atual).",
         bullets: [
-          "Diretriz atual: itens da lojinha funcionam como buffs temporários apenas para a run atual (estilo Brotato).",
-          "A progressão permanente fica concentrada nas cartas, mantendo o balanceamento simples e claro."
+          "Subiu múltiplos níveis na wave? A fila abre uma janela após a outra em sequência imediata.",
+          "Cada janela possui um timer/cooldown: se o jogador estiver AFK, escolhe aleatoriamente 1 das 3 opções."
         ],
-        example: "Acabou a Wave 4: você escolhe rapidamente um buff temporário de dano ou velocidade de ataque, fecha o painel e já entra na Wave 5."
+        example: "Subiu 3 níveis na Wave 4: escolhe o 1º buff (ou espera o timer AFK), já abre o 2º e em seguida o 3º antes da Wave 5."
       },
       death: {
         badge: "6. Fim da Run • Retorno",

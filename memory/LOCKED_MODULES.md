@@ -17,8 +17,9 @@
 
 | Caminho | Status | Escopo Protegido | Motivo / Regra Específica |
 | :--- | :--- | :--- | :--- |
-| `GDD.md` | `PRONTO / LOCKED` | Documento oficial completo (86 linhas) | Fonte da verdade aprovada pelo Admin. **Nunca** inserir sugestões não aprovadas (`[ERR-001]`). |
-| `arquitetura_jogo.html` | `PRONTO / LOCKED` | Página visual interativa (1.376 linhas) | Fluxograma, catálogo 5×5 com `GOJO_SVG` e consolidação do GDD já aprovados e publicados. |
+| `GDD.md` | `PRONTO / LOCKED` | Documento oficial completo (atualizado com `DEC-016..019`) | Fonte da verdade aprovada pelo Admin. **Nunca** inserir sugestões não aprovadas (`[ERR-001]`). |
+| `arquitetura_jogo.html` | `PRONTO / LOCKED` | Página visual interativa atualizada com `DEC-016..019` | Fluxograma, catálogo 5×5 com `GOJO_SVG` e consolidação do GDD já aprovados e publicados. |
+| `src/` (Trilha A) | `PRONTO / LOCKED` | `Shared/` (Trilha A), `Server/` (`ServerMain` + 8 serviços Trilha A) e `Client/` (`ClientMain`, `CameraController`, `AutoCastVFXController`, `RunHUDController`) | Espelho local validado em Playtest (Wave 1, Wave 10 Boss, Level-Up AFK, Boss Rush, Boss Raid, 8 bases @ 59.2 FPS) e aprovado pelo Admin. |
 | `assets/*` | `PRONTO / LOCKED` | Todos os 10 arquivos `.jpg`: `base_arena.jpg`, `boss_raid.jpg`, `card_merge.jpg`, `card_packs.jpg`, `carta_goku_exemplo.jpg`, `carta_luffy.jpg`, `carta_naruto.jpg`, `carta_tanjiro.jpg`, `hub_shop.jpg`, `waves_combat.jpg` | Assets visuais oficiais vinculados à arquitetura HTML e ao deploy. |
 | `_deploy/*` | `PRONTO / LOCKED` | `_deploy/index.html` e `_deploy/assets/*` | Bundle estático espelhado em produção na Cloudflare (`roblox-survival-anime.contatoplataformadelta.workers.dev`). |
 | `wrangler.jsonc` | `PRONTO / LOCKED` | Configuração Cloudflare Workers Assets | Config existente (`assets.directory = "_deploy"`, `"name": "oblox-urvival-nime"`). Não alterar sem autorização do Admin (`[ERR-003]`). |
@@ -28,18 +29,18 @@
 
 ## 3. Itens Travados no Roblox Studio (`Sobrevivência de Anime`)
 
-**Place Alvo:** `Sobrevivência de Anime` (`placeId`: `99560341100249` | `universeId`: `10779473165` | `studio_id`: `974c9ddc-5a0a-48e8-9374-a50d1716169e`)  
-**Última Inspeção Verificada (`2026-11-28`, `#10`):** `Mode: Edit` | `persistedToCloud: true` | usuário `Sanntiag03` *(executada pela sessão principal/coordenador via `Roblox_Studio` MCP)*.
+**Place Alvo:** `Sobrevivência de Anime` (`placeId`: `99560341100249` | `universeId`: `10779473165` | `studio_id`: `61b0758a-4da4-4dad-9e37-f5fa7c3b776c`)  
+**Último Save & QA Verificado (`2026-11-29`):** `TeamCreate` versão `25` | `Mode: Edit` | `persistedToCloud: true` | usuário `Sanntiag03`.
 
 | Serviço / Instância no Studio | Conteúdo Verificado | Status | Regra Aplicada |
 | :--- | :--- | :--- | :--- |
-| **`Workspace`** | `Terrain`, `Baseplate` (+ `Texture`), `SpawnLocation` (+ `Decal`), `Camera` | `LOCKED (TEMPLATE EXISTENTE)` | Template Baseplate padrão atualmente no Place. **Não apagar, mover ou substituir** sem autorização explícita do Administrador / aprovação da Fase 1. |
-| **`Lighting`** | `Sky`, `SunRays`, `Atmosphere`, `Bloom`, `DepthOfField` | `LOCKED (TEMPLATE EXISTENTE)` | Configuração padrão atual preservada até aprovação explícita do Administrador na Fase 1 (`OPEN-003`). |
-| **`ReplicatedStorage`** | Vazio (`0 BaseScript`, `0 ModuleScript`) | `VAZIO (DISPONÍVEL PARA CONSTRUÇÃO)` | Pronto para receber `Shared/` conforme `docs/PROJECT_STRUCTURE.md` após autorização do Administrador. |
-| **`ServerScriptService`** | Vazio (`0 BaseScript`, `0 ModuleScript`) | `VAZIO (DISPONÍVEL PARA CONSTRUÇÃO)` | Pronto para receber `Server/` conforme `docs/PROJECT_STRUCTURE.md` após autorização do Administrador. |
-| **`ServerStorage`** | Vazio (`0 BaseScript`, `0 ModuleScript`) | `VAZIO (DISPONÍVEL PARA CONSTRUÇÃO)` | Pronto para receber templates de monstros/Bosses após autorização do Administrador. |
-| **`StarterGui`** | Vazio (`0 BaseScript`, `0 ModuleScript`) | `VAZIO (DISPONÍVEL PARA CONSTRUÇÃO)` | Pronto para receber interfaces PC + Mobile após autorização do Administrador. |
-| **`StarterPlayerScripts` e `StarterCharacterScripts`** | Vazios (`0 BaseScript`, `0 ModuleScript`) | `VAZIO (DISPONÍVEL PARA CONSTRUÇÃO)` | Prontos para receber scripts de cliente (VFX, HUD, câmera após decisão `OPEN-003`). |
+| **`Workspace`** | `Terrain`, `Baseplate` (+ `Texture`), `SpawnLocation` (+ `Decal`), `Camera` + `Workspace.Map` (`HubCentral` com arcos nos portais, `Bases` `Base_1..Base_8`, `BossRushArena`, `BossRaidArena`) | `PRONTO / LOCKED` | Mapa base e arenas da Trilha A validados em Playtest (`59.2 FPS` com 176 inimigos) e salvos (v25). Não apagar/mover sem aval do Administrador. |
+| **`Lighting`** | `Sky`, `SunRays`, `Atmosphere`, `Bloom`, `DepthOfField`, `AnimeColorCorrection` | `PRONTO / LOCKED` | Iluminação anime calibrada e leve para 8 bases; só ajustar se o Admin pedir refino estético. |
+| **`ReplicatedStorage.Shared` (Trilha A)** | `Config/{GameConstants, WaveConfig, StarterLoadoutProvider}`, `Network/Remotes`, `Types/GameTypes` | `PRONTO / LOCKED` | Contratos e configs base validados e espelhados em `src/`. *(Trilha B mantém posse sobre `RarityConfig`, `CardCatalog`, `EconomyConfig`, `TrilhaBRemotes`.)* |
+| **`ServerScriptService.Server` (Trilha A)** | `ServerMain` + `Services/{BaseAllocationService, RunLevelService, EnemyAIService, BossService, AutoCastService, WaveManager, BossRushService, BossRaidService}` | `PRONTO / LOCKED` | Core Loop, Waves, Wave 10 Boss, Level-Up AFK, Boss Rush, Boss Raid e `QA_Bridge` testados com 0 erros no console. *(Trilha B mantém posse sobre `TrilhaBServerInit` e seus serviços.)* |
+| **`ServerStorage` (Trilha A)** | `Enemies/{Melee/ShadowOniMelee, Ranged/VoidCasterRanged}`, `Bosses/WaveBosses/OverlordBoss` | `PRONTO / LOCKED` | Templates leves validados em runtime e stress test. |
+| **`StarterPlayerScripts.Client` (Trilha A)** | `ClientMain` + `Controllers/{CameraController, AutoCastVFXController, RunHUDController}` | `PRONTO / LOCKED` | Câmera 3ª pessoa (`Classic` zoom `12..42`), VFX Auto-Cast e `TrilhaAHUD` testados com 0 erros. *(Trilha B mantém posse sobre `TrilhaBClientInit` e `UI/*`.)* |
+| **`StarterGui`** | Vazio (`0 BaseScript`, `0 ModuleScript`) — UIs geradas em runtime por `TrilhaAHUD` e `TrilhaB` | `VAZIO (DISPONÍVEL PARA CONSTRUÇÃO)` | Disponível para elementos estáticos adicionais se a Trilha B precisar. |
 
 ---
 

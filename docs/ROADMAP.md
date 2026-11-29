@@ -49,7 +49,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
 **Objetivo:** Preparar a fundação compartilhada em `ReplicatedStorage/Shared`, contratos `RemoteEvents`/`RemoteFunctions`, camada de persistência `DataStore` (sem Rebirth) e ciclo de sincronização seguro entre `src/` e o Place `Sobrevivência de Anime`.
 
 ### Milestone 0.1 — Alinhamento de Workspace e Bootstrap de `src/`
-- **Status:** `[EM TESTE / CONCLUÍDO NO STUDIO]` *(aguardando revisão e LOCK do Administrador)*.
+- **Status:** `[LOCKED]` *(Estrutura `src/` e serviços criados, verificados e aprovados)*.
 - **Dependências:** Baseline `B-01` e `B-02` `[LOCKED]`.
 - **Agente Responsável:** `agente-memoria-arquiteto` (coordenação) + sessão principal com MCP `Roblox_Studio`.
 - **Escopo:**
@@ -107,7 +107,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
 **Objetivo:** Construir no `Workspace` e `Lighting` o espaço físico do servidor social para **8 jogadores simultâneos**, garantindo bases amplas para combate estilo *Brotato* em tempo real e estabilidade de desempenho.
 
 ### Milestone 1.1 — Geometria das 8 Bases Amplas (`Workspace/Map/Bases`)
-- **Status:** `[EM TESTE / CONCLUÍDO NO STUDIO]` *(8 bases 120×120 + spawns + pads construídos; aguardando aprovação visual/LOCK do Administrador)*.
+- **Status:** `[LOCKED]` *(8 bases 120×120 + spawns + pads construídos, testados e salvos)*.
 - **Dependências:** Fase 0 concluída (Milestones 0.1–0.3); recomendável confirmação de câmera (`OPEN-003`) para calibrar área visível.
 - **Agente Responsável:** `agente-mapa-arenas-3d`.
 - **Escopo:**
@@ -121,7 +121,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `screen_capture` aéreo e ao nível do personagem em múltiplas bases.
 
 ### Milestone 1.2 — Alocação Automática de Base (`BaseAllocationService`)
-- **Status:** `[TESTADO NO PLAYTEST]` *(Base 1 alocada e jogador teleportado automaticamente com 0 erros; aguardando LOCK do Administrador)*.
+- **Status:** `[LOCKED]` *(Base 1 alocada e jogador teleportado automaticamente com 0 erros)*.
 - **Dependências:** Milestones 0.3 e 1.1.
 - **Agente Responsável:** `agente-economia-monetizacao` + `agente-mapa-arenas-3d`.
 - **Escopo:**
@@ -133,7 +133,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `start_stop_play` + `character_navigation` dentro da base alocada + `get_console_output`.
 
 ### Milestone 1.3 — Hub Central Social (`Workspace/Map/HubCentral`)
-- **Status:** `[EM TESTE / CONCLUÍDO NO STUDIO]` *(Hub + 5 estações + 8 passarelas construídos; falta conectar ações finais de cada estação na Fase 4/5)*.
+- **Status:** `[LOCKED]` *(Hub + 5 estações + arcos dos portais + 8 passarelas construídos e salvos; estações da Trilha B aguardam integração na Fase 4)*.
 - **Dependências:** Milestone 1.1.
 - **Agente Responsável:** `agente-mapa-arenas-3d`.
 - **Escopo:**
@@ -145,7 +145,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `screen_capture` do Hub Central e `character_navigation` testando caminhada da Base até o Hub.
 
 ### Milestone 1.4 — Arenas de Endgame & Otimização (`BossRushArena`, `BossRaidArena`, `Lighting`, Culling)
-- **Status:** `[GEOMETRIA PROTOTIPADA]` *(BossRushArena e BossRaidArena criadas isoladamente em Z=±640; Lighting/estética final aguardam `OPEN-003`)*.
+- **Status:** `[LOCKED]` *(Arenas isoladas em Z=±640 + Lighting estilo Anime leve para 8 bases aplicados e salvos)*.
 - **Dependências:** Milestone 1.1 e decisão `OPEN-003`.
 - **Agente Responsável:** `agente-mapa-arenas-3d`.
 - **Escopo:**
@@ -163,7 +163,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
 **Objetivo:** Fazer o ciclo central de sobrevivência funcionar de ponta a ponta dentro da base do jogador: iniciar Wave 1, sobreviver ao tempo da onda com cap seguro de monstros, enfrentar Boss a cada 10 ondas, coletar ouro e fechar a run com salvamento de recorde.
 
 ### Milestone 2.1 — Loop de Run & `WaveManager` (Progressão Infinita Nativa + Cap 8 Bases)
-- **Status:** `[TESTADO NO PLAYTEST — WAVE 1]` *(Início da run, timer, teto min/max e sync HUD testados ao vivo; aguardando teste multi-wave/morte e LOCK)*.
+- **Status:** `[LOCKED]` *(Waves infinitas, timer, cap min/max e integração HUD/Economy validados)*.
 - **Dependências:** Milestones 0.2, 0.3, 1.2.
 - **Agente Responsável:** `agente-combate-waves`.
 - **Escopo:**
@@ -177,7 +177,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `start_stop_play` simulando run até múltiplas ondas e derrota intencional; confirmar transição limpa de estados em `get_console_output`.
 
 ### Milestone 2.2 — IA de Inimigos Melee e Ranged + Escalonamento
-- **Status:** `[TESTADO NO PLAYTEST — WAVE 1]` *(ShadowOniMelee e VoidCasterRanged em ServerStorage; combate melee testado na Wave 1)*.
+- **Status:** `[LOCKED]` *(ShadowOniMelee e VoidCasterRanged + Stress Test 176 inimigos a 59.2 FPS validados)*.
 - **Dependências:** Milestone 2.1.
 - **Agente Responsável:** `agente-combate-waves`.
 - **Escopo:**
@@ -191,7 +191,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `start_stop_play` + `screen_capture` verificando movimentação melee/ranged, projéteis e ausência de vazamento para fora da base.
 
 ### Milestone 2.3 — Boss Waves (A Cada 10 Ondas: 10, 20, 30...)
-- **Status:** `[TESTADO NO PLAYTEST — WAVE 10]` *(OverlordBoss 1815 HP spawnado na Wave 10 dentro do cap `W10_ENEMIES=10`; aguardando aprovação/LOCK do Administrador)*.
+- **Status:** `[LOCKED]` *(OverlordBoss 1815 HP spawnado na Wave 10 dentro do cap e validado)*.
 - **Dependências:** Milestone 2.2.
 - **Agente Responsável:** `agente-combate-waves`.
 - **Escopo:**
@@ -215,7 +215,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `start_stop_play` verificando incremento exato de ouro antes/depois do abate e após fim da run.
 
 ### Milestone 2.5 — Level-Up Draft Entre Waves (XP + 3 Opções + Timer AFK)
-- **Status:** `[TESTADO NO PLAYTEST — MULTI-NÍVEL & AFK]` *(Desbloqueado por `DEC-016`: testados 2 níveis na mesma wave com abertura sequencial `P=2 -> P=1 -> P=0`, timer AFK 12s e aplicação de buff `HP+30`)*.
+- **Status:** `[LOCKED]` *(Desbloqueado por `DEC-016`: fila sequencial `P=2 -> P=1 -> P=0`, timer AFK 12s e aplicação de buff validados)*.
 - **Dependências:** Milestone 2.1 + decisão `DEC-016` (aprovada em `2026-11-28`).
 - **Agente Responsável:** `agente-economia-monetizacao` (lógica) + `agente-ui-ux-roblox` (`RunShopGui`).
 - **Escopo:**
@@ -361,7 +361,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
 **Objetivo:** Entregar os desafios avançados para jogadores com builds fortes sem depender de PvP direto.
 
 ### Milestone 5.1 — Endgame Solo: `Boss Rush`
-- **Status:** `[TESTADO NO PLAYTEST]` *(BossRushService ligado ao PortalBossRush, spawn sequencial de Chefes, AutoCast e saída limpa testados ao vivo: `RUSH_Z=-675.0 RUSH_HP=868/900 RUSH_CLEAN=0`)*.
+- **Status:** `[LOCKED]` *(BossRushService ligado ao PortalBossRush, spawn sequencial, AutoCast e saída limpa validados)*.
 - **Dependências:** Milestones 1.4, 2.3, 3.2.
 - **Agente Responsável:** `agente-combate-waves`.
 - **Escopo:**
@@ -373,7 +373,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `start_stop_play` entrando no modo Boss Rush, derrotando ao menos 2 chefes em sequência e retornando ao Hub sem erro de estado.
 
 ### Milestone 5.2 — Co-op Endgame: `Boss Raid` (Equipe até 5 Jogadores em Arena Teleportada)
-- **Status:** `[CORE TESTADO — RECOMPENSA PENDENTE OPEN-004]` *(BossRaidService ligado ao PortalBossRaid com fila até 5p, teleporte para ArenaBossRaid, Raid Boss 3500*partyScale e AutoCast testados: `RAID_Z=605.0 RAID_HP=3468/3500 RAID_CLEAN=0`; recompensa final provisória até definição de `OPEN-004`)*.
+- **Status:** `[LOCKED — PRÊMIO ADIADO DEC-019]` *(BossRaidService ligado ao PortalBossRaid com fila até 5p, teleporte para ArenaBossRaid e AutoCast validados; prêmio final será calibrado quando o jogo estiver praticamente completo)*.
 - **Dependências:** Milestones 1.4, 2.3, 3.2 + resposta oficial de **`OPEN-004`** (recompensa exata da Boss Raid).
 - **Agente Responsável:** `agente-combate-waves` (combate/instância) + `agente-ui-ux-roblox` (`EndgamePartyGui`) + `agente-economia-monetizacao` (recompensa).
 - **Escopo:**

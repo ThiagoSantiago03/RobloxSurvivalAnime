@@ -16,12 +16,12 @@
 1. **Alocação na Base e Pacote Inicial:** O jogador entra no servidor, é alocado automaticamente a uma das 8 bases e recebe **1 pacote comum inicial** (chance muito baixa de raridades altas; normalmente entrega uma carta Comum).
 2. **Equipar e Iniciar a Run:** O jogador equipa a carta obtida e inicia a Wave 1 dentro da própria base. Com a carta inicial, espera-se que avance cerca de **5 a 10 ondas** antes de morrer.
 3. **Combate por Ondas (Waves):** Hordas de monstros spawnam dentro da base/arena; o jogador precisa sobreviver durante o tempo determinado de cada onda enquanto coleta **dinheiro** dropado pelos monstros derrotados.
-4. **Entre Ondas (Lojinha Dinâmica na Tela):** Ao fim de cada onda, abre-se rapidamente uma **lojinha dinâmica em UI** para o jogador escolher melhorias/buffs e já partir para a próxima onda sem perder o ritmo *(detalhes de duração dos itens em definição)*.
+4. **Entre Ondas (Level-Up Draft por XP):** Cada monstro abatido concede **XP** além de ouro; ao subir de nível, no fim da wave abre-se uma janela rápida para escolher **1 entre 3 buffs** válidos por **toda a run atual**. Se o jogador subir múltiplos níveis na mesma onda, as janelas aparecem em sequência imediata, cada uma com **timer/cooldown** (se o jogador estiver AFK, escolhe aleatoriamente 1 das 3 opções para o jogo seguir).
 5. **Fim da Run e Compra de Pacotes:** Quando o jogador perde toda a vida, utiliza o dinheiro acumulado na run para comprar novos pacotes no **mercadinho da base** (ou em um **mercado central** do mapa), conseguindo cartas mais fortes/raras para alcançar ondas mais altas.
 
 ## 3. Sistema de Pacotes e Cartas (Substitui Personagens 3D)
 - **Abertura de Pacotes:** O jogador abre pacotes de cartas (estilo pacotes colecionáveis / TCG) para obter cartas aleatórias de personagens de anime.
-- **Raridades e Atributos:** Cada carta possui atributos básicos próprios; existem **5 raridades** (**Comum → Raro → Elite → Lendária → Mítica**), onde quanto maior a raridade, maiores são os atributos e mais forte fica a habilidade concedida.
+- **Raridades e Atributos:** Cada carta possui atributos básicos próprios; o jogo suporta cerca de **15 raridades por carta** (começando por **Comum → Raro → Elite → Lendária → Mítica** e tiers superiores), garantindo uma progressão gigante onde quanto maior a raridade, maiores são os atributos e mais forte fica a habilidade concedida.
 - **Catálogo e Index de Cartas:**
   - Base de personagens (ex.: **50 personagens de anime = 50 habilidades únicas**), onde **cada personagem existe em todos os tiers de raridade** (ex.: os 50 no rank Comum, os mesmos 50 no rank Raro, até o rank máximo).
   - **Index (Coleção):** Tela que exibe todas as cartas e raridades do jogo; ao obter uma carta nova, ela é desbloqueada no Index mostrando seus atributos e a diferença de poder entre raridades.
@@ -48,27 +48,30 @@
 - **Objetivo da Onda:** Sobreviver até o tempo da onda acabar (estilo *survival* / *Brotato*).
 - **Chefes (Boss Waves):** A cada **10 waves** (10, 20, 30...), spawna um **Boss** com muito mais vida, habilidades exclusivas e combos para pressionar o jogador.
 
-## 6. Loja, Economia e Itens Temporários
-- **Economia por Abate:** Cada monstro derrotado dropa uma quantia **X de dinheiro (moedas de ouro)**, que aumenta progressivamente conforme o número da onda.
+## 6. Loja, Economia e Buffs de Run (Level-Up)
+- **Economia por Abate:** Cada monstro derrotado dropa **moedas de ouro** (para compra de pacotes fora da run) e **XP** (para evoluir durante a run atual), ambos escalando conforme a wave.
 - **Mercado de Pacotes (Meta-Economia):** O dinheiro coletado nas runs é gasto fora da luta para comprar novos pacotes de cartas (no mercadinho da própria base ou em um mercado no centro do mapa).
-- **Lojinha Dinâmica Entre Waves (Em Run):**
-  - Ao final de cada onda, aparece rapidamente na tela para o jogador escolher melhorias de forma ágil e fechar logo em seguida, mantendo o ritmo frenético.
-  - **Diretriz Atual (Simplificação de Balanceamento):** Progressão permanente concentrada nas **cartas**, mantendo os **itens da lojinha entre waves como buffs temporários apenas da run** e o avatar sem excesso de variáveis paralelas, para facilitar o equilíbrio e o entendimento do jogo.
+- **Seleção de Buffs Entre Waves (Level-Up Draft com Timer AFK):**
+  - Quando o jogador sobe de nível com o XP dos monstros, ao fim da onda abre-se uma janela com **3 opções de buff** para escolher **1** (válido até o fim da run atual).
+  - Subiu vários níveis na mesma wave (ex.: 3 níveis)? Escolhe 1 de 3 e imediatamente aparecem as próximas 3 opções em sequência até esvaziar a fila de níveis.
+  - Cada janela possui **timer/cooldown** para evitar travar jogadores AFK: se o tempo acabar, o sistema escolhe aleatoriamente 1 das 3 opções e inicia a próxima onda.
+  - **Diretriz de Balanceamento:** Progressão permanente concentrada nas **cartas**; buffs do Level-Up Draft são **temporários apenas da run** e o avatar não possui variáveis paralelas complexas.
 
 ## 7. Meta-Progressão, Endgame e Ranking
 - **Área Central do Mapa (Hub):** Concentra o NPC de compra de pacotes e a **Roleta Sazonal**, cujas recompensas mudam por temporada e oferecem chance de itens/cartas muito raras (com 1 giro gratuito diário ou a cada X horas).
 - **Preservação da Coleção (Sem Rebirth):** **Decisão de Design:** Não haverá sistema de *Rebirth* com reset de cartas (nem parcial), para não desanimar o jogador nem apagar a coleção e as builds montadas.
-- **Ranking / Leaderboard (Por Maior Wave):** Placar competitivo baseado no recorde de **waves alcançadas** (ex.: Wave 500 = Top 1, Wave 400 = Top 2). Os **3 ou 5 primeiros colocados** recebem premiação no jogo *(tipo de prêmio a definir: moedas de ouro ou pacotes de cartas)*.
+- **Ranking / Leaderboard (Por Maior Wave):** Placar competitivo baseado no recorde de **waves alcançadas** (ex.: Wave 500 = Top 1, Wave 400 = Top 2). Os **3 ou 5 primeiros colocados** recebem premiação no jogo *(prêmios exatos definidos apenas quando o jogo estiver praticamente completo)*.
 - **Endgame — Boss Rush:** Modo alternativo ao ciclo normal de waves para testar builds avançadas contra uma sequência de chefes.
 
 ## 8. Multiplayer / Co-op (Boss Raid e Trocas)
 - **Servidor Social de 8 Bases:** Os jogadores compartilham o mesmo mapa com suas bases visíveis.
 - **Boss Raid Cooperativa (Até 5 Jogadores):** Arena dedicada onde o jogador é teletransportado e pode parear com amigos ou outros jogadores em equipes de **até 5 pessoas** para enfrentar um **Boss de Raid** com vida e atributos imensos.
-- **Recompensa de Raid:** Ao derrotar o Boss da Raid, a equipe recebe uma premiação grande *(tipo de recompensa a definir)*.
+- **Recompensa de Raid:** Ao derrotar o Boss da Raid, a equipe recebe uma premiação grande *(recompensa exata definida apenas quando o jogo estiver praticamente completo)*.
 - **Sistema de Trocas (Trading com Tokens):** Os jogadores podem trocar cartas entre si, porém cada troca exige **Tokens de Troca** para evitar desequilíbrios na progressão (como veteranos doando cartas raríssimas livremente para iniciantes). Os tokens custam uma quantia bem alta de moedas de ouro do jogo ou podem ser comprados com Robux.
 
-## 9. Direção de Arte, UI e Áudio
-- *(A definir)*
+## 9. Câmera, Direção de Arte, UI e Áudio
+- **Câmera Oficial:** **Terceira pessoa padrão** do Roblox (permite visibilidade ampla da base e movimentação fluida estilo *Brotato* com bases abertas no topo).
+- **Direção de Arte, Público-alvo e Áudio:** *(A definir na etapa de polimento final)*.
 
 ## 10. Monetização e Retenção
 - **Moeda / Pacotes com Robux:** Compra de moeda do jogo (ou moeda premium) com Robux e/ou compra direta de **pacotes avançados** (ex.: *Pacote Ultimate*), que possuem chance muito maior de dropar cartas de anime de alta raridade.

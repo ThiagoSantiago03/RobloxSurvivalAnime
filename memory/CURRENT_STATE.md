@@ -10,8 +10,8 @@
 ## 1. Estado Atual do Workspace Local (`d:\RobloxSurvivalAnime\`)
 
 ### Artefatos Validados e Existentes na Raiz / Subpastas
-- `GDD.md` (`10.338` bytes) — Especificação oficial em 10 seções (status: `PRONTO / LOCKED`).
-- `arquitetura_jogo.html` (`54.880` bytes, `1.376` linhas) — Página interativa completa com fluxograma de 11 etapas, filtros, catálogo de 5 animes × 5 raridades (`Comum`, `Raro`, `Elite`, `Lendária`, `Mítica`) e painel consolidado do GDD (`PRONTO / LOCKED`).
+- `GDD.md` — Especificação oficial atualizada com `DEC-016`..`DEC-019` (`PRONTO / LOCKED`).
+- `arquitetura_jogo.html` — Página interativa atualizada com `DEC-016`..`DEC-019` e republicada em `https://roblox-survival-anime.contatoplataformadelta.workers.dev` (`PRONTO / LOCKED`).
 - `assets/` (`PRONTO / LOCKED`) — 10 imagens `.jpg` presentes:
   - Cenas (6): `base_arena.jpg`, `boss_raid.jpg`, `card_merge.jpg`, `card_packs.jpg`, `hub_shop.jpg`, `waves_combat.jpg`
   - Cartas (4): `carta_goku_exemplo.jpg`, `carta_naruto.jpg`, `carta_luffy.jpg`, `carta_tanjiro.jpg`
@@ -27,10 +27,10 @@
 - `memory/` — Criada com os 6 módulos cognitivos (`BRAIN_INDEX.md`, `CURRENT_STATE.md`, `LOCKED_MODULES.md`, `ERRORS_AND_LESSONS.md`, `SUCCESS_PATTERNS.md`, `DECISIONS_LOG.md`).
 - `docs/` (`ROADMAP.md` com Fases 0–6 e bloqueadores `OPEN-002`..`OPEN-004`; `PROJECT_STRUCTURE.md` com mapa do workspace, serviços do Studio e futura árvore `src/`; `TEAM_WORKFLOW.md` com divisão sem conflito entre 2 devs + Team Create) — Criado em `2026-11-28` e verificado em disco.
 - `.agents/` (`AGENTS_ROSTER.md` + 7 skills em `.agents/skills/*/SKILL.md`: `agente-memoria-arquiteto`, `agente-mapa-arenas-3d`, `agente-combate-waves`, `agente-cartas-gacha`, `agente-economia-monetizacao`, `agente-ui-ux-roblox`, `agente-qa-studio`) — Criado em `2026-11-28` (`#8`) e verificado em disco.
-- `src/` (código Luau espelhado da Trilha A) — **Iniciado e sincronizado com o Studio (`2026-11-28`):**
+- `src/` (código Luau espelhado da Trilha A — `PRONTO / LOCKED` após QA e aprovação do Admin):
   - `src/ReplicatedStorage/Shared/`: `Config/{GameConstants, WaveConfig, StarterLoadoutProvider}.luau`, `Network/Remotes.luau`, `Types/GameTypes.luau`.
   - `src/ServerScriptService/Server/`: `ServerMain.server.luau` + `Services/{BaseAllocationService, RunLevelService, EnemyAIService, BossService, AutoCastService, WaveManager, BossRushService, BossRaidService}.luau`.
-  - `src/StarterPlayer/StarterPlayerScripts/Client/`: `ClientMain.client.luau` + `Controllers/{AutoCastVFXController, RunHUDController}.luau`.
+  - `src/StarterPlayer/StarterPlayerScripts/Client/`: `ClientMain.client.luau` + `Controllers/{CameraController, AutoCastVFXController, RunHUDController}.luau`.
 
 ---
 
@@ -50,8 +50,8 @@
 - **Studio ID:** `974c9ddc-5a0a-48e8-9374-a50d1716169e`
 - **Sessão Inspecionada & Testada em Playtest (`2026-11-28`):** `Mode: Edit` (retornado após Playtest) | `persistedToCloud: true` | usuário `Sanntiag03` *(Team Create ativo com contribuições paralelas de Trilha A e Trilha B).*
 - **Inventário Verificado dos Serviços após Fases 0–2 (Trilha A) + Trilha B:**
-  - **`Workspace`:** Template preservado (`Terrain`, `Baseplate`, `SpawnLocation`, `Camera`) + **`Workspace.Map` construído**: `HubCentral` (`MercadinhoCentral`, `RoletaSazonal`, `LeaderboardMonument`, `PortalBossRush`, `PortalBossRaid` + 8 pontes), `Bases` (`Base_1..Base_8` amplas `120×120` com `ArenaFloor`, `ArenaBounds`, `PlayerSpawn`, `RunControlPad`, `BaseShopStand`, `OwnerSign`, `EnemySpawns` ×8 e `ActiveEnemies`), `BossRushArena` e `BossRaidArena`.
-  - **`Lighting`:** Template padrão preservado (`Sky`, `SunRays`, `Atmosphere`, `Bloom`, `DepthOfField`).
+  - **`Workspace`:** Template preservado + **`Workspace.Map` (`PRONTO / LOCKED`):** `HubCentral` (`MercadinhoCentral`, `RoletaSazonal`, `LeaderboardMonument`, `PortalBossRush` + arco, `PortalBossRaid` + arco, 8 pontes), `Bases` (`Base_1..Base_8` amplas `120×120`), `BossRushArena` e `BossRaidArena`.
+  - **`Lighting`:** Estilo Anime aplicado (`Brightness=2.1`, `ClockTime=14.5`, `AnimeColorCorrection`, `Bloom` calibrado — `PRONTO / LOCKED`).
   - **`ReplicatedStorage.Shared`:** Trilha A (`GameConstants`, `WaveConfig`, `StarterLoadoutProvider`, `Remotes`, `GameTypes`) + Trilha B (`RarityConfig`, `CardCatalog`, `EconomyConfig`, `TrilhaBRemotes`).
   - **`ServerScriptService.Server`:** `ServerMain` + `TrilhaBServerInit` e Services (`BaseAllocationService`, `RunLevelService`, `EnemyAIService`, `BossService`, `AutoCastService`, `WaveManager`, `DataService`, `EconomyService`, `IndexService`, `LoadoutService`, `FusionService`, `PackGachaService`).
   - **`ServerStorage`:** Templates leves criados em `Enemies/Melee/ShadowOniMelee`, `Enemies/Ranged/VoidCasterRanged` e `Bosses/WaveBosses/OverlordBoss`.
@@ -62,19 +62,17 @@
     - **Fila Multi-Nível + Timer AFK (`DEC-016`):** `BEFORE(LVL=3 P=2) -> P1_OPEN(P=1) -> P2_OPEN(P=0) -> AFTER(LVL=3 P=0 ... HP+30)` confirmando abertura sequencial e auto-seleção AFK após `12s`.
     - **Endgame (`BossRush` & `BossRaid`):** `RUSH_Z=-675.0 RUSH_HP=868/900 RUSH_CLEAN=0 BACK_X=216.0 | RAID_Z=605.0 RAID_HP=3468/3500 RAID_CLEAN=0`.
     - **Stress Test de 8 Bases (`Milestone 6.3`):** `176` inimigos simultâneos (`22` em cada uma das 8 bases) com AI `MoveTo` ativa rodaram a **`59.2 FPS` médios** (`16.88 ms/frame`, pico `72.20 ms`) e limpeza `100%` (`CLEAN_SVC=0`, `CLEAN_WS=0`).
-    - **Console (`get_console_output`):** **0 erros vermelhos** (Trilha A + Trilha B Etapas 1–5 inicializadas juntas; apenas aviso esperado de DataStore fallback no Studio). *(Nota: `screen_capture` capturou quadro cinza-escuro por janela sem foco — ver `[ERR-007]`.)*
+    - **Câmera 3ª Pessoa (`CameraController`):** `CAM_MODE=Enum.CameraMode.Classic MIN=12.0 MAX=42.0`, **0 erros vermelhos** no `get_console_output`.
+    - **Place Salvo:** `save_place` executado com sucesso na nuvem do Studio (`Sobrevivência de Anime`).
 
 ---
 
 ## 4. Próximos Passos e Bloqueadores Abertos
 
 ### Bloqueadores de Decisão (ver `memory/DECISIONS_LOG.md`)
-1. **Resolvidos (`2026-11-28`):** `DEC-016` (XP por abate → Level-Up Draft entre waves com 3 opções, fila sequencial para múltiplos níveis e timer AFK aleatório), `DEC-017` (Câmera em 3ª pessoa padrão do Roblox) e `DEC-018` (~15 raridades por carta). *Pendente autorização do Admin para destravar e sincronizar `GDD.md` e `arquitetura_jogo.html`.*
-2. **`OPEN-002` (Parcial):** Nomes exatos das ~15 raridades, drop rates (%) e número exato do Pity.
-3. **`OPEN-003` (Parcial):** Público-alvo, direção de arte e áudio (`GDD.md §1, §9`) — câmera já definida (`DEC-017`).
-4. **`OPEN-004` (Pendente):** Premiação exata do Leaderboard (Top 3/5) e da Boss Raid cooperativa (5 jogadores).
+1. **Resolvidos (`2026-11-28/29`):** `DEC-016` (XP/Level-Up Draft AFK), `DEC-017` (Câmera 3ª pessoa), `DEC-018` (~15 raridades) e `DEC-019` (prêmios de Leaderboard e Boss Raid adiados para quando o jogo estiver praticamente completo). Todos sincronizados em `GDD.md`, `arquitetura_jogo.html` e Cloudflare.
+2. **`OPEN-002` (Parcial — Trilha B):** Nomes exatos das ~15 raridades, drop rates (%) e número exato do Pity.
+3. **`OPEN-003` (Parcial):** Público-alvo e trilha/áudio final (`GDD.md §1, §9`).
 
 ### Próximos Passos Operacionais Imediatos
-1. Administrador revisar e salvar (`Ctrl+S` / `save_place`) no Roblox Studio e confirmar se podemos travar as Fases 0–2, 5 e o núcleo da Trilha A como **`PRONTO / LOCKED`**.
-2. Definir **`OPEN-004`** (premiação final do Leaderboard e da Boss Raid), **`OPEN-002`** (nomes/chances das ~15 raridades e Pity) e **`OPEN-003`** (estética/iluminação final).
-3. Confirmar com o Administrador se podemos **destravar e atualizar `GDD.md` / `arquitetura_jogo.html`** com `DEC-016`, `DEC-017` e `DEC-018`.
+1. **Trilha A concluída para o estado atual do projeto (`[LOCKED]`)**, aguardando avanço da **Trilha B** (catálogo 50×15, Passe, Roleta, Trading UI, áudio/arte final) para integração final, calibração de `OPEN-004` (prêmios na reta final) e publicação (`Milestone 6.4`).
