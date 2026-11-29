@@ -191,7 +191,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `start_stop_play` + `screen_capture` verificando movimentação melee/ranged, projéteis e ausência de vazamento para fora da base.
 
 ### Milestone 2.3 — Boss Waves (A Cada 10 Ondas: 10, 20, 30...)
-- **Status:** `[IMPLEMENTADO — AGUARDANDO PLAYTEST WAVE 10]` *(BossService + OverlordBoss criados; falta simular Wave 10 em runtime)*.
+- **Status:** `[TESTADO NO PLAYTEST — WAVE 10]` *(OverlordBoss 1815 HP spawnado na Wave 10 dentro do cap `W10_ENEMIES=10`; aguardando aprovação/LOCK do Administrador)*.
 - **Dependências:** Milestone 2.2.
 - **Agente Responsável:** `agente-combate-waves`.
 - **Escopo:**
@@ -215,7 +215,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `start_stop_play` verificando incremento exato de ouro antes/depois do abate e após fim da run.
 
 ### Milestone 2.5 — Level-Up Draft Entre Waves (XP + 3 Opções + Timer AFK)
-- **Status:** `[IMPLEMENTADO — AGUARDANDO PLAYTEST MULTI-NÍVEL]` *(Desbloqueado por `DEC-016`: RunLevelService + fila sequencial + timer AFK 12s implementados e integrados à HUD)*.
+- **Status:** `[TESTADO NO PLAYTEST — MULTI-NÍVEL & AFK]` *(Desbloqueado por `DEC-016`: testados 2 níveis na mesma wave com abertura sequencial `P=2 -> P=1 -> P=0`, timer AFK 12s e aplicação de buff `HP+30`)*.
 - **Dependências:** Milestone 2.1 + decisão `DEC-016` (aprovada em `2026-11-28`).
 - **Agente Responsável:** `agente-economia-monetizacao` (lógica) + `agente-ui-ux-roblox` (`RunShopGui`).
 - **Escopo:**
@@ -415,7 +415,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `start_stop_play` + `video_capture` / `screen_capture` em movimento dentro da base.
 
 ### Milestone 6.3 — Stress Test de 8 Bases Ativas & Auditoria Final de QA
-- **Status:** `[PENDENTE]`
+- **Status:** `[STRESS TEST 8 BASES APROVADO — AGUARDANDO LOCK FINAL]` *(Simulados 176 inimigos simultâneos = 22 por base × 8 bases com AI ativa a `59.2 FPS` médios, `16.88 ms/frame`, limpeza `0` vazamentos e `0` erros vermelhos no console; resta auditoria visual final após `OPEN-003`)*.
 - **Dependências:** Milestones 6.1 e 6.2.
 - **Agente Responsável:** `agente-qa-studio`.
 - **Escopo:**

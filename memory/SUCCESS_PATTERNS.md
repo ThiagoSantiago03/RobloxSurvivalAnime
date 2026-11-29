@@ -40,3 +40,8 @@ Este arquivo registra **técnicas, fluxos de trabalho e decisões arquiteturais*
 - **Contexto:** Trabalho paralelo entre os 2 desenvolvedores/agentes no mesmo Place (`Sobrevivência de Anime`).
 - **Padrão:** Trilha A usa `Remotes`, `StarterLoadoutProvider.RegisterExternalProvider(...)` e atributos (`TotalGold`, `BestWave`, `BaseIndex`); Trilha B usa `TrilhaBRemotes` separado, registra o loadout real no `StarterLoadoutProvider` e escuta `TotalGold`/`BestWave` no `EconomyService` sem editar os mesmos arquivos.
 - **Benefício:** Zero conflito de código entre equipes, compilação limpa no primeiro playtest conjunto e compatibilidade imediata de HUD (`TrilhaAHUD` + `TrilhaBCardsDock`).
+
+### [SUC-008] Ponte `QA_Bridge` (`BindableFunction` restrita a `RunService:IsStudio()`) para testes automatizados via MCP
+- **Contexto:** Contornar `[ERR-006]` (cache isolado de `require()` no `execute_luau`) sem expor `RemoteEvent` de debug ao cliente.
+- **Padrão:** Criar `QA_Bridge` dentro de `ServerScriptService.Server` somente quando `RunService:IsStudio()` for verdadeiro, permitindo disparar Wave 10, XP, leitura de modificadores e Stress Test de 8 bases diretamente no runtime real do `ServerMain`.
+- **Benefício:** Validação reproduzível em segundos (Wave 10 Boss + fila multi-nível AFK + 176 inimigos em 8 bases a 59.2 FPS) com zero impacto em produção.

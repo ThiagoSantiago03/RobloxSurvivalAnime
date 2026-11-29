@@ -3,6 +3,7 @@
 -- Loop principal de waves infinitas, cap min/max para 8 bases, Boss a cada 10 ondas e Level-Up entre waves
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WaveConfig = require(Shared.Config.WaveConfig)
@@ -92,7 +93,7 @@ function WaveManager.EndRun(player: Player, wasDeath: boolean)
 	end
 end
 
-function WaveManager.StartRun(player: Player)
+function WaveManager.StartRun(player: Player, studioOptions: { startWave: number?, durationOverride: number? }?)
 	if sessionsByUserId[player.UserId] then
 		return
 	end
@@ -111,11 +112,18 @@ function WaveManager.StartRun(player: Player)
 	BaseAllocationService.TeleportPlayerToBase(player, char)
 	RunLevelService.StartNewRun(player)
 
+	local initialWave = if RunService:IsStudio() and studioOptions and studioOptions.startWave
+		then math.max(1, math.floor(studioOptions.startWave))
+		else 1
+	local durationOverride = if RunService:IsStudio() and studioOptions and studioOptions.durationOverride
+		then math.max(1, studioOptions.durationOverride)
+		else nil
+
 	local session: ActiveRunSession = {
 		player = player,
 		baseInfo = baseInfo,
 		state = "WaveActive",
-		currentWave = 1,
+		currentWave = initialWave,
 		cancelled = false,
 	}
 	sessionsByUserId[player.UserId] = session
@@ -161,7 +169,8 @@ function WaveManager.StartRun(player: Player)
 				EnemyAIService.SpawnEnemy(player, baseInfo, params)
 			end
 
-			local timeLeft = params.durationSec
+			local timeLeft = durationOverride or params.durationSec
+			durationOverride = nil -- Apenas na primeira onda de teste no Studio
 			local spawnTimer = 0
 			local regenTimer = 0
 			local uiSyncTimer = 0

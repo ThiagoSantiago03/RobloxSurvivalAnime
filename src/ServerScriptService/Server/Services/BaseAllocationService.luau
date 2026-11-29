@@ -142,4 +142,8 @@ function BaseAllocationService.GetPlayerBase(player: Player): GameTypes.BaseSlot
 	return if idx then basesByIndex[idx] else nil
 end
 
+function BaseAllocationService.GetBaseByIndex(index: number): GameTypes.BaseSlotInfo?
+	return basesByIndex[index]
+end
+
 return BaseAllocationService

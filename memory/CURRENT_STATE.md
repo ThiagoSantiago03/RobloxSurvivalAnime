@@ -58,8 +58,11 @@
   - **`StarterPlayer.StarterPlayerScripts.Client`:** `ClientMain` (`AutoCastVFXController`, `RunHUDController` → `TrilhaAHUD`) + `TrilhaBClientInit` (`UI/*` → `TrilhaBCardsDock`, `LevelUpDraftController`, `CardMenuController`, `PacksGachaController`).
   - **Resultado do Playtest em Runtime (`start_stop_play`):**
     - **Wave 1 (Base 1):** `BASE_ATTR=1`, `HAS_A=true`, `HAS_B=true`, `ENEMIES_IN_BASE1=5`, `TOTAL_GOLD=5`, `TOP_HUD=Base 1 • Wave 1 | 18s | Inimigos: 5/8`.
+    - **Wave 10 (Boss Wave):** `OverlordBoss` spawnado com `1815/1815` HP (`W10_ENEMIES=10`, abaixo do teto `22`).
+    - **Fila Multi-Nível + Timer AFK (`DEC-016`):** `BEFORE(LVL=3 P=2) -> P1_OPEN(P=1) -> P2_OPEN(P=0) -> AFTER(LVL=3 P=0 ... HP+30)` confirmando abertura sequencial e auto-seleção AFK após `12s`.
     - **Endgame (`BossRush` & `BossRaid`):** `RUSH_Z=-675.0 RUSH_HP=868/900 RUSH_CLEAN=0 BACK_X=216.0 | RAID_Z=605.0 RAID_HP=3468/3500 RAID_CLEAN=0`.
-    - **Console (`get_console_output`):** **0 erros vermelhos** (Trilha A + Trilha B Etapas 1–5 inicializadas juntas; apenas aviso esperado de DataStore fallback no Studio). *(Nota: `BossService` Wave 10 e múltiplos níveis AFK ainda não testados ao vivo; `screen_capture` capturou quadro cinza-escuro por janela sem foco — ver `[ERR-007]`.)*
+    - **Stress Test de 8 Bases (`Milestone 6.3`):** `176` inimigos simultâneos (`22` em cada uma das 8 bases) com AI `MoveTo` ativa rodaram a **`59.2 FPS` médios** (`16.88 ms/frame`, pico `72.20 ms`) e limpeza `100%` (`CLEAN_SVC=0`, `CLEAN_WS=0`).
+    - **Console (`get_console_output`):** **0 erros vermelhos** (Trilha A + Trilha B Etapas 1–5 inicializadas juntas; apenas aviso esperado de DataStore fallback no Studio). *(Nota: `screen_capture` capturou quadro cinza-escuro por janela sem foco — ver `[ERR-007]`.)*
 
 ---
 
@@ -72,6 +75,6 @@
 4. **`OPEN-004` (Pendente):** Premiação exata do Leaderboard (Top 3/5) e da Boss Raid cooperativa (5 jogadores).
 
 ### Próximos Passos Operacionais Imediatos
-1. Validar no Studio com o Administrador (`Ctrl+S` / `save_place` quando quiser criar versão) e confirmar se trava Fases 0–1 como `PRONTO / LOCKED`.
-2. Testar em Playtest a **Wave 10 (Boss)**, fila de múltiplos Level-Ups + timer AFK (`12s`), e depois avançar Trilha A para **Boss Rush** e **Boss Raid (5 jogadores)**.
+1. Administrador revisar e salvar (`Ctrl+S` / `save_place`) no Roblox Studio e confirmar se podemos travar as Fases 0–2, 5 e o núcleo da Trilha A como **`PRONTO / LOCKED`**.
+2. Definir **`OPEN-004`** (premiação final do Leaderboard e da Boss Raid), **`OPEN-002`** (nomes/chances das ~15 raridades e Pity) e **`OPEN-003`** (estética/iluminação final).
 3. Confirmar com o Administrador se podemos **destravar e atualizar `GDD.md` / `arquitetura_jogo.html`** com `DEC-016`, `DEC-017` e `DEC-018`.
