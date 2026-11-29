@@ -21,6 +21,8 @@ local RunLevelService = require(Services.RunLevelService)
 local EnemyAIService = require(Services.EnemyAIService)
 local AutoCastService = require(Services.AutoCastService)
 local WaveManager = require(Services.WaveManager)
+local BossRushService = require(Services.BossRushService)
+local BossRaidService = require(Services.BossRaidService)
 
 BaseAllocationService.Init(function(player: Player)
 	WaveManager.ToggleOrStartRun(player)
@@ -29,6 +31,20 @@ RunLevelService.Init()
 EnemyAIService.Init()
 AutoCastService.Init()
 WaveManager.Init()
+
+local function canEnterEndgame(player: Player): boolean
+	return not WaveManager.IsPlayerInRun(player)
+		and not BossRushService.IsPlayerInRush(player)
+		and not BossRaidService.IsPlayerInRaid(player)
+end
+
+BossRushService.Init(canEnterEndgame)
+BossRaidService.Init(canEnterEndgame)
+
+Remotes.GetEvent("RequestLeaveEndgame").OnServerEvent:Connect(function(player: Player)
+	BossRushService.LeaveRush(player)
+	BossRaidService.LeaveRaid(player)
+end)
 
 local getInitialFn = Remotes.GetFunction("GetInitialState")
 getInitialFn.OnServerInvoke = function(player: Player)
@@ -63,6 +79,8 @@ end
 
 Players.PlayerRemoving:Connect(function(player: Player)
 	WaveManager.EndRun(player, false)
+	BossRushService.LeaveRush(player)
+	BossRaidService.LeaveRaid(player)
 	BaseAllocationService.ReleaseBase(player)
 end)
 

@@ -361,7 +361,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
 **Objetivo:** Entregar os desafios avançados para jogadores com builds fortes sem depender de PvP direto.
 
 ### Milestone 5.1 — Endgame Solo: `Boss Rush`
-- **Status:** `[PENDENTE]`
+- **Status:** `[TESTADO NO PLAYTEST]` *(BossRushService ligado ao PortalBossRush, spawn sequencial de Chefes, AutoCast e saída limpa testados ao vivo: `RUSH_Z=-675.0 RUSH_HP=868/900 RUSH_CLEAN=0`)*.
 - **Dependências:** Milestones 1.4, 2.3, 3.2.
 - **Agente Responsável:** `agente-combate-waves`.
 - **Escopo:**
@@ -373,7 +373,7 @@ Antes da Fase 0 de código Luau, os seguintes artefatos já existem e permanecem
   - `start_stop_play` entrando no modo Boss Rush, derrotando ao menos 2 chefes em sequência e retornando ao Hub sem erro de estado.
 
 ### Milestone 5.2 — Co-op Endgame: `Boss Raid` (Equipe até 5 Jogadores em Arena Teleportada)
-- **Status:** `[EM ABERTO]` — **Perguntar ao Administrador antes de implementar recompensa (`OPEN-004`)**.
+- **Status:** `[CORE TESTADO — RECOMPENSA PENDENTE OPEN-004]` *(BossRaidService ligado ao PortalBossRaid com fila até 5p, teleporte para ArenaBossRaid, Raid Boss 3500*partyScale e AutoCast testados: `RAID_Z=605.0 RAID_HP=3468/3500 RAID_CLEAN=0`; recompensa final provisória até definição de `OPEN-004`)*.
 - **Dependências:** Milestones 1.4, 2.3, 3.2 + resposta oficial de **`OPEN-004`** (recompensa exata da Boss Raid).
 - **Agente Responsável:** `agente-combate-waves` (combate/instância) + `agente-ui-ux-roblox` (`EndgamePartyGui`) + `agente-economia-monetizacao` (recompensa).
 - **Escopo:**

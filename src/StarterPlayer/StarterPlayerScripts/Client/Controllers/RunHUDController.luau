@@ -24,6 +24,7 @@ local optionButtons: { TextButton } = {}
 local draftConnections: { RBXScriptConnection } = {}
 local draftSessionToken = 0
 local inRun = false
+local inEndgame = false
 local currentBaseIndex: number? = nil
 
 local function clearDraftConnections()
@@ -127,7 +128,9 @@ local function buildUI()
 	btnCorner.Parent = runBtn
 
 	runBtn.Activated:Connect(function()
-		if inRun then
+		if inEndgame then
+			Remotes.GetEvent("RequestLeaveEndgame"):FireServer()
+		elseif inRun then
 			Remotes.GetEvent("RequestStopRun"):FireServer()
 		else
 			Remotes.GetEvent("RequestStartRun"):FireServer()
@@ -255,6 +258,24 @@ function RunHUDController.Init()
 			runBtn.BackgroundColor3 = Color3.fromRGB(16, 185, 129)
 			runBtn.Text = "INICIAR RUN (WAVE 1)"
 			topLabel.Text = `Run encerrada na Wave {payload.waveReached} • +{payload.goldInRun} Ouro`
+		end
+	end)
+
+	Remotes.GetEvent("EndgameStatusUpdated").OnClientEvent:Connect(function(payload: any)
+		if typeof(payload) ~= "table" then
+			return
+		end
+		if payload.mode == "BossRush" or payload.mode == "BossRaid" then
+			inEndgame = true
+			runBtn.BackgroundColor3 = Color3.fromRGB(244, 63, 94)
+			runBtn.Text = "SAIR DO ENDGAME"
+		elseif payload.mode == "None" then
+			inEndgame = false
+			runBtn.BackgroundColor3 = Color3.fromRGB(16, 185, 129)
+			runBtn.Text = "INICIAR RUN (WAVE 1)"
+		end
+		if payload.message then
+			topLabel.Text = payload.message
 		end
 	end)
 

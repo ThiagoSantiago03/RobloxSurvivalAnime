@@ -18,8 +18,22 @@ local RunLevelService = require(script.Parent.RunLevelService)
 local AutoCastService = {}
 
 local activeRunners: { [Player]: boolean } = {}
+local customTargetFolders: { [Player]: Folder } = {}
 local slotCooldowns: { [number]: { [number]: number } } = {}
 local tickAccumulator = 0
+
+local function getFolderEnemies(folder: Folder): { Model }
+	local result = {}
+	for _, child in ipairs(folder:GetChildren()) do
+		if child:IsA("Model") then
+			local hum = child:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 then
+				table.insert(result, child)
+			end
+		end
+	end
+	return result
+end
 
 local function findNearestEnemy(playerPos: Vector3, enemyModels: { Model }, maxRange: number): (Model?, BasePart?, Humanoid?)
 	local bestDist = maxRange
@@ -43,12 +57,17 @@ local function findNearestEnemy(playerPos: Vector3, enemyModels: { Model }, maxR
 	return bestModel, bestRoot, bestHum
 end
 
+function AutoCastService.SetPlayerTargetFolder(player: Player, folder: Folder?)
+	customTargetFolders[player] = folder
+end
+
 function AutoCastService.SetPlayerActive(player: Player, active: boolean)
 	if active then
 		activeRunners[player] = true
 		slotCooldowns[player.UserId] = {}
 	else
 		activeRunners[player] = nil
+		customTargetFolders[player] = nil
 		slotCooldowns[player.UserId] = nil
 	end
 end
@@ -73,15 +92,26 @@ function AutoCastService.Init()
 			local pHum = if char then char:FindFirstChildOfClass("Humanoid") else nil
 			local baseInfo = BaseAllocationService.GetPlayerBase(player)
 			local runData = RunLevelService.GetRunData(player)
+			local customFolder = customTargetFolders[player]
 
-			if not pRoot or not pHum or pHum.Health <= 0 or not baseInfo or not runData then
+			if not pRoot or not pHum or pHum.Health <= 0 or (not baseInfo and not customFolder) then
 				continue
 			end
 
-			local enemies = EnemyAIService.GetActiveEnemyModels(baseInfo.baseIndex)
+			local enemies = if customFolder
+				then getFolderEnemies(customFolder)
+				elseif baseInfo then EnemyAIService.GetActiveEnemyModels(baseInfo.baseIndex)
+				else {}
 			if #enemies == 0 then
 				continue
 			end
+
+			local mods = if runData then runData.modifiers else {
+				DamageMult = 1.0,
+				AttackSpeedMult = 1.0,
+				RangeMult = 1.0,
+				CritChance = 0.05,
+			}
 
 			local equipped = StarterLoadoutProvider.GetPlayerEquippedSlots(player)
 			local cds = slotCooldowns[player.UserId] or {}
@@ -90,22 +120,22 @@ function AutoCastService.Init()
 			local maxSlots = math.min(GameConstants.MAX_EQUIPPED_CARDS, #equipped)
 			for slotIdx = 1, maxSlots do
 				local card = equipped[slotIdx]
-				local multCooldown = card.cooldownSec * StarterLoadoutProvider.GetRarityCooldownFactor(card.rarityTier) / math.max(0.25, runData.modifiers.AttackSpeedMult)
+				local multCooldown = card.cooldownSec * StarterLoadoutProvider.GetRarityCooldownFactor(card.rarityTier) / math.max(0.25, mods.AttackSpeedMult)
 				local nextReady = cds[slotIdx] or 0
 
 				if now >= nextReady then
-					local effectiveRange = card.rangeStuds * runData.modifiers.RangeMult
+					local effectiveRange = card.rangeStuds * mods.RangeMult
 					local targetModel, targetRoot, targetHum = findNearestEnemy(pRoot.Position, enemies, effectiveRange)
 
 					if targetModel and targetRoot and targetHum then
 						cds[slotIdx] = now + multCooldown
 
-						local rawDmg = card.baseDamage * StarterLoadoutProvider.GetRarityDamageMultiplier(card.rarityTier) * runData.modifiers.DamageMult
-						local isCrit = math.random() < runData.modifiers.CritChance
+						local rawDmg = card.baseDamage * StarterLoadoutProvider.GetRarityDamageMultiplier(card.rarityTier) * mods.DamageMult
+						local isCrit = math.random() < mods.CritChance
 						local finalDmg = math.round(if isCrit then rawDmg * 1.75 else rawDmg)
 
 						if card.attackStyle == "AoE" and card.aoeRadius then
-							local rad = card.aoeRadius * runData.modifiers.RangeMult
+							local rad = card.aoeRadius * mods.RangeMult
 							for _, other in ipairs(enemies) do
 								local oRoot = other:FindFirstChild("HumanoidRootPart") :: BasePart?
 								local oHum = other:FindFirstChildOfClass("Humanoid")

@@ -19,6 +19,10 @@ local EVENT_NAMES = {
 	"AutoCastVFX",
 	"EnemyTelegraph",
 	"DamageNumberVFX",
+	"RequestStartBossRush",
+	"RequestJoinBossRaid",
+	"RequestLeaveEndgame",
+	"EndgameStatusUpdated",
 }
 
 local FUNCTION_NAMES = {
