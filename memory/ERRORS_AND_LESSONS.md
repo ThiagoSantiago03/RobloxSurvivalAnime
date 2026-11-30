@@ -62,12 +62,13 @@ Este arquivo funciona como a **memória aversiva** do projeto: registra falhas r
 
 ---
 
-### [ERR-006] `execute_luau` em Playtest usa cache de módulos isolado de `ServerMain`
-- **Fase / Contexto:** Teste runtime da Trilha A (`start_stop_play` + `execute_luau` em `datamodel_type: "Server"`).
-- **O que aconteceu:** Chamar `require(Services.BaseAllocationService)` dentro de `execute_luau` retornou tabela vazia/não inicializada (`BASE=-1`), mesmo quando `ServerMain` já havia alocado a `Base_1` e teleportado o jogador para `(216, 4.7, 0)`.
-- **Causa Raiz:** `execute_luau` executa em ambiente/chunk separado do `ServerMain`, não compartilhando necessariamente o cache de módulos em memória do script principal.
+### [ERR-006] `execute_luau` em Playtest usa cache de módulos isolado da VM principal do servidor (`ServerMain` / `TrilhaBServerInit`)
+- **Fase / Contexto:** Testes runtime da Trilha A (`BaseAllocationService`) e Trilha B (`DataService`, `MonetizationService`).
+- **O que aconteceu:** Chamar `require(...)` dentro de `execute_luau` (`datamodel_type: "Server"`) retornou estado singleton vazio/não inicializado mesmo com `ServerMain` e `TrilhaBServerInit` rodando normalmente no jogo.
+- **Causa Raiz:** `execute_luau` executa na VM do plugin `sabuiltin_Assistant.rbxm` com cache próprio de `ModuleScript`s, distinto da VM dos scripts do jogo — embora compartilhem o `DataModel` (`Remotes`, `TrilhaBRemotes`, `Player`, `Workspace`).
 - **Regra Preventiva:**
-  - Para testar fluxos ao vivo no Playtest via `execute_luau`, interagir pelas **interfaces públicas reais** (ex.: disparar `Remotes` no `datamodel_type: "Client"`, ler `Attributes` no `Player`, inspecionar `Workspace.Map.Bases.*.ActiveEnemies` e conferir `get_console_output`).
+  - Para testar fluxos ao vivo no Playtest via `execute_luau`, interagir pelas **interfaces públicas reais** (`Remotes`/`TrilhaBRemotes` no `datamodel_type: "Client"`, `QA_Bridge` em Studio para Trilha A, ler `Attributes` no `Player`, inspecionar `Workspace.Map.Bases.*.ActiveEnemies` e conferir `get_console_output`).
+  - Ao rodar testes unitários em `execute_luau` (`Server`), **não** invocar `.Init()` se isso sobrescrever callbacks `OnServerInvoke` já registrados pela VM real no `DataModel`.
 
 ---
 
@@ -77,6 +78,15 @@ Este arquivo funciona como a **memória aversiva** do projeto: registra falhas r
 - **Causa Raiz:** Janela de viewport do Roblox Studio minimizada, sem foco gráfico ou oclusa no sistema operacional.
 - **Regra Preventiva:**
   - Nunca assumir que a geometria não existe baseado apenas em `screen_capture` escuro: validar via `search_game_tree`, coordenadas reais do jogador em Playtest (`CHAR_POS`) e solicitar janela do Studio visível/em foco quando precisar de inspeção visual por imagem.
+
+---
+
+### [ERR-008] Retries de `DataStoreService` em Studio sem API Services atrasam carregamento inicial (`1.2s`)
+- **Fase / Contexto:** Testes iniciais de `DataService.LoadProfile` e `LeaderboardService` em Play Solo sem *API Services* habilitados no Place.
+- **O que aconteceu:** `GetDataStore()` / `GetOrderedDataStore()` tiveram sucesso mesmo com APIs desabilitadas, e `:GetAsync()` / `:GetSortedAsync()` falharam com `"Studio access to APIs is not allowed"` (`StudioAccessToApisNotAllowed`), disparando múltiplos retries com backoff exponencial antes do fallback em memória.
+- **Causa Raiz:** O helper `withRetry` tratava erro de permissão do Studio como falha transitória de rede.
+- **Regra Preventiva:**
+  - Quando `RunService:IsStudio()` e o erro contiver `"Studio access to APIs is not allowed"` ou `"StudioAccessToApisNotAllowed"`, interromper retries imediatamente na 1ª falha e acionar o fallback em memória para manter o Play Solo instantâneo.
 
 ---
 
