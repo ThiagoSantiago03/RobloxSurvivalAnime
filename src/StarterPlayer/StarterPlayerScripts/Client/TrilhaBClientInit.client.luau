@@ -1,6 +1,6 @@
 --!strict
 -- TrilhaBClientInit.client.luau
--- Bootstrap de todas as interfaces responsivas da Trilha B.
+-- Bootstrap de todas as interfaces responsivas da Trilha B (PC e Mobile).
 
 local Client = script.Parent
 local UI = Client:WaitForChild("UI")
@@ -12,6 +12,7 @@ local CardMenuController = require(UI:WaitForChild("CardMenuController"))
 local PacksGachaController = require(UI:WaitForChild("PacksGachaController"))
 local HubMenusController = require(UI:WaitForChild("HubMenusController"))
 local TradingController = require(UI:WaitForChild("TradingController"))
+local EndgameController = require(UI:WaitForChild("EndgameController"))
 
 ClientProfileState.Init()
 LevelUpDraftController.Init()
@@ -19,16 +20,19 @@ CardMenuController.Init()
 PacksGachaController.Init()
 HubMenusController.Init()
 TradingController.Init()
+EndgameController.Init()
 RunHUDController.Init(function(actionName: string)
 	if actionName == "Packs" then
 		PacksGachaController.Open()
-	elseif actionName == "Missions" or actionName == "BattlePass" or actionName == "Leaderboard" then
+	elseif actionName == "Missions" or actionName == "BattlePass" or actionName == "Wheel" or actionName == "Leaderboard" then
 		HubMenusController.OpenTab(actionName)
 	elseif actionName == "Trading" then
 		TradingController.Open()
+	elseif actionName == "Endgame" then
+		EndgameController.Open()
 	else
 		CardMenuController.OpenTab(actionName)
 	end
 end)
 
-print("[TrilhaB] UI do cliente inicializada (Dock, PacksGacha, CardMenu, HubMenus, Trading, LevelUpDraft).")
+print("[TrilhaB] UI do cliente inicializada (Dock 4x2, PacksGacha, CardMenu, HubMenus/Roleta, Trading, Endgame, LevelUpDraft).")

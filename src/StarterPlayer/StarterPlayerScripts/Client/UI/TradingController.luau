@@ -65,12 +65,12 @@ function TradingController.Init()
 	local backdrop = UITheme.CreateFrame(gui, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), Color3.fromRGB(2, 6, 23))
 	backdrop.BackgroundTransparency = 0.45
 
-	local modal = UITheme.CreateFrame(backdrop, UDim2.fromScale(0.86, 0.80), UDim2.fromScale(0.5, 0.5), UITheme.Colors.BgPanel, 14)
+	local modal = UITheme.CreateFrame(backdrop, UDim2.fromScale(0.88, 0.82), UDim2.fromScale(0.5, 0.5), UITheme.Colors.BgPanel, 14)
 	modal.AnchorPoint = Vector2.new(0.5, 0.5)
 	UITheme.AddStroke(modal, UITheme.Colors.AccentCyan, 2, 0.1)
 
 	local modalConstraint = Instance.new("UISizeConstraint")
-	modalConstraint.MinSize = Vector2.new(320, 280)
+	modalConstraint.MinSize = Vector2.new(300, 250)
 	modalConstraint.MaxSize = Vector2.new(1040, 700)
 	modalConstraint.Parent = modal
 

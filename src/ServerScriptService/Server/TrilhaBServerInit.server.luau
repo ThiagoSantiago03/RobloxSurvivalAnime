@@ -22,6 +22,7 @@ local DailyMissionsService = require(Services:WaitForChild("DailyMissionsService
 local LeaderboardService = require(Services:WaitForChild("LeaderboardService"))
 local TradingService = require(Services:WaitForChild("TradingService"))
 local MonetizationService = require(Services:WaitForChild("MonetizationService"))
+local SeasonalWheelService = require(Services:WaitForChild("SeasonalWheelService"))
 
 TrilhaBRemotes.Init()
 DataService.Init()
@@ -35,5 +36,6 @@ DailyMissionsService.Init()
 LeaderboardService.Init()
 TradingService.Init()
 MonetizationService.Init()
+SeasonalWheelService.Init()
 
-print("[TrilhaB] Todos os serviços inicializados (Etapas 1–5: Cartas, Pacotes, Economia, Passe, Missões, Ranking, Trading, Monetização).")
+print("[TrilhaB] Todos os serviços inicializados (Etapas 1–7: 50x15 Cartas, Pacotes, Economia, Passe, Missões, Roleta, Ranking, Trading, Monetização).")

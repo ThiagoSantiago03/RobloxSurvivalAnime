@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BattlePassConfig = require(Shared.Config.BattlePassConfig)
 local EconomyConfig = require(Shared.Config.EconomyConfig)
 local PackConfig = require(Shared.Config.PackConfig)
+local SeasonalWheelConfig = require(Shared.Config.SeasonalWheelConfig)
 local TradingConfig = require(Shared.Config.TradingConfig)
 local TrilhaBRemotes = require(Shared.Network.TrilhaBRemotes)
 
@@ -19,6 +20,7 @@ local BattlePassService = require(script.Parent.BattlePassService)
 local DataService = require(script.Parent.DataService)
 local EconomyService = require(script.Parent.EconomyService)
 local PackGachaService = require(script.Parent.PackGachaService)
+local SeasonalWheelService = require(script.Parent.SeasonalWheelService)
 
 local MonetizationService = {}
 
@@ -33,6 +35,8 @@ local function getConfiguredProductId(productKey: string): number
 		return BattlePassConfig.PREMIUM_PRODUCT_ID
 	elseif productKey == "trade_token_1x" then
 		return TradingConfig.TOKEN_ROBUX_PRODUCT_ID
+	elseif productKey == "wheel_spin_1x" then
+		return SeasonalWheelConfig.EXTRA_SPIN_ROBUX_PRODUCT_ID
 	end
 	return 0
 end
@@ -48,6 +52,9 @@ local function buildProductKeyById(overrides: { [number]: string }?): { [number]
 	end
 	if TradingConfig.TOKEN_ROBUX_PRODUCT_ID > 0 then
 		map[TradingConfig.TOKEN_ROBUX_PRODUCT_ID] = "trade_token_1x"
+	end
+	if SeasonalWheelConfig.EXTRA_SPIN_ROBUX_PRODUCT_ID > 0 then
+		map[SeasonalWheelConfig.EXTRA_SPIN_ROBUX_PRODUCT_ID] = "wheel_spin_1x"
 	end
 	if overrides then
 		for id, key in pairs(overrides) do
@@ -77,6 +84,12 @@ local function grantProductReward(player: Player, productKey: string): (boolean,
 			return true, "Recebeu +1 Token de Troca!", nil
 		end
 		return false, "Não foi possível entregar o Token de Troca.", nil
+	elseif productKey == "wheel_spin_1x" then
+		local ok = SeasonalWheelService.GrantPaidSpin(player, 1)
+		if ok then
+			return true, "Recebeu +1 Giro Extra na Roleta Sazonal!", nil
+		end
+		return false, "Não foi possível entregar o Giro Extra.", nil
 	end
 	return false, "Produto desconhecido.", nil
 end
@@ -238,6 +251,7 @@ function MonetizationService.Init()
 	EconomyService.Init()
 	PackGachaService.Init()
 	BattlePassService.Init()
+	SeasonalWheelService.Init()
 
 	MarketplaceService.ProcessReceipt = function(receiptInfo)
 		return MonetizationService.ProcessReceiptPayload(receiptInfo, nil)

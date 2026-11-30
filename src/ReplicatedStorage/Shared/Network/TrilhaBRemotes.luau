@@ -36,6 +36,9 @@ local FUNCTION_NAMES = {
 	"SetTradeReady",
 	"CancelTrade",
 	"RequestRobuxPurchase",
+	"GetSeasonalWheelStatus",
+	"SpinSeasonalWheel",
+	"AutoFuseAll",
 }
 
 local folder: Folder? = nil

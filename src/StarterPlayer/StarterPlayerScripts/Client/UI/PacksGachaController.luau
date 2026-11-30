@@ -73,7 +73,7 @@ function PacksGachaController.Init()
 
 	local modal = UITheme.CreateFrame(
 		backdrop,
-		UDim2.fromScale(0.86, 0.80),
+		UDim2.fromScale(0.88, 0.82),
 		UDim2.fromScale(0.5, 0.5),
 		UITheme.Colors.BgPanel,
 		14
@@ -82,7 +82,7 @@ function PacksGachaController.Init()
 	UITheme.AddStroke(modal, UITheme.Colors.AccentGold, 2, 0.1)
 
 	local modalConstraint = Instance.new("UISizeConstraint")
-	modalConstraint.MinSize = Vector2.new(320, 280)
+	modalConstraint.MinSize = Vector2.new(300, 250)
 	modalConstraint.MaxSize = Vector2.new(1040, 700)
 	modalConstraint.Parent = modal
 

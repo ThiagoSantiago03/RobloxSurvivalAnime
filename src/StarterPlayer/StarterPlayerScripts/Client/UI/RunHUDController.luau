@@ -1,7 +1,7 @@
 --!strict
 -- RunHUDController.luau
--- Dock inferior direito da Trilha B (5 Slots Equipados + grade 3x2 de menus Cartas / Pacotes / Fusão / Index / Passe & Rank / Trocas).
--- Posicionado em X=0.31..0.98, Y=0.84..0.97 para complementar o TrilhaAHUD sem nenhuma sobreposição.
+-- Dock inferior direito da Trilha B (5 Slots Equipados + grade 4x2 responsiva PC & Mobile).
+-- Ancorado na base inferior direita (X=0.31..0.98, Y<=0.97) para complementar o TrilhaAHUD sem nenhuma sobreposição.
 
 local Players = game:GetService("Players")
 
@@ -36,24 +36,25 @@ function RunHUDController.Init(onAction: (string) -> ())
 
 	local bottomDock = UITheme.CreateFrame(
 		gui,
-		UDim2.fromScale(0.67, 0.135),
-		UDim2.fromScale(0.31, 0.835),
+		UDim2.fromScale(0.67, 0.145),
+		UDim2.fromScale(0.31, 0.97),
 		UITheme.Colors.BgPanel,
 		12
 	)
+	bottomDock.AnchorPoint = Vector2.new(0, 1)
 	bottomDock.BackgroundTransparency = 0.08
 	UITheme.AddStroke(bottomDock, UITheme.Colors.StrokeSubtle, 1.5, 0.2)
 
 	local dockConstraint = Instance.new("UISizeConstraint")
-	dockConstraint.MinSize = Vector2.new(280, 62)
-	dockConstraint.MaxSize = Vector2.new(960, 118)
+	dockConstraint.MinSize = Vector2.new(250, 52)
+	dockConstraint.MaxSize = Vector2.new(980, 122)
 	dockConstraint.Parent = bottomDock
 
 	-- 5 Slots equipados à esquerda do Dock
 	local slotsContainer = UITheme.CreateFrame(
 		bottomDock,
-		UDim2.fromScale(0.54, 0.84),
-		UDim2.fromScale(0.015, 0.08),
+		UDim2.fromScale(0.49, 0.84),
+		UDim2.fromScale(0.014, 0.08),
 		UITheme.Colors.BgDeep,
 		8
 	)
@@ -81,7 +82,7 @@ function RunHUDController.Init(onAction: (string) -> ())
 			UDim2.fromScale(0.92, 0.52),
 			UDim2.fromScale(0.04, 0.08),
 			UITheme.Colors.TextMuted,
-			13,
+			12,
 			true
 		)
 		local tierLbl = UITheme.CreateLabel(
@@ -90,7 +91,7 @@ function RunHUDController.Init(onAction: (string) -> ())
 			UDim2.fromScale(0.92, 0.34),
 			UDim2.fromScale(0.04, 0.58),
 			UITheme.Colors.TextMuted,
-			11,
+			10,
 			false
 		)
 		slotFrames[i] = {
@@ -101,29 +102,31 @@ function RunHUDController.Init(onAction: (string) -> ())
 		}
 	end
 
-	-- Grade 3x2 de botões à direita do Dock
+	-- Grade 4x2 de ações à direita do Dock
 	local actionsContainer = UITheme.CreateFrame(
 		bottomDock,
-		UDim2.fromScale(0.425, 0.86),
-		UDim2.fromScale(0.565, 0.07),
+		UDim2.fromScale(0.478, 0.86),
+		UDim2.fromScale(0.512, 0.07),
 		UITheme.Colors.BgDeep,
 		8
 	)
 	actionsContainer.BackgroundTransparency = 1
 
 	local actionsGrid = Instance.new("UIGridLayout")
-	actionsGrid.CellSize = UDim2.fromScale(0.318, 0.46)
-	actionsGrid.CellPadding = UDim2.fromScale(0.022, 0.08)
+	actionsGrid.CellSize = UDim2.fromScale(0.236, 0.46)
+	actionsGrid.CellPadding = UDim2.fromScale(0.016, 0.08)
 	actionsGrid.SortOrder = Enum.SortOrder.LayoutOrder
 	actionsGrid.Parent = actionsContainer
 
 	local buttonSpecs = {
-		{ text = "Cartas",     action = "Loadout",    bg = UITheme.Colors.AccentCyan,   darkText = true },
-		{ text = "Pacotes",    action = "Packs",      bg = UITheme.Colors.AccentGreen,  darkText = true },
-		{ text = "Fusão 3→1",  action = "Fusion",     bg = UITheme.Colors.AccentPurple, darkText = false },
-		{ text = "Index",      action = "Index",      bg = UITheme.Colors.AccentGold,   darkText = true },
-		{ text = "Passe/Rank", action = "Missions",   bg = UITheme.Colors.BgCardHover,  darkText = false },
-		{ text = "Trocas",     action = "Trading",    bg = UITheme.Colors.BgCard,       darkText = false },
+		{ text = "Cartas",     action = "Loadout",  bg = UITheme.Colors.AccentCyan,   darkText = true },
+		{ text = "Pacotes",    action = "Packs",    bg = UITheme.Colors.AccentGreen,  darkText = true },
+		{ text = "Fusão 3→1",  action = "Fusion",   bg = UITheme.Colors.AccentPurple, darkText = false },
+		{ text = "Index",      action = "Index",    bg = UITheme.Colors.AccentGold,   darkText = true },
+		{ text = "Passe/Rank", action = "Missions", bg = UITheme.Colors.BgCardHover,  darkText = false },
+		{ text = "Roleta",     action = "Wheel",    bg = Color3.fromRGB(236, 72, 153), darkText = false },
+		{ text = "Trocas",     action = "Trading",  bg = UITheme.Colors.BgCard,       darkText = false },
+		{ text = "Chefes",     action = "Endgame",  bg = UITheme.Colors.AccentRed,    darkText = true },
 	}
 
 	for idx, spec in ipairs(buttonSpecs) do
@@ -133,7 +136,7 @@ function RunHUDController.Init(onAction: (string) -> ())
 			UDim2.fromScale(1, 1),
 			UDim2.fromScale(0, 0),
 			spec.bg,
-			12,
+			11,
 			6
 		)
 		btn.LayoutOrder = idx

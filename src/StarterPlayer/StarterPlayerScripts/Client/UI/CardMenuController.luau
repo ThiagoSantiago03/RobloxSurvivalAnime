@@ -1,6 +1,6 @@
 --!strict
 -- CardMenuController.luau
--- Tela modal unificada da Trilha B com abas: Loadout (5 Slots), Fusão (3 -> 1) e Index (Coleção).
+-- Tela modal unificada da Trilha B com abas: Loadout (5 Slots), Fusão (3 -> 1 + Auto-Fusão QoL) e Index (50x15 Coleção).
 -- 100% Scale para PC e Mobile; nunca permite lógica client-side autoritativa.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,6 +20,7 @@ local CardMenuController = {}
 local MODAL_ID = "CardMenu"
 local initialized = false
 local activeTab = "Loadout"
+local indexOnlyUnlocked = false
 local lastSnapshot: { [string]: any }? = nil
 local renderFn: (() -> ())? = nil
 local requestPending = false
@@ -95,7 +96,7 @@ function CardMenuController.Init()
 
 	local modal = UITheme.CreateFrame(
 		backdrop,
-		UDim2.fromScale(0.86, 0.78),
+		UDim2.fromScale(0.88, 0.82),
 		UDim2.fromScale(0.5, 0.5),
 		UITheme.Colors.BgPanel,
 		14
@@ -104,8 +105,8 @@ function CardMenuController.Init()
 	UITheme.AddStroke(modal, UITheme.Colors.AccentCyan, 2, 0.1)
 
 	local modalConstraint = Instance.new("UISizeConstraint")
-	modalConstraint.MinSize = Vector2.new(320, 260)
-	modalConstraint.MaxSize = Vector2.new(1040, 680)
+	modalConstraint.MinSize = Vector2.new(300, 250)
+	modalConstraint.MaxSize = Vector2.new(1060, 720)
 	modalConstraint.Parent = modal
 
 	-- Cabeçalho + Abas + Fechar
@@ -119,7 +120,7 @@ function CardMenuController.Init()
 
 	local loadoutTabBtn = UITheme.CreateButton(header, "Loadout (5 Slots)", UDim2.fromScale(0.24, 0.76), UDim2.fromScale(0.015, 0.12), UITheme.Colors.AccentCyan, 14, 8)
 	local fusionTabBtn = UITheme.CreateButton(header, "Fusão 3→1", UDim2.fromScale(0.22, 0.76), UDim2.fromScale(0.27, 0.12), UITheme.Colors.BgCard, 14, 8)
-	local indexTabBtn = UITheme.CreateButton(header, "Index (Coleção)", UDim2.fromScale(0.24, 0.76), UDim2.fromScale(0.505, 0.12), UITheme.Colors.BgCard, 14, 8)
+	local indexTabBtn = UITheme.CreateButton(header, "Index (50×15)", UDim2.fromScale(0.24, 0.76), UDim2.fromScale(0.505, 0.12), UITheme.Colors.BgCard, 14, 8)
 	local closeBtn = UITheme.CreateButton(header, "X Fechar", UDim2.fromScale(0.16, 0.76), UDim2.fromScale(0.825, 0.12), UITheme.Colors.AccentRed, 14, 8)
 
 	local feedbackLbl = UITheme.CreateLabel(
@@ -213,7 +214,7 @@ function CardMenuController.Init()
 			end
 		end
 
-		-- Inventário abaixo
+		-- Inventário ordenado por maior raridade (e cartas equipadas no topo)
 		local invHolder = UITheme.CreateFrame(
 			bodyFrame,
 			UDim2.fromScale(0.97, 0.70),
@@ -226,7 +227,7 @@ function CardMenuController.Init()
 		if #inv == 0 then
 			UITheme.CreateLabel(
 				invHolder,
-				"Seu inventário ainda está vazio. Em breve o Pacote Inicial entregará sua primeira carta!",
+				"Seu inventário ainda está vazio. Abra o Pacote Inicial ou Pacotes Comuns!",
 				UDim2.fromScale(0.9, 0.4),
 				UDim2.fromScale(0.05, 0.3),
 				UITheme.Colors.TextMuted,
@@ -236,7 +237,20 @@ function CardMenuController.Init()
 			return
 		end
 
-		for _, inst in ipairs(inv) do
+		local sortedInv = table.clone(inv)
+		table.sort(sortedInv, function(a, b)
+			local ea = if equippedLookup[a.uid] then 1 else 0
+			local eb = if equippedLookup[b.uid] then 1 else 0
+			if ea ~= eb then
+				return ea > eb
+			end
+			if a.rarityTier ~= b.rarityTier then
+				return a.rarityTier > b.rarityTier
+			end
+			return a.cardId < b.cardId
+		end)
+
+		for idx, inst in ipairs(sortedInv) do
 			local def = CardCatalog.GetCard(inst.cardId)
 			local rarity = RarityConfig.GetTier(inst.rarityTier)
 			if def and rarity then
@@ -248,9 +262,10 @@ function CardMenuController.Init()
 					UDim2.fromScale(1, 1),
 					UDim2.fromScale(0, 0),
 					UITheme.Colors.BgCard,
-					12,
+					11,
 					8
 				)
+				btn.LayoutOrder = idx
 				UITheme.AddStroke(btn, rarity.color, 1.5, 0.1)
 				btn.MouseButton1Click:Connect(function()
 					local _, res = invokeSafely("EquipCard", inst.uid)
@@ -261,22 +276,46 @@ function CardMenuController.Init()
 	end
 
 	local function renderFusion(snapshot: { [string]: any })
+		local topBar = UITheme.CreateFrame(bodyFrame, UDim2.fromScale(0.97, 0.13), UDim2.fromScale(0.015, 0.02), UITheme.Colors.BgPanel, 8)
+		UITheme.CreateLabel(topBar, "Combine 3 cópias iguais da mesma raridade ou use Auto-Fusão:", UDim2.fromScale(0.62, 0.78), UDim2.fromScale(0.02, 0.11), UITheme.Colors.TextMuted, 13, false).TextXAlignment = Enum.TextXAlignment.Left
+
+		local autoFuseBtn = UITheme.CreateButton(topBar, "Auto-Fundir Tudo (3→1)", UDim2.fromScale(0.32, 0.74), UDim2.fromScale(0.66, 0.13), UITheme.Colors.AccentPurple, 12, 8)
+		autoFuseBtn.MouseButton1Click:Connect(function()
+			local _, res = invokeSafely("AutoFuseAll")
+			setFeedback((res and res.message) or "Auto-Fusão", if res and res.success then UITheme.Colors.AccentGreen else UITheme.Colors.AccentGold)
+		end)
+
+		local gridHolder = UITheme.CreateFrame(bodyFrame, UDim2.fromScale(0.97, 0.81), UDim2.fromScale(0.015, 0.17), UITheme.Colors.BgPanel, 8)
 		local inv = snapshot.cardsInventory or {}
-		local groups: { [string]: { cardId: string, rarityTier: number, count: number } } = {}
+		local groupsMap: { [string]: { cardId: string, rarityTier: number, count: number } } = {}
 
 		for _, inst in ipairs(inv) do
 			local key = `{inst.cardId}:{inst.rarityTier}`
-			if not groups[key] then
-				groups[key] = { cardId = inst.cardId, rarityTier = inst.rarityTier, count = 0 }
+			if not groupsMap[key] then
+				groupsMap[key] = { cardId = inst.cardId, rarityTier = inst.rarityTier, count = 0 }
 			end
-			groups[key].count += 1
+			groupsMap[key].count += 1
 		end
 
-		local scroll = createGridContainer(bodyFrame, UDim2.fromScale(0.31, 0.38))
-		local hasAny = false
+		local groupList: { { cardId: string, rarityTier: number, count: number } } = {}
+		for _, g in pairs(groupsMap) do
+			table.insert(groupList, g)
+		end
+		table.sort(groupList, function(a, b)
+			local aReady = if a.count >= 3 and a.rarityTier < RarityConfig.MAX_TIER then 1 else 0
+			local bReady = if b.count >= 3 and b.rarityTier < RarityConfig.MAX_TIER then 1 else 0
+			if aReady ~= bReady then
+				return aReady > bReady
+			end
+			if a.rarityTier ~= b.rarityTier then
+				return a.rarityTier > b.rarityTier
+			end
+			return a.cardId < b.cardId
+		end)
 
-		for _, g in pairs(groups) do
-			hasAny = true
+		local scroll = createGridContainer(gridHolder, UDim2.fromScale(0.31, 0.42))
+
+		for idx, g in ipairs(groupList) do
 			local def = CardCatalog.GetCard(g.cardId)
 			local rarity = RarityConfig.GetTier(g.rarityTier)
 			local nextTier = RarityConfig.GetNextTier(g.rarityTier)
@@ -293,6 +332,7 @@ function CardMenuController.Init()
 					13,
 					8
 				)
+				btn.LayoutOrder = idx
 				UITheme.AddStroke(btn, if canFuse then UITheme.Colors.AccentPurple else rarity.color, if canFuse then 2 else 1.2, 0.1)
 
 				btn.MouseButton1Click:Connect(function()
@@ -302,9 +342,9 @@ function CardMenuController.Init()
 			end
 		end
 
-		if not hasAny then
+		if #groupList == 0 then
 			UITheme.CreateLabel(
-				bodyFrame,
+				gridHolder,
 				"Junte 3 cartas iguais da mesma raridade para fundir em 1 carta da raridade seguinte.",
 				UDim2.fromScale(0.86, 0.3),
 				UDim2.fromScale(0.07, 0.35),
@@ -319,16 +359,51 @@ function CardMenuController.Init()
 		local unlockedMap = snapshot.unlockedIndex or {}
 		local allCards = CardCatalog.GetAllCards()
 		local totalPossible = #allCards * RarityConfig.MAX_TIER
-		local unlockedCount = 0
-		for _, v in pairs(unlockedMap) do
-			if v then
-				unlockedCount += 1
+		local unlockedVariations = 0
+		local unlockedChars = 0
+
+		for _, def in ipairs(allCards) do
+			local charHasAny = false
+			for tier = 1, RarityConfig.MAX_TIER do
+				if unlockedMap[`{def.id}:{tier}`] then
+					unlockedVariations += 1
+					charHasAny = true
+				end
+			end
+			if charHasAny then
+				unlockedChars += 1
 			end
 		end
 
-		setFeedback(`Index da Coleção: {unlockedCount} / {totalPossible} variações desbloqueadas`, UITheme.Colors.AccentGold)
+		setFeedback(`Index da Coleção: {unlockedVariations}/{totalPossible} variações • {unlockedChars}/{#allCards} personagens`, UITheme.Colors.AccentGold)
 
-		local scroll = createGridContainer(bodyFrame, UDim2.fromScale(0.31, 0.42))
+		local topBar = UITheme.CreateFrame(bodyFrame, UDim2.fromScale(0.97, 0.12), UDim2.fromScale(0.015, 0.02), UITheme.Colors.BgPanel, 8)
+		local filterAllBtn = UITheme.CreateButton(topBar, `Todos ({#allCards})`, UDim2.fromScale(0.28, 0.76), UDim2.fromScale(0.02, 0.12), if not indexOnlyUnlocked then UITheme.Colors.AccentGold else UITheme.Colors.BgCard, 12, 8)
+		if not indexOnlyUnlocked then
+			filterAllBtn.TextColor3 = UITheme.Colors.BgDeep
+		end
+		local filterUnlBtn = UITheme.CreateButton(topBar, `Desbloqueados ({unlockedChars})`, UDim2.fromScale(0.36, 0.76), UDim2.fromScale(0.32, 0.12), if indexOnlyUnlocked then UITheme.Colors.AccentGreen else UITheme.Colors.BgCard, 12, 8)
+		if indexOnlyUnlocked then
+			filterUnlBtn.TextColor3 = UITheme.Colors.BgDeep
+		end
+
+		filterAllBtn.MouseButton1Click:Connect(function()
+			indexOnlyUnlocked = false
+			if renderFn then
+				renderFn()
+			end
+		end)
+		filterUnlBtn.MouseButton1Click:Connect(function()
+			indexOnlyUnlocked = true
+			if renderFn then
+				renderFn()
+			end
+		end)
+
+		local gridHolder = UITheme.CreateFrame(bodyFrame, UDim2.fromScale(0.97, 0.82), UDim2.fromScale(0.015, 0.16), UITheme.Colors.BgPanel, 8)
+		local scroll = createGridContainer(gridHolder, UDim2.fromScale(0.31, 0.44))
+
+		local orderIdx = 0
 		for _, def in ipairs(allCards) do
 			local cardUnlockedTiers = 0
 			for tier = 1, RarityConfig.MAX_TIER do
@@ -337,22 +412,26 @@ function CardMenuController.Init()
 				end
 			end
 
-			local t1Dmg, t1Cd = CardCatalog.ComputeStats(def.id, 1)
-			local tMaxDmg, tMaxCd = CardCatalog.ComputeStats(def.id, RarityConfig.MAX_TIER)
-			local tile = UITheme.CreateFrame(scroll, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), UITheme.Colors.BgCard, 8)
-			UITheme.AddStroke(tile, def.vfxColor, 1.5, 0.15)
+			if not indexOnlyUnlocked or cardUnlockedTiers > 0 then
+				orderIdx += 1
+				local t1Dmg, t1Cd = CardCatalog.ComputeStats(def.id, 1)
+				local tMaxDmg, tMaxCd = CardCatalog.ComputeStats(def.id, RarityConfig.MAX_TIER)
+				local tile = UITheme.CreateFrame(scroll, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), UITheme.Colors.BgCard, 8)
+				tile.LayoutOrder = orderIdx
+				UITheme.AddStroke(tile, if cardUnlockedTiers > 0 then def.vfxColor else UITheme.Colors.StrokeSubtle, if cardUnlockedTiers > 0 then 1.6 else 1, 0.15)
 
-			UITheme.CreateLabel(tile, `{def.displayName} ({def.anime})`, UDim2.fromScale(0.92, 0.24), UDim2.fromScale(0.04, 0.06), UITheme.Colors.TextMain, 14, true)
-			UITheme.CreateLabel(tile, `{def.skillName} • {def.attackStyle}`, UDim2.fromScale(0.92, 0.20), UDim2.fromScale(0.04, 0.31), def.vfxColor, 12, true)
-			UITheme.CreateLabel(
-				tile,
-				`T1: {t1Dmg} dmg / {t1Cd}s\nT{RarityConfig.MAX_TIER}: {tMaxDmg} dmg / {tMaxCd}s\nDesbloqueadas: {cardUnlockedTiers}/{RarityConfig.MAX_TIER}`,
-				UDim2.fromScale(0.92, 0.42),
-				UDim2.fromScale(0.04, 0.53),
-				UITheme.Colors.TextMuted,
-				11,
-				false
-			)
+				UITheme.CreateLabel(tile, `{def.displayName} ({def.anime})`, UDim2.fromScale(0.92, 0.24), UDim2.fromScale(0.04, 0.06), if cardUnlockedTiers > 0 then UITheme.Colors.TextMain else UITheme.Colors.TextMuted, 13, true)
+				UITheme.CreateLabel(tile, `{def.skillName} • {def.attackStyle}`, UDim2.fromScale(0.92, 0.20), UDim2.fromScale(0.04, 0.31), def.vfxColor, 12, true)
+				UITheme.CreateLabel(
+					tile,
+					`T1: {t1Dmg} dmg / {t1Cd}s\nT{RarityConfig.MAX_TIER}: {tMaxDmg} dmg / {tMaxCd}s\nDesbloqueadas: {cardUnlockedTiers}/{RarityConfig.MAX_TIER}`,
+					UDim2.fromScale(0.92, 0.42),
+					UDim2.fromScale(0.04, 0.53),
+					UITheme.Colors.TextMuted,
+					11,
+					false
+				)
+			end
 		end
 	end
 
@@ -364,7 +443,7 @@ function CardMenuController.Init()
 			setFeedback("Monte sua mão livremente (até 5 cartas, sem bônus travado por franquia).", UITheme.Colors.TextMuted)
 			renderLoadout(snap)
 		elseif activeTab == "Fusion" then
-			setFeedback("Fusão 3 → 1: selecione um grupo com 3 ou mais cópias iguais.", UITheme.Colors.TextMuted)
+			setFeedback("Fusão 3 → 1 ou Auto-Fusão completa do inventário.", UITheme.Colors.TextMuted)
 			renderFusion(snap)
 		else
 			renderIndex(snap)
