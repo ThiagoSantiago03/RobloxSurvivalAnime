@@ -327,17 +327,32 @@ function Gatling.Play(character: Model, options: GatlingOptions?): GatlingHandle
 			local a = lane.angle
 			local cosA = math.cos(a)
 			local sinA = math.sin(a)
-			local side = if cosA > 0.01 or (math.abs(cosA) <= 0.01 and sinA >= 0) then 1 else -1
+			local absCos = math.abs(cosA)
+			local side = if cosA > 0.01 or (absCos <= 0.01 and sinA >= 0) then 1 else -1
 
-			-- Origem separada nos ombros esquerdo/direito e leque bem aberto na horizontal (arcos curvos estilo Paint)
+			-- Faixas centrais (absCos pequeno) saem perto do peito/ombro interno e socam direto pelo meio;
+			-- faixas laterais saem abertas dos ombros e fazem arco curvo para os cantos horizontais.
+			local isCenterLane = absCos < 0.2
 			local origin = base:PointToWorldSpace(
-				Vector3.new(side * (0.95 + 0.40 * math.abs(cosA)), sinA * 0.42, 0.15) * scale
+				Vector3.new(
+					side * (if isCenterLane then 0.55 else (0.90 + 0.45 * absCos)),
+					if isCenterLane then (sinA * 0.20) else (sinA * 0.42),
+					0.15
+				) * scale
 			)
 			local ctrl = base:PointToWorldSpace(
-				Vector3.new(side * (2.15 + 2.05 * math.abs(cosA)), sinA * 0.95, -2.25) * scale
+				Vector3.new(
+					if isCenterLane then (side * 0.45) else (side * (1.10 + 2.90 * absCos)),
+					if isCenterLane then (sinA * 0.35) else (sinA * 0.95),
+					-2.25
+				) * scale
 			)
+			local targetX = if isCenterLane
+				then (side * 0.28)
+				else (cosA * (0.65 + 0.35 * absCos) * 4.10)
+			local targetY = if isCenterLane then (sinA * 0.45) else (sinA * 1.40)
 			local target = base:PointToWorldSpace(
-				Vector3.new(side * 0.95 + cosA * 3.45, sinA * 1.45, -6.8 + 1.0 * (cosA * cosA)) * scale
+				Vector3.new(targetX, targetY, -6.85 + 1.0 * (cosA * cosA)) * scale
 			)
 
 			local oneMinus = 1 - ext
@@ -382,7 +397,7 @@ function Gatling.Play(character: Model, options: GatlingOptions?): GatlingHandle
 		for i, segments in ipairs(rings) do
 			local t = (timelineElapsed * 0.95 + i / #rings) % 1
 			local a = i * 2.4
-			local center = base * CFrame.new(math.cos(a) * 3.1 * scale, math.sin(a) * 1.15 * scale, (-5.8 - t) * scale)
+			local center = base * CFrame.new(math.cos(a) * 2.5 * scale, math.sin(a) * 1.05 * scale, (-5.8 - t) * scale)
 			local radius = (0.28 + t * 0.78) * scale
 			for j, segPart in ipairs(segments) do
 				local a0 = (j - 1) / 10 * math.pi * 1.65
