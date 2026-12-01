@@ -2,10 +2,12 @@
 -- Gatling.luau (Luffy — Gomu Gatling)
 -- Módulo cliente de VFX 3D importado de "Animações de skills/Luffy/" (Blender: GATLING-ROBLOX.blend, 120 frames @ 30 fps).
 --
--- ASSETS OFICIAIS PUBLICADOS (2026-12-01, Open Cloud MCP):
---   - FistTemplate: `Fist.fbx` -> assetId `97249615665781` (MeshId `rbxassetid://72692898198628`, escala 0.01, rotacionado +X).
---   - ElasticArmTemplate: `ElasticArm.fbx` -> assetId `108394427193795` (MeshId `rbxassetid://70882345844829`).
---   - SoundId: `GATLING-4s-ORIGINAL.wav` -> `rbxassetid://137190628816385` (se outro jogador não ouvir em servidor publicado, autorize o universeId 10779473165 no Creator Hub).
+-- ASSETS OFICIAIS PUBLICADOS E AUTORIZADOS NO UNIVERSE 10779473165 (2026-12-01, Open Cloud MCP):
+--   - FistTemplate: `Fist.fbx` -> assetId `97249615665781` (MeshId `rbxassetid://72692898198628`, escala 0.01 = 1.275x0.634x0.912).
+--   - ElasticArmTemplate: `ElasticArm.fbx` -> assetId `108394427193795` (MeshId `rbxassetid://70882345844829`, espessura 0.46*scale).
+--   - SoundId: `GATLING-4s-ORIGINAL.wav` -> `rbxassetid://137190628816385` (4.0s).
+--   - Orientação & leque: `BLENDER_FIST_ROTATION` mantém os nós dos dedos para frente/em pé após `PivotTo()`,
+--     com faixas centrais socando reto pelo meio e laterais abrindo em arco curvo de Bézier na horizontal.
 --
 -- REGRAS DE SEGURANÇA (GDD DEC-006):
 --   - Visual puramente client-side, sem colisão/toque/query e sem travar movimento ou rotação do avatar.

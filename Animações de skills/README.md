@@ -16,12 +16,11 @@ Esta pasta centraliza os pacotes individuais de **animação + VFX 3D + áudio**
 ## Skills Cadastradas
 
 ### 1. Luffy — `Gomu Gatling` (`Animações de skills/Luffy/`)
-- **Status no Studio:** Integrado e validado visualmente com as **malhas esculpidas oficiais do Blender** em `ReplicatedStorage.SkillVFX.Luffy.Gatling` (`FistTemplate` + `ElasticArmTemplate`) + `Client.Skills.SkillVFXController` + `TrilhaBClientInit`.
-- **Asset IDs publicados via Open Cloud MCP (conta `8415403998`):**
-  - **Punho (`meshes/Fist.fbx`):** `assetId = 97249615665781` (`MeshId = rbxassetid://72692898198628`, importado em escala `0.01` -> `1.275 × 0.634 × 0.912` studs, com `FistMesh` rotacionado `180°` em Y dentro do `Model FistTemplate` para alinhar nós dos dedos em `+X`).
-  - **Braço Elástico (`meshes/ElasticArm.fbx`):** `assetId = 108394427193795` (`MeshId = rbxassetid://70882345844829`, template `ElasticArmTemplate` dentro do módulo `Gatling`).
-  - **Áudio 4s (`audio/GATLING-4s-ORIGINAL.wav`):** `assetId = 137190628816385` (`Approved`, já configurado em `Gatling.SoundId = "rbxassetid://137190628816385"`).
-- **Permissões no Universe `10779473165` (`OK`):**
-  - Os 3 assets (`137190628816385`, `97249615665781`, `108394427193795`) já foram autorizados para uso (`Use`, com dependências) no `universeId: 10779473165` via Open Cloud `PATCH /asset-permissions-api/v1/assets/permissions` e validados em Playtest (`liveSoundLoaded = true`, `liveSoundPlaying = true`, `4.0s`).
+- **Status no Studio:** Integrado e validado com malhas oficiais, áudio 4s e leque horizontal (centro + arcos laterais) em `ReplicatedStorage.SkillVFX.Luffy.Gatling` (`src/ReplicatedStorage/SkillVFX/Luffy/Gatling.luau`) + `Client.Skills.SkillVFXController`.
+- **Assets fonte preservados aqui:** `GATLING-ROBLOX.blend`, `GATLING-PREVIEW-COM-SOM.mp4`, `meshes/{Fist,ElasticArm}.fbx|.obj|.mtl` e `audio/GATLING-4s-ORIGINAL.wav|.mp3` (arquivos demo antigos já removidos para não confundir).
+- **Asset IDs publicados e autorizados para o `universeId: 10779473165`:**
+  - **Punho (`meshes/Fist.fbx`):** `assetId = 97249615665781` (`MeshId = rbxassetid://72692898198628`, escala `0.01` = `1.275 × 0.634 × 0.912` studs, alinhado por `BLENDER_FIST_ROTATION` no `Gatling.luau`).
+  - **Braço Elástico (`meshes/ElasticArm.fbx`):** `assetId = 108394427193795` (`MeshId = rbxassetid://70882345844829`, template `ElasticArmTemplate`).
+  - **Áudio 4s (`audio/GATLING-4s-ORIGINAL.wav`):** `assetId = 137190628816385` (`Gatling.SoundId`, `4.0s` validado em Playtest).
 
 *(Obs.: arquivos `.blend1` de autosave do Blender podem ser mantidos apenas locais via `.gitignore` para não inflar o repositório.)*
