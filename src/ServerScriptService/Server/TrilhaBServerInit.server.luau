@@ -48,39 +48,37 @@ SeasonalWheelService.Init()
 local TEST_LUFFY_IN_SLOT_2_STUDIO_ONLY = true
 if TEST_LUFFY_IN_SLOT_2_STUDIO_ONLY and RunService:IsStudio() then
 	DataService.OnProfileReady(function(player: Player)
-		task.defer(function()
-			if not player.Parent then
-				return
-			end
-			local profile = DataService.GetProfile(player)
+		if not player.Parent then
+			return
+		end
+		local profile = DataService.GetProfile(player)
+		if not profile then
+			return
+		end
+		if #profile.equippedLoadout == 0 and not profile.hasStarterPack then
+			PackGachaService.GrantStarterPackIfNeeded(player)
+			profile = DataService.GetProfile(player)
 			if not profile then
 				return
 			end
-			if #profile.equippedLoadout == 0 and not profile.hasStarterPack then
-				PackGachaService.GrantStarterPackIfNeeded(player)
-				profile = DataService.GetProfile(player)
-				if not profile then
-					return
-				end
-			end
+		end
 
-			if #profile.equippedLoadout < 2 then
-				local slot1Uid = profile.equippedLoadout[1]
-				local luffyInst: DataService.CardInstance? = nil
-				for _, inst in ipairs(profile.cardsInventory) do
-					if inst.cardId == "luffy" and inst.uid ~= slot1Uid then
-						luffyInst = inst
-						break
-					end
-				end
-				if not luffyInst then
-					luffyInst = DataService.AddCardInstance(player, "luffy", 1)
-				end
-				if luffyInst then
-					LoadoutService.EquipCard(player, luffyInst.uid, 2)
+		if #profile.equippedLoadout < 2 then
+			local slot1Uid = profile.equippedLoadout[1]
+			local luffyInst: DataService.CardInstance? = nil
+			for _, inst in ipairs(profile.cardsInventory) do
+				if inst.cardId == "luffy" and inst.uid ~= slot1Uid then
+					luffyInst = inst
+					break
 				end
 			end
-		end)
+			if not luffyInst then
+				luffyInst = DataService.AddCardInstance(player, "luffy", 1)
+			end
+			if luffyInst then
+				LoadoutService.EquipCard(player, luffyInst.uid, 2)
+			end
+		end
 	end)
 end
 

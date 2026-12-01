@@ -325,10 +325,25 @@ function Gatling.Play(character: Model, options: GatlingOptions?): GatlingHandle
 			end
 
 			local a = lane.angle
-			local origin = base:PointToWorldSpace(Vector3.new(if math.cos(a) > 0 then 0.32 else -0.32, 0, 0) * scale)
-			local target = base:PointToWorldSpace(Vector3.new(math.cos(a) * 1.7, math.sin(a) * 1.4, -6.7) * scale)
-			local tip = origin + (target - origin) * ext
-			local dir = target - origin
+			local cosA = math.cos(a)
+			local sinA = math.sin(a)
+			local side = if cosA > 0.01 or (math.abs(cosA) <= 0.01 and sinA >= 0) then 1 else -1
+
+			-- Origem separada nos ombros esquerdo/direito e leque bem aberto na horizontal (arcos curvos estilo Paint)
+			local origin = base:PointToWorldSpace(
+				Vector3.new(side * (0.95 + 0.40 * math.abs(cosA)), sinA * 0.42, 0.15) * scale
+			)
+			local ctrl = base:PointToWorldSpace(
+				Vector3.new(side * (2.15 + 2.05 * math.abs(cosA)), sinA * 0.95, -2.25) * scale
+			)
+			local target = base:PointToWorldSpace(
+				Vector3.new(side * 0.95 + cosA * 3.45, sinA * 1.45, -6.8 + 1.0 * (cosA * cosA)) * scale
+			)
+
+			local oneMinus = 1 - ext
+			local tip = origin * (oneMinus * oneMinus) + ctrl * (2 * oneMinus * ext) + target * (ext * ext)
+			local tangent = (ctrl - origin) * (2 * oneMinus) + (target - ctrl) * (2 * ext)
+			local dir = if tangent.Magnitude > 1e-4 then tangent else (target - origin)
 			local aim = if dir.Magnitude > 1e-4 then CFrame.lookAt(tip, tip + dir.Unit) else CFrame.new(tip)
 
 			if lane.hand:IsA("Model") then
@@ -345,9 +360,10 @@ function Gatling.Play(character: Model, options: GatlingOptions?): GatlingHandle
 
 			local length = (tip - origin).Magnitude
 			local armThickness = if usingBlenderArm then (0.46 * scale) else (0.32 * scale)
+			local armRoll = if usingBlenderArm then (a - math.rad(131)) else 0
 			lane.arm.Size = Vector3.new(math.max(0.02, length), armThickness, armThickness)
 			lane.arm.CFrame = if length > 1e-4
-				then CFrame.lookAt((origin + tip) * 0.5, tip) * CFrame.Angles(0, math.pi / 2, 0)
+				then CFrame.lookAt((origin + tip) * 0.5, tip) * CFrame.Angles(0, 0, armRoll) * CFrame.Angles(0, math.pi / 2, 0)
 				else CFrame.new(tip)
 			lane.arm.Transparency = if visible then 0 else 1
 
@@ -366,8 +382,8 @@ function Gatling.Play(character: Model, options: GatlingOptions?): GatlingHandle
 		for i, segments in ipairs(rings) do
 			local t = (timelineElapsed * 0.95 + i / #rings) % 1
 			local a = i * 2.4
-			local center = base * CFrame.new(math.cos(a) * 1.3 * scale, math.sin(a) * scale, (-5.8 - t) * scale)
-			local radius = (0.2 + t * 0.65) * scale
+			local center = base * CFrame.new(math.cos(a) * 3.1 * scale, math.sin(a) * 1.15 * scale, (-5.8 - t) * scale)
+			local radius = (0.28 + t * 0.78) * scale
 			for j, segPart in ipairs(segments) do
 				local a0 = (j - 1) / 10 * math.pi * 1.65
 				local a1 = j / 10 * math.pi * 1.65
