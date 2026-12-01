@@ -2,13 +2,10 @@
 -- Gatling.luau (Luffy — Gomu Gatling)
 -- Módulo cliente de VFX 3D importado de "Animações de skills/Luffy/" (Blender: GATLING-ROBLOX.blend, 120 frames @ 30 fps).
 --
--- COMO ATUALIZAR PARA A MALHA E ÁUDIO FINAIS DO BLENDER:
---   1) Malha 3D (punho esculpido): importe "Animações de skills/Luffy/meshes/Fist.fbx" via 3D Importer do Studio
---      (mantenha eixo +X apontando para os nós dos dedos, tamanho ~1.275 x 0.634 x 0.912 studs),
---      renomeie para "FistTemplate" e coloque dentro DESTE ModuleScript (ReplicatedStorage.SkillVFX.Luffy.Gatling).
---      Sem FistTemplate, o módulo usa automaticamente o fallback procedural nativo (Fist_NativeFallback).
---   2) Áudio 4s: envie "Animações de skills/Luffy/audio/GATLING-4s-ORIGINAL.wav" pela conta dona do Place
---      (Sanntiag03 / users/3752933888) ou autorize o asset no universeId 10779473165, e preencha Gatling.SoundId abaixo.
+-- ASSETS OFICIAIS PUBLICADOS (2026-12-01, Open Cloud MCP):
+--   - FistTemplate: `Fist.fbx` -> assetId `97249615665781` (MeshId `rbxassetid://72692898198628`, escala 0.01, rotacionado +X).
+--   - ElasticArmTemplate: `ElasticArm.fbx` -> assetId `108394427193795` (MeshId `rbxassetid://70882345844829`).
+--   - SoundId: `GATLING-4s-ORIGINAL.wav` -> `rbxassetid://137190628816385` (se outro jogador não ouvir em servidor publicado, autorize o universeId 10779473165 no Creator Hub).
 --
 -- REGRAS DE SEGURANÇA (GDD DEC-006):
 --   - Visual puramente client-side, sem colisão/toque/query e sem travar movimento ou rotação do avatar.
@@ -24,6 +21,7 @@ export type GatlingOptions = {
 	SoundId: string?,
 	Color: Color3?,
 	FistTemplate: Instance?,
+	ArmTemplate: Instance?,
 	TargetPosition: Vector3?,
 	Duration: number?,
 	SkipIntro: boolean?,
@@ -38,10 +36,39 @@ export type GatlingHandle = {
 }
 
 local Gatling = {}
-Gatling.SoundId = "" -- Preencher com "rbxassetid://ID_REAL" após upload de GATLING-4s-ORIGINAL.wav
+Gatling.SoundId = "rbxassetid://137190628816385"
 
 local active: { [Instance]: GatlingHandle } = setmetatable({}, { __mode = "k" }) :: any
-local DEFAULT_SKIN_COLOR = Color3.fromRGB(230, 164, 113)
+local DEFAULT_SKIN_COLOR = Color3.fromRGB(226, 154, 110)
+
+local function makeArm(parent: Instance, color: Color3, template: Instance?): BasePart
+	if template and template:IsA("BasePart") then
+		local cloned = template:Clone()
+		cloned.Name = "RubberArm"
+		cloned.Color = color
+		cloned.Material = Enum.Material.SmoothPlastic
+		cloned.Anchored = true
+		cloned.CanCollide = false
+		cloned.CanTouch = false
+		cloned.CanQuery = false
+		cloned.CastShadow = false
+		cloned.Parent = parent
+		return cloned
+	end
+	local p = Instance.new("Part")
+	p.Name = "RubberArm"
+	p.Size = Vector3.one
+	p.Color = color
+	p.Shape = Enum.PartType.Cylinder
+	p.Material = Enum.Material.SmoothPlastic
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.CastShadow = false
+	p.Parent = parent
+	return p
+end
 
 local function makePart(parent: Instance, name: string, size: Vector3, color: Color3, shape: Enum.PartType?): Part
 	local p = Instance.new("Part")
@@ -134,14 +161,15 @@ function Gatling.Play(character: Model, options: GatlingOptions?): GatlingHandle
 	folder.Name = "Gatling_LocalVFX"
 	folder.Parent = Workspace
 
-	local lanes: { { hand: Model | BasePart, pieces: { { any } }, arm: Part, streak: Part, angle: number, phase: number } } = {}
+	local lanes: { { hand: Model | BasePart, pieces: { { any } }, arm: BasePart, streak: Part, angle: number, phase: number } } = {}
 	local rings: { { Part } } = {}
 
-	local template = opts.FistTemplate or script:FindFirstChild("FistTemplate")
+	local fistTemplate = opts.FistTemplate or script:FindFirstChild("FistTemplate")
+	local armTemplate = opts.ArmTemplate or script:FindFirstChild("ElasticArmTemplate")
 	for i = 0, count - 1 do
 		local angle = 2 * math.pi * i / count
-		local hand, pieces = makeFist(folder, color, template, scale)
-		local arm = makePart(folder, "RubberArm", Vector3.one, color, Enum.PartType.Cylinder)
+		local hand, pieces = makeFist(folder, color, fistTemplate, scale)
+		local arm = makeArm(folder, color, armTemplate)
 		local streak = makePart(folder, "AirStreak", Vector3.one, Color3.fromRGB(219, 244, 255), Enum.PartType.Block)
 		streak.Material = Enum.Material.Neon
 		table.insert(lanes, {

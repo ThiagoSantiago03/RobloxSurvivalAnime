@@ -16,10 +16,12 @@ Esta pasta centraliza os pacotes individuais de **animação + VFX 3D + áudio**
 ## Skills Cadastradas
 
 ### 1. Luffy — `Gomu Gatling` (`Animações de skills/Luffy/`)
-- **Status no Studio:** Integrado em `ReplicatedStorage.SkillVFX.Luffy.Gatling` + `Client.Skills.SkillVFXController` + `TrilhaBClientInit`.
-- **Fallback nativo ativo:** Enquanto a malha/áudio oficiais aguardam upload no Creator Hub, o módulo já executa a animação completa de 12 trajetórias com o punho procedural (`Fist_NativeFallback`), braços elásticos e anéis de impacto de ar.
-- **Pendências manuais / Open Cloud para upgrade final:**
-  1. **Malha 3D (`meshes/Fist.fbx`):** importar pelo *3D Importer* do Studio (mantendo `+X` apontando para os nós dos dedos, escala ~`1.275 × 0.634 × 0.912`), renomear para `FistTemplate` e mover para dentro de `ReplicatedStorage.SkillVFX.Luffy.Gatling`.
-  2. **Áudio (`audio/GATLING-4s-ORIGINAL.wav`):** enviar pelo criador dono da experiência (`Sanntiag03` / `users/3752933888`) ou autorizar o asset para o `universeId: 10779473165` e colar o ID em `Gatling.SoundId` dentro de `ReplicatedStorage.SkillVFX.Luffy.Gatling` (e no espelho `src/ReplicatedStorage/SkillVFX/Luffy/Gatling.luau`).
+- **Status no Studio:** Integrado e validado visualmente com as **malhas esculpidas oficiais do Blender** em `ReplicatedStorage.SkillVFX.Luffy.Gatling` (`FistTemplate` + `ElasticArmTemplate`) + `Client.Skills.SkillVFXController` + `TrilhaBClientInit`.
+- **Asset IDs publicados via Open Cloud MCP (conta `8415403998`):**
+  - **Punho (`meshes/Fist.fbx`):** `assetId = 97249615665781` (`MeshId = rbxassetid://72692898198628`, importado em escala `0.01` -> `1.275 × 0.634 × 0.912` studs, com `FistMesh` rotacionado `180°` em Y dentro do `Model FistTemplate` para alinhar nós dos dedos em `+X`).
+  - **Braço Elástico (`meshes/ElasticArm.fbx`):** `assetId = 108394427193795` (`MeshId = rbxassetid://70882345844829`, template `ElasticArmTemplate` dentro do módulo `Gatling`).
+  - **Áudio 4s (`audio/GATLING-4s-ORIGINAL.wav`):** `assetId = 137190628816385` (`Approved`, já configurado em `Gatling.SoundId = "rbxassetid://137190628816385"`).
+- **Ação única pendente (Permissão no Universe `10779473165`):**
+  - Como os assets foram publicados na conta `8415403998` e o Place pertence ao `Sanntiag03` (`users/3752933888`), o áudio `137190628816385` exibiu no Output do Studio: *"A experiência não tem permissão de acesso para usar a ID do ativo 137190628816385. Clique para compartilhar o acesso"*. Basta clicar nesse aviso no Output (ou autorizar `Use` para o `universeId: 10779473165` no Creator Hub / liberar o escopo `asset-permissions:write` no MCP). Recomendado autorizar também os modelos `97249615665781` e `108394427193795` para o universo antes da publicação.
 
 *(Obs.: arquivos `.blend1` de autosave do Blender podem ser mantidos apenas locais via `.gitignore` para não inflar o repositório.)*
