@@ -1,6 +1,6 @@
 # CURRENT_STATE.md — Memória de Trabalho (Estado Atual do Projeto)
 
-**Última atualização:** `2026-11-29`  
+**Última atualização:** `2026-11-30`  
 **Place Roblox Studio:** `Sobrevivência de Anime` (`placeId`: `99560341100249` | `universeId`: `10779473165` | `studio_id`: `974c9ddc-5a0a-48e8-9374-a50d1716169e`)  
 **URL ao Vivo (Cloudflare):** `https://roblox-survival-anime.contatoplataformadelta.workers.dev`  
 **Repositório GitHub:** `https://github.com/ThiagoSantiago03/RobloxSurvivalAnime`
@@ -41,7 +41,12 @@
 ## 3. Estado do Roblox Studio (`Sobrevivência de Anime`)
 
 - **Place:** `Sobrevivência de Anime` (`placeId`: `99560341100249` | `universeId`: `10779473165`)
-- **Sessão Verificada & Salva (`2026-11-29`):** `studio_id: b22246ad-59b2-48c1-a1c5-264dc78e328e` | `Mode: Edit` | `persistedToCloud: true` | **versão salva `29` no `TeamCreate`** (`Sanntiag03` + `OnFreire`).
+- **Sessão Verificada & Editada (`2026-11-30` — pendente `save_place` após aval do Admin):** `studio_id: b22246ad-59b2-48c1-a1c5-264dc78e328e` | `Mode: Edit` | último save salvo em nuvem: versão `29` no `TeamCreate` (`Sanntiag03` + `OnFreire`).
+- **Atualização Roleta Sazonal 3D + Menu UI (`2026-11-30`, em validação com o Admin):**
+  - `Workspace.Map.HubCentral.HubPlaza.RoletaSazonal` atualizado em `Edit` com o modelo 3D (`Roleta3DModel`: plataforma base, 2 pilares com placas vermelhas, tambores laterais nervurados com anéis neon, aro neon vermelho, ponteiro superior **verde neon**, disco `WheelRotor` com 8 fatias de `SeasonalWheelConfig` em `SurfaceGui` frente/trás, `StationLabel` `"Roda de Giro"` + timer ao vivo e `ProximityPrompt [E] Girar`).
+  - `src/StarterPlayer/StarterPlayerScripts/Client/UI/HubMenusController.luau` (e espelho no Studio) atualizado para animar o giro contínuo da roda 3D (`RenderStepped`), atualizar o countdown da placa 3D e abrir a tela dedicada da Roleta (botões `ODDS`, `X`, `Menu Hub`, roda com **setinha verde**, giro rápido `1.75s` / 8 voltas com `Pular Animação` desmarcado por padrão, `Comprar 1` / `Girar` / `Comprar 5` / `5x Giro`).
+  - **Backups preservados para rollback rápido:** `ServerStorage._Backup_RoletaSazonal_Original` e `ServerStorage._Backup_HubMenusController_Source` (além do histórico Git de `HubMenusController.luau`).
+  - **Playtest verificado (`2026-11-30`):** 0 erros no console, `MovedDeg=9.02` em `0.45s` na roda 3D, abertura por `[E]` e botão Dock `Roleta`, giro real via `SpinSeasonalWheel` (`RotorRot=3128.7`, prêmio `+600 Ouro` parando sob a setinha verde).
 - **Inventário Verificado dos Serviços em `v29`:**
   - **`Workspace`:** Template preservado + **`Workspace.Map` (`PRONTO / LOCKED`):** `HubCentral` (`MercadinhoCentral`, `RoletaSazonal`, `LeaderboardMonument`, `PortalBossRush`, `PortalBossRaid`, 8 pontes), `Bases` (`Base_1..Base_8`), `BossRushArena`, `BossRaidArena`.
   - **`Lighting`:** Estilo Anime (`Brightness=2.1`, `ClockTime=14.5`, `AnimeColorCorrection`, `Bloom` — `PRONTO / LOCKED`).
