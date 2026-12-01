@@ -41,6 +41,12 @@ Gatling.SoundId = "rbxassetid://137190628816385"
 local active: { [Instance]: GatlingHandle } = setmetatable({}, { __mode = "k" }) :: any
 local DEFAULT_SKIN_COLOR = Color3.fromRGB(226, 154, 110)
 
+-- Fallback procedural (Fist_NativeFallback) já aponta nós dos dedos em +X e polegar em -Y -> gira +90° em Y.
+-- Já a malha importada do FBX (FistTemplate, meshId 72692898198628) veio com nós em -X e largura em Z:
+-- girar -90° em Y alinha os nós para frente (-Z do aim) e -90° em X coloca os 4 nós em pé (igual ao render Blender).
+local NATIVE_FIST_ROTATION = CFrame.Angles(0, math.pi / 2, 0)
+local BLENDER_FIST_ROTATION = CFrame.Angles(0, -math.pi / 2, 0) * CFrame.Angles(-math.pi / 2, 0, 0)
+
 local function makeArm(parent: Instance, color: Color3, template: Instance?): BasePart
 	if template and template:IsA("BasePart") then
 		local cloned = template:Clone()
@@ -166,6 +172,10 @@ function Gatling.Play(character: Model, options: GatlingOptions?): GatlingHandle
 
 	local fistTemplate = opts.FistTemplate or script:FindFirstChild("FistTemplate")
 	local armTemplate = opts.ArmTemplate or script:FindFirstChild("ElasticArmTemplate")
+	local usingBlenderFist = fistTemplate ~= nil
+	local usingBlenderArm = armTemplate ~= nil and armTemplate:IsA("BasePart")
+	local fistRotOffset = if usingBlenderFist then BLENDER_FIST_ROTATION else NATIVE_FIST_ROTATION
+
 	for i = 0, count - 1 do
 		local angle = 2 * math.pi * i / count
 		local hand, pieces = makeFist(folder, color, fistTemplate, scale)
@@ -321,11 +331,10 @@ function Gatling.Play(character: Model, options: GatlingOptions?): GatlingHandle
 			local dir = target - origin
 			local aim = if dir.Magnitude > 1e-4 then CFrame.lookAt(tip, tip + dir.Unit) else CFrame.new(tip)
 
-			-- Malha do punho aponta soco para +X; gira para alinhar com LookVector (-Z)
 			if lane.hand:IsA("Model") then
-				lane.hand:PivotTo(aim * CFrame.Angles(0, math.pi / 2, 0))
+				lane.hand:PivotTo(aim * fistRotOffset)
 			else
-				lane.hand.CFrame = aim * CFrame.Angles(0, math.pi / 2, 0)
+				lane.hand.CFrame = aim * fistRotOffset
 			end
 
 			for _, entry in ipairs(lane.pieces) do
@@ -335,7 +344,8 @@ function Gatling.Play(character: Model, options: GatlingOptions?): GatlingHandle
 			end
 
 			local length = (tip - origin).Magnitude
-			lane.arm.Size = Vector3.new(math.max(0.02, length), 0.32 * scale, 0.32 * scale)
+			local armThickness = if usingBlenderArm then (0.46 * scale) else (0.32 * scale)
+			lane.arm.Size = Vector3.new(math.max(0.02, length), armThickness, armThickness)
 			lane.arm.CFrame = if length > 1e-4
 				then CFrame.lookAt((origin + tip) * 0.5, tip) * CFrame.Angles(0, math.pi / 2, 0)
 				else CFrame.new(tip)

@@ -90,6 +90,15 @@ Este arquivo funciona como a **memória aversiva** do projeto: registra falhas r
 
 ---
 
+### [ERR-009] `Model:PivotTo()` com `PrimaryPart` e `PivotOffset = identity` anula rotação interna do `MeshPart`
+- **Fase / Contexto:** Integração do punho `Fist.fbx` (`assetId = 97249615665781`) como `Model FistTemplate` dentro de `ReplicatedStorage.SkillVFX.Luffy.Gatling`.
+- **O que aconteceu:** O `FistMesh` foi colocado dentro de `FistTemplate` (`Model`) girado em `180°` em `Y`, mas com `PrimaryPart = FistMesh` e `PivotOffset = CFrame.new()`. Ao chamar `lane.hand:PivotTo(aim * CFrame.Angles(0, math.pi / 2, 0))`, o Roblox definiu o `CFrame` do `PrimaryPart` diretamente para o argumento de `PivotTo()`, anulando os `180°` e deixando os nós dos dedos apontando para trás e o pulso para frente. Além disso, no FBX importado via Open Cloud, a largura dos 4 nós veio em `Z` (`0.912`) e altura em `Y` (`0.634`), exigindo roll de `-90°` em `X` para deixar os dedos em pé na vertical.
+- **Causa Raiz:** Depender de rotação pré-aplicada no `PrimaryPart` sem ajustar `PivotOffset` nem checar os vetores em runtime após `PivotTo()`.
+- **Regra Preventiva:**
+  - Aplicar offsets de orientação específicos de malha importada (`BLENDER_FIST_ROTATION = CFrame.Angles(0, -math.pi/2, 0) * CFrame.Angles(-math.pi/2, 0, 0)`) explicitamente no código de posicionamento (separado de `NATIVE_FIST_ROTATION`), e sempre validar os vetores `RightVector`, `UpVector` e `LookVector` em Playtest após `PivotTo()`.
+
+---
+
 ## Modelo para Novos Registros
 
 ```markdown
