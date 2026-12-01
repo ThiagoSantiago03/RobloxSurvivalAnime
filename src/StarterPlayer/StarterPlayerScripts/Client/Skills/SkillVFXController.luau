@@ -23,7 +23,7 @@ local MAX_ORIGIN_MATCH_STUDS = 16
 local MAX_VISIBLE_DISTANCE_STUDS = 190
 local LOW_QUALITY_DISTANCE_STUDS = 75
 local GATLING_AUDIO_COOLDOWN_SEC = 4.2
-local GATLING_BURST_EXTEND_SEC = 1.85
+local GATLING_BURST_DURATION_SEC = 4.0
 
 local activeGatlingByChar: { [Model]: LuffyGatling.GatlingHandle } = setmetatable({}, { __mode = "k" }) :: any
 local lastGatlingSoundByChar: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
@@ -89,7 +89,8 @@ local function handleGomuGatling(payload: { [string]: any })
 
 	local existing = activeGatlingByChar[casterChar]
 	if existing and not existing.Finished then
-		existing:RefreshTarget(payload.target, GATLING_BURST_EXTEND_SEC)
+		-- Mantém a animação original de 4s sem reiniciar do zero; apenas atualiza a direção do alvo
+		existing:RefreshTarget(payload.target)
 		return
 	end
 
@@ -102,11 +103,11 @@ local function handleGomuGatling(payload: { [string]: any })
 
 	local handle = LuffyGatling.Play(casterChar, {
 		TargetPosition = payload.target,
-		Scale = 1.35,
+		Scale = 1,
 		LowQuality = (not isLocal) and (distToViewer > LOW_QUALITY_DISTANCE_STUDS),
-		SkipIntro = true,
-		LoopDuringDuration = true,
-		Duration = GATLING_BURST_EXTEND_SEC,
+		SkipIntro = false,
+		LoopDuringDuration = false,
+		Duration = GATLING_BURST_DURATION_SEC,
 		PlaySound = canPlaySound,
 	})
 	activeGatlingByChar[casterChar] = handle
