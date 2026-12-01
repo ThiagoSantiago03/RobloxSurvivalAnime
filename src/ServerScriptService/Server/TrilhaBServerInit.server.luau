@@ -40,13 +40,42 @@ MonetizationService.Init()
 SeasonalWheelService.Init()
 
 -- ============================================================================
--- SOMENTE STUDIO (QA / Teste local do VFX Gomu Gatling):
--- Garante uma carta Luffy (Comum) equipada automaticamente no Slot 2 durante
--- Play Solo no Roblox Studio sem afetar servidores publicados (IsStudio == false).
--- Para desativar antes/depois do teste, mude a flag abaixo para `false`.
+-- SOMENTE STUDIO (QA / Teste local das skills Luffy Slot 2 + Tanjiro Slot 3):
+-- Garante Luffy (Comum) no Slot 2 e Tanjiro (Comum) no Slot 3 durante Play Solo
+-- no Roblox Studio sem afetar servidores publicados (IsStudio == false).
+-- Para desativar antes/depois dos testes, mude a flag abaixo para `false`.
 -- ============================================================================
-local TEST_LUFFY_IN_SLOT_2_STUDIO_ONLY = true
-if TEST_LUFFY_IN_SLOT_2_STUDIO_ONLY and RunService:IsStudio() then
+local TEST_SKILLS_SLOTS_2_3_STUDIO_ONLY = true
+if TEST_SKILLS_SLOTS_2_3_STUDIO_ONLY and RunService:IsStudio() then
+	local function ensureTestCardInSlot(player: Player, cardId: string, targetSlot: number)
+		local profile = DataService.GetProfile(player)
+		if not profile then
+			return
+		end
+		if #profile.equippedLoadout >= targetSlot then
+			return
+		end
+
+		local usedUids: { [string]: boolean } = {}
+		for _, uid in ipairs(profile.equippedLoadout) do
+			usedUids[uid] = true
+		end
+
+		local chosenInst: DataService.CardInstance? = nil
+		for _, inst in ipairs(profile.cardsInventory) do
+			if inst.cardId == cardId and not usedUids[inst.uid] then
+				chosenInst = inst
+				break
+			end
+		end
+		if not chosenInst then
+			chosenInst = DataService.AddCardInstance(player, cardId, 1)
+		end
+		if chosenInst then
+			LoadoutService.EquipCard(player, chosenInst.uid, targetSlot)
+		end
+	end
+
 	DataService.OnProfileReady(function(player: Player)
 		if not player.Parent then
 			return
@@ -57,28 +86,10 @@ if TEST_LUFFY_IN_SLOT_2_STUDIO_ONLY and RunService:IsStudio() then
 		end
 		if #profile.equippedLoadout == 0 and not profile.hasStarterPack then
 			PackGachaService.GrantStarterPackIfNeeded(player)
-			profile = DataService.GetProfile(player)
-			if not profile then
-				return
-			end
 		end
 
-		if #profile.equippedLoadout < 2 then
-			local slot1Uid = profile.equippedLoadout[1]
-			local luffyInst: DataService.CardInstance? = nil
-			for _, inst in ipairs(profile.cardsInventory) do
-				if inst.cardId == "luffy" and inst.uid ~= slot1Uid then
-					luffyInst = inst
-					break
-				end
-			end
-			if not luffyInst then
-				luffyInst = DataService.AddCardInstance(player, "luffy", 1)
-			end
-			if luffyInst then
-				LoadoutService.EquipCard(player, luffyInst.uid, 2)
-			end
-		end
+		ensureTestCardInSlot(player, "luffy", 2)
+		ensureTestCardInSlot(player, "tanjiro", 3)
 	end)
 end
 

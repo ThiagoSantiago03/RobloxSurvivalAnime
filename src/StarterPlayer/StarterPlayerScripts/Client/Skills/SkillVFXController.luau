@@ -16,6 +16,7 @@ local Remotes = require(Shared.Network.Remotes)
 
 local SkillVFXFolder = ReplicatedStorage:WaitForChild("SkillVFX")
 local LuffyGatling = require(SkillVFXFolder:WaitForChild("Luffy"):WaitForChild("Gatling"))
+local TanjiroSunBreathing = require(SkillVFXFolder:WaitForChild("Tanjiro"):WaitForChild("SunBreathing"))
 
 local SkillVFXController = {}
 
@@ -24,9 +25,12 @@ local MAX_VISIBLE_DISTANCE_STUDS = 190
 local LOW_QUALITY_DISTANCE_STUDS = 75
 local GATLING_AUDIO_COOLDOWN_SEC = 4.2
 local GATLING_BURST_DURATION_SEC = 4.0
+local SUN_AUDIO_COOLDOWN_SEC = 5.0
 
 local activeGatlingByChar: { [Model]: LuffyGatling.GatlingHandle } = setmetatable({}, { __mode = "k" }) :: any
+local activeSunByChar: { [Model]: TanjiroSunBreathing.SunBreathingHandle } = setmetatable({}, { __mode = "k" }) :: any
 local lastGatlingSoundByChar: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local lastSunSoundByChar: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local initialized = false
 
 local function getViewerPosition(): Vector3?
@@ -68,14 +72,14 @@ local function findCasterFromOrigin(origin: Vector3): (Player?, Model?, BasePart
 	return bestPlayer, bestChar, bestRoot
 end
 
-local function handleGomuGatling(payload: { [string]: any })
+local function resolveCasterContext(payload: { [string]: any }): (Model?, boolean, number)
 	if typeof(payload.origin) ~= "Vector3" or typeof(payload.target) ~= "Vector3" then
-		return
+		return nil, false, 0
 	end
 
 	local casterPlayer, casterChar, casterRoot = findCasterFromOrigin(payload.origin)
 	if not casterChar or not casterRoot then
-		return
+		return nil, false, 0
 	end
 
 	local isLocal = (casterPlayer == Players.LocalPlayer)
@@ -84,6 +88,15 @@ local function handleGomuGatling(payload: { [string]: any })
 
 	-- Otimização para servidor de 8 bases: ignora VFX 3D pesados de bases muito distantes
 	if not isLocal and distToViewer > MAX_VISIBLE_DISTANCE_STUDS then
+		return nil, false, distToViewer
+	end
+
+	return casterChar, isLocal, distToViewer
+end
+
+local function handleGomuGatling(payload: { [string]: any })
+	local casterChar, isLocal, distToViewer = resolveCasterContext(payload)
+	if not casterChar then
 		return
 	end
 
@@ -113,20 +126,59 @@ local function handleGomuGatling(payload: { [string]: any })
 	activeGatlingByChar[casterChar] = handle
 end
 
+local function handleHinokamiKagura(payload: { [string]: any })
+	local casterChar, isLocal, distToViewer = resolveCasterContext(payload)
+	if not casterChar then
+		return
+	end
+
+	-- Mantém a volta completa de 350° (5s) fluindo sem interromper no meio do corte
+	local existing = activeSunByChar[casterChar]
+	if existing and not existing.Finished then
+		return
+	end
+
+	local now = os.clock()
+	local lastAudioAt = lastSunSoundByChar[casterChar] or -999
+	local canPlaySound = (now - lastAudioAt) >= SUN_AUDIO_COOLDOWN_SEC
+	if canPlaySound and TanjiroSunBreathing.SoundId ~= "" then
+		lastSunSoundByChar[casterChar] = now
+	end
+
+	local handle = TanjiroSunBreathing.Play(casterChar, {
+		TargetPosition = payload.target,
+		Scale = 1,
+		LowQuality = (not isLocal) and (distToViewer > LOW_QUALITY_DISTANCE_STUDS),
+		PlaySound = canPlaySound,
+	})
+	activeSunByChar[casterChar] = handle
+end
+
 -- Tabela extensível de handlers por `skillName` (ver ReplicatedStorage.Shared.Config.CardCatalog)
 local SKILL_HANDLERS: { [string]: ({ [string]: any }) -> () } = {
 	["Gomu Gatling"] = handleGomuGatling,
+	["Hinokami Kagura"] = handleHinokamiKagura,
 }
+
+local function cancelCharacterSkills(char: Model)
+	local gatling = activeGatlingByChar[char]
+	if gatling and not gatling.Finished then
+		gatling:Cancel()
+	end
+	activeGatlingByChar[char] = nil
+
+	local sun = activeSunByChar[char]
+	if sun and not sun.Finished then
+		sun:Cancel()
+	end
+	activeSunByChar[char] = nil
+end
 
 local function cancelLocalActiveSkills()
 	local localPlayer = Players.LocalPlayer
 	local char = if localPlayer then localPlayer.Character else nil
 	if char then
-		local handle = activeGatlingByChar[char]
-		if handle and not handle.Finished then
-			handle:Cancel()
-		end
-		activeGatlingByChar[char] = nil
+		cancelCharacterSkills(char)
 	end
 end
 
@@ -159,11 +211,7 @@ function SkillVFXController.Init()
 	local localPlayer = Players.LocalPlayer
 	if localPlayer then
 		localPlayer.CharacterRemoving:Connect(function(oldChar: Model)
-			local handle = activeGatlingByChar[oldChar]
-			if handle and not handle.Finished then
-				handle:Cancel()
-			end
-			activeGatlingByChar[oldChar] = nil
+			cancelCharacterSkills(oldChar)
 		end)
 	end
 end
