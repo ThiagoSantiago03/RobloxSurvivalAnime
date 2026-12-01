@@ -45,3 +45,8 @@ Este arquivo registra **técnicas, fluxos de trabalho e decisões arquiteturais*
 - **Contexto:** Contornar `[ERR-006]` (cache isolado de `require()` no `execute_luau`) sem expor `RemoteEvent` de debug ao cliente.
 - **Padrão:** Criar `QA_Bridge` dentro de `ServerScriptService.Server` somente quando `RunService:IsStudio()` for verdadeiro, permitindo disparar Wave 10, XP, leitura de modificadores e Stress Test de 8 bases diretamente no runtime real do `ServerMain`.
 - **Benefício:** Validação reproduzível em segundos (Wave 10 Boss + fila multi-nível AFK + 176 inimigos em 8 bases a 59.2 FPS) com zero impacto em produção.
+
+### [SUC-009] Roteador Desacoplado `SkillVFXController` em `AutoCastVFX` sem Editar Trilha A `LOCKED`
+- **Contexto:** Integração dos pacotes de skills 3D do Blender (`Animações de skills/Luffy/Gatling`) no cliente sem modificar `AutoCastService.luau` nem `AutoCastVFXController.luau`.
+- **Padrão:** `TrilhaBClientInit` inicializa `Client.Skills.SkillVFXController`, que escuta o mesmo evento `Remotes.GetEvent("AutoCastVFX")`, identifica o jogador pela posição `origin`, aplica distância de corte (`190` studs) e `LowQuality` (`> 75` studs) para 8 bases, orienta o VFX em direção ao `target` horizontalmente sem girar/travar o avatar (`DEC-006`) e reaproveita o efeito ativo com `RefreshTarget`.
+- **Benefício:** Zero colisão entre trilhas no Git/TeamCreate, suporte imediato a fallback nativo antes do upload de `.fbx`/`.wav` e cadastro plug-and-play para futuras skills (`Goku`, `Naruto`, etc.) em `SKILL_HANDLERS`.

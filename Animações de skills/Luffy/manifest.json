@@ -1,0 +1,70 @@
+{
+  "build_package.py": {
+    "bytes": 3054,
+    "sha256": "65520cbf7679435cf6f4b9fca7d02a2058d13eb5ab76fd075ff7ecd75cc57d6e"
+  },
+  "Demo.client.luau": {
+    "bytes": 551,
+    "sha256": "90e1dcbc62fba64b176d94c177e6b9b00193037142dd87b2e736f3d75cedef4f"
+  },
+  "Gatling-DEMO.rbxlx": {
+    "bytes": 9303,
+    "sha256": "aaec383250cbe88f0514e7999618f0049e804539889901ff3c14df9428fa2f5c"
+  },
+  "GATLING-PREVIEW-COM-SOM.mp4": {
+    "bytes": 1003335,
+    "sha256": "69a79c534530725795722ed58b87f0549e7ea7e3159021b7cb19f172d6b6e0ff"
+  },
+  "GATLING-ROBLOX.blend": {
+    "bytes": 667230,
+    "sha256": "d6a7c2bcfb6e91692c987b03456d6be8cc76a1dfaf38b015feeb31b5c7df7721"
+  },
+  "GATLING-ROBLOX.blend1": {
+    "bytes": 604689,
+    "sha256": "f08782bb39588114b604a997ac80f8cd8cfdc15a1227128c65d3bc3c459871cc"
+  },
+  "Gatling.luau": {
+    "bytes": 6395,
+    "sha256": "2e11584297fe37fa708ed5a9e75a8ddbb2a4ab3405366a5df29f1aacc88fab66"
+  },
+  "Gatling.rbxmx": {
+    "bytes": 6911,
+    "sha256": "7c000bb3a32e882958d2647eb9579782870b2bda1ddc33a9b5f7bb91f3779268"
+  },
+  "LEIA-ME-ANTI-GRAVITY.md": {
+    "bytes": 6776,
+    "sha256": "41bcd40387ddec36908a5624c544701773c4217264eab14c340cfd8be8aafdb9"
+  },
+  "audio/GATLING-4s-ORIGINAL.wav": {
+    "bytes": 352878,
+    "sha256": "26294776df8baa47a3117a7e0b64924093f87dd21591808de97b40cd0e6270ea"
+  },
+  "audio/GATLING-FONTE-USUARIO.mp3": {
+    "bytes": 106752,
+    "sha256": "6c1f37a2e513d0709b3ca8a63889cc58d82ed04f440be88f99ca7199a2fcd13c"
+  },
+  "meshes/ElasticArm.fbx": {
+    "bytes": 37292,
+    "sha256": "d4b7223c5170bf2489362b459827f2d810b66d7a4e1e8b248dce665c9d8c9c62"
+  },
+  "meshes/ElasticArm.mtl": {
+    "bytes": 255,
+    "sha256": "f4f7b3b3fb98b5954523409fecfdfbbac2c9b04b8a4bc11be378acc1d3859cfe"
+  },
+  "meshes/ElasticArm.obj": {
+    "bytes": 66292,
+    "sha256": "29c987b6c77e7fc9606779696da4eff9d1f484b33897c68ecd40727e97cc8414"
+  },
+  "meshes/Fist.fbx": {
+    "bytes": 55068,
+    "sha256": "e09a4791d41e43f86c6dbee5361c066b6bdea7e95d85d830e9d351d3fac0662b"
+  },
+  "meshes/Fist.mtl": {
+    "bytes": 255,
+    "sha256": "f4f7b3b3fb98b5954523409fecfdfbbac2c9b04b8a4bc11be378acc1d3859cfe"
+  },
+  "meshes/Fist.obj": {
+    "bytes": 102104,
+    "sha256": "5a8a97f46f5f1d1735ee1220a29e0f01304935dd0ddaab14638c66721cdf7230"
+  }
+}

@@ -4,6 +4,7 @@
 # Temporários e sistema operacional
 *.tmp
 *.bak
+*.blend1
 .DS_Store
 Thumbs.db
 desktop.ini

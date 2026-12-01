@@ -4,6 +4,7 @@
 
 local Client = script.Parent
 local UI = Client:WaitForChild("UI")
+local Skills = Client:WaitForChild("Skills")
 
 local ClientProfileState = require(UI:WaitForChild("ClientProfileState"))
 local RunHUDController = require(UI:WaitForChild("RunHUDController"))
@@ -13,6 +14,7 @@ local PacksGachaController = require(UI:WaitForChild("PacksGachaController"))
 local HubMenusController = require(UI:WaitForChild("HubMenusController"))
 local TradingController = require(UI:WaitForChild("TradingController"))
 local EndgameController = require(UI:WaitForChild("EndgameController"))
+local SkillVFXController = require(Skills:WaitForChild("SkillVFXController"))
 
 ClientProfileState.Init()
 LevelUpDraftController.Init()
@@ -21,6 +23,7 @@ PacksGachaController.Init()
 HubMenusController.Init()
 TradingController.Init()
 EndgameController.Init()
+SkillVFXController.Init()
 RunHUDController.Init(function(actionName: string)
 	if actionName == "Packs" then
 		PacksGachaController.Open()
@@ -35,4 +38,4 @@ RunHUDController.Init(function(actionName: string)
 	end
 end)
 
-print("[TrilhaB] UI do cliente inicializada (Dock 4x2, PacksGacha, CardMenu, HubMenus/Roleta, Trading, Endgame, LevelUpDraft).")
+print("[TrilhaB] UI e SkillVFX do cliente inicializados (Dock 4x2, PacksGacha, CardMenu, HubMenus/Roleta, Trading, Endgame, LevelUpDraft, SkillVFX/Gatling).")
