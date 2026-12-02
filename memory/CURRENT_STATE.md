@@ -132,3 +132,9 @@ Team Create v53 · desktop · 02/12/2026. Thiago (A) aplicou a limpeza das oito 
 ## Ajuste do holograma de dono — 2026-12-02
 
 Thiago ajustou o `OwnerHologram` na `Base_1`. O mesmo deslocamento foi aplicado e conferido nas oito arenas do Place `99560341100249`. Todas usam `StudsOffsetWorldSpace = (0, 50, 0)` em relação ao `ArenaFloor`. Alteração salva no Team Create v55. O script de migração reproduz o valor também em hologramas existentes.
+
+## Protótipo Base 1 · Team Create v56
+
+Aplicados piso de pedra clara, selo central, portal de madeira com lanternas, ruínas e vegetação. A decoração está em `MountainShrinePrototype` e suas 295 peças não participam de colisões, toque ou consultas físicas. Foram ocultados os acabamentos neon e a aparência das paredes de limite; a geometria funcional foi preservada. A moldura do dono usa tons quentes e mantém o deslocamento de 50 studs.
+
+Play Solo desktop confirmou a identificação da base ocupada, o botão de início, o spawn de inimigos e o combate em curso na Wave 1. O hub neon ainda aparece ao fundo pela entrada. Chegada a pé, combate completo no perímetro e desempenho com dois jogadores seguem pendentes. Hub, outras bases e chefes ficam para etapas próprias.

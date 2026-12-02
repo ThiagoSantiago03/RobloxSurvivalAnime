@@ -65,3 +65,7 @@ A [análise de pré-lançamento](PRELAUNCH_REVIEW.md) detalha as hipóteses, tes
 ## Ajuste do holograma de dono — 2026-12-02
 
 Thiago ajustou o `OwnerHologram` na `Base_1`. O mesmo deslocamento foi aplicado e conferido nas oito arenas do Place `99560341100249`. Todas usam `StudsOffsetWorldSpace = (0, 50, 0)` em relação ao `ArenaFloor`. Alteração salva no Team Create v55. O script de migração reproduz o valor também em hologramas existentes.
+
+## Nova direção visual do mapa
+
+Veja o [roadmap visual](ROADMAP_VISUAL_MAPA.md) e a validação parcial da Base 1 na v56.

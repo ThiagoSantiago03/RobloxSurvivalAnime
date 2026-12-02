@@ -1,0 +1,50 @@
+# Roadmap visual · Santuários da montanha
+
+**Place** Sobrevivência de Anime · `99560341100249`  
+**Estado** Planejado · Desktop · Referência técnica Team Create v55  
+**Escopo** Cenário, navegação e leitura de ondas comuns. Chefes, efeitos de entrada de chefe e mobile ficam para etapas futuras.
+
+## Caminho crítico
+
+```mermaid
+flowchart TD
+    R["Registrar Base 1 atual"] --> A["Base 1 · piso, portal e ruínas"]
+    A --> T{"Onda comum legível?"}
+    T -->|Ajustar| A
+    T -->|Sim| H["Hub · praça, mercado e caminho"]
+    H --> N{"Percurso claro e loja integrada?"}
+    N -->|Ajustar| H
+    N -->|Sim| E["Aplicar nas outras sete bases"]
+    E --> V{"Duas runs simultâneas validadas?"}
+    V -->|Ajustar| E
+    V -->|Sim| G["Salvar versão e registrar no GitHub"]
+```
+
+## Direção de arte
+
+| Elemento | Aplicação |
+|---|---|
+| Pedra clara envelhecida | Piso plano, juntas discretas e selo gravado rente ao chão |
+| Madeira escura e telha | Portal visível do caminho e marco de orientação durante a run |
+| Musgo, árvores e ruínas | Volumes fora da zona de combate, com a vista da entrada aberta |
+| Lanternas âmbar | Acentos localizados. Retirar o brilho contínuo do perímetro |
+| Identificação do dono | Moldura inspirada nos selos, retrato e nome a 50 studs do piso. Vaga fica sem placa |
+
+## Ordem de execução e aceite
+
+| Etapa | Responsável | Trabalho | Evidência para avançar |
+|---|---|---|---|
+| 0 · Referência | Thiago (A) | Registrar dimensões e limites do piso, chegada, faixa de spawn, holograma e câmera desktop | Capturas da entrada e do combate, lista de pontos funcionais |
+| 1 · Protótipo Base 1 | Thiago (A) | Aplicar piso, retirar neon, montar portal e bordas em modelo próprio e adaptar moldura. Usar a luz existente primeiro | Capturas comparáveis e decoração removível em bloco |
+| 2 · Playtest Base 1 | Thiago (A) | Testar chegando do hub, cruzando limites próprios e alheios e lutando no centro e no perímetro | Botão contextual correto, dono legível, câmera livre, inimigos alcançam o jogador e XP e ataques aparecem sobre o piso |
+| 3 · Hub Central | Thiago (A), Léo (B) na interação | Montar praça, fachada da loja e caminho até a Base 1. Ajustar iluminação global com o percurso completo visível | Jogador encontra loja e portal. Léo valida o ponto de interação e acesso a pacotes exclusivo no hub |
+| 4 · Outras sete bases | Thiago (A) | Replicar peças aprovadas. Variar árvores e ruínas fora das rotas e manter a geometria de combate e as alturas da identificação | Teste desktop com dois jogadores em bases diferentes, ondas simultâneas e comparação de desempenho com a referência |
+| 5 · Registro | Thiago (A) | Salvar versão validada no Team Create, registrar capturas, script de montagem e resultados no GitHub | Versão rastreável e registro do que passou e do que ficou pendente |
+
+A primeira entrega é a **Base 1 com piso, portal e ruínas, validada em uma onda comum**. A Trilha A assume cenário e navegação. A Trilha B mantém a interação da loja. O ponto de interação na praça é a entrega entre as trilhas.
+
+## Protótipo Base 1 · Team Create v56
+
+Aplicados piso de pedra clara, selo central, portal de madeira com lanternas, ruínas e vegetação. A decoração está em `MountainShrinePrototype` e suas 295 peças não participam de colisões, toque ou consultas físicas. Foram ocultados os acabamentos neon e a aparência das paredes de limite; a geometria funcional foi preservada. A moldura do dono usa tons quentes e mantém o deslocamento de 50 studs.
+
+Play Solo desktop confirmou a identificação da base ocupada, o botão de início, o spawn de inimigos e o combate em curso na Wave 1. O hub neon ainda aparece ao fundo pela entrada. Chegada a pé, combate completo no perímetro e desempenho com dois jogadores seguem pendentes. Hub, outras bases e chefes ficam para etapas próprias.
