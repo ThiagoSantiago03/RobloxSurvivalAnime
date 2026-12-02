@@ -52,3 +52,9 @@ Play Solo desktop confirmou a identificação da base ocupada, o botão de iníc
 ## Expansão para oito arenas · Team Create v57
 
 O cenário da Base 1 foi replicado nas bases 2 a 8 antes da revisão do Hub, conforme solicitado por Thiago. A inspeção em Edit confirmou o portal voltado para a ponte correspondente, 295 peças decorativas por arena sem colisão, toque ou consulta física, acabamento neon oculto e identificação a 50 studs em todas as bases. A Base 5 foi conferida em captura do Studio. O playtest simultâneo e a medição de desempenho seguem pendentes. O Hub e os chefes ficaram fora desta entrega.
+
+## Vila do Hub Central · Team Create v58
+
+A Trilha A montou um pavilhão de santuário na praça e a fachada Selos e Relíquias em torno de `HubPlaza.MercadinhoCentral`. A praça recebeu piso de pedra e perdeu o anel neon. As oito pontes ganharam madeira e lanternas nos acessos. Um caminho de pedra aponta para a Base 1. A montagem fica agrupada em `MountainVillage`.
+
+A captura em Edit confirmou a fachada e os acessos. Uma checagem de piso por raycast nos oito eixos não detectou lacunas nos pontos amostrados. `MercadinhoCentral.ProximityPrompt` permanece habilitado no ponto existente (−34, 1,4, −26). O Léo (Trilha B) fica com o teste de compras e a regra de acesso exclusivo pelo hub. O balcão neon, a roleta e os portais de chefe ainda aparecem na composição. O Play Solo a pé e o teste simultâneo de desempenho seguem pendentes.
