@@ -136,6 +136,22 @@ local function buildUI()
 	runBtn.Text = "INICIAR RUN (WAVE 1)"
 	runBtn.BorderSizePixel = 0
 	runBtn.Parent = bottomCard
+	runBtn.Visible = false
+	task.spawn(function()
+		while screenGui.Parent do
+			local bases = workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("Bases")
+			local base = bases and bases:FindFirstChild("Base_" .. tostring(player:GetAttribute("BaseIndex")))
+			local floor = base and base:FindFirstChild("ArenaFloor")
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			local inside = false
+			if floor and floor:IsA("BasePart") and root and root:IsA("BasePart") then
+				local p = floor.CFrame:PointToObjectSpace(root.Position)
+				inside = math.abs(p.X) <= floor.Size.X/2 and math.abs(p.Z) <= floor.Size.Z/2 and p.Y >= 0 and p.Y <= 16
+			end
+			runBtn.Visible = inRun or inEndgame or inside
+			task.wait(0.15)
+		end
+	end)
 
 	local btnCorner = Instance.new("UICorner")
 	btnCorner.CornerRadius = UDim.new(0, 8)
@@ -272,7 +288,7 @@ function RunHUDController.Init()
 		if typeof(payload) == "table" then
 			currentBaseIndex = payload.baseIndex
 			if not inRun then
-				topLabel.Text = `Base {currentBaseIndex} alocada • Pise no pad verde ou clique Iniciar`
+				topLabel.Text = `Base {currentBaseIndex} alocada • Entre na arena para iniciar`
 			end
 		end
 	end)

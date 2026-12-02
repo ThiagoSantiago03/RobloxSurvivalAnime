@@ -28,16 +28,10 @@ type ActiveRunSession = {
 
 local sessionsByUserId: { [number]: ActiveRunSession } = {}
 
-local function setRunPadPrompt(baseInfo: GameTypes.BaseSlotInfo, actionText: string)
-	local prompt = baseInfo.runPad:FindFirstChild("StartRunPrompt")
-	if prompt and prompt:IsA("ProximityPrompt") then
-		prompt.ActionText = actionText
-	end
-end
 
 function WaveManager.Init()
 	Remotes.GetEvent("RequestStartRun").OnServerEvent:Connect(function(player: Player)
-		WaveManager.ToggleOrStartRun(player)
+		WaveManager.StartRun(player)
 	end)
 	Remotes.GetEvent("RequestStopRun").OnServerEvent:Connect(function(player: Player)
 		WaveManager.EndRun(player, false)
@@ -67,7 +61,7 @@ function WaveManager.EndRun(player: Player, wasDeath: boolean, failureMessage: s
 
 	AutoCastService.SetPlayerActive(player, false)
 	EnemyAIService.ClearBaseEnemies(session.baseInfo)
-	setRunPadPrompt(session.baseInfo, "Iniciar Run")
+
 
 	local runData = RunLevelService.GetRunData(player)
 	local prevBest = (player:GetAttribute("BestWave") or 0) :: number
@@ -110,7 +104,11 @@ function WaveManager.StartRun(player: Player, studioOptions: { startWave: number
 		return
 	end
 
-	BaseAllocationService.TeleportPlayerToBase(player, char)
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root or baseInfo.ownerUserId ~= player.UserId then return end
+	local floor = baseInfo.arenaFloor
+	local position = floor.CFrame:PointToObjectSpace(root.Position)
+	if math.abs(position.X) > floor.Size.X / 2 or math.abs(position.Z) > floor.Size.Z / 2 or position.Y < 0 or position.Y > 16 then return end
 	RunLevelService.StartNewRun(player)
 
 	local initialWave = if RunService:IsStudio() and studioOptions and studioOptions.startWave
@@ -128,7 +126,7 @@ function WaveManager.StartRun(player: Player, studioOptions: { startWave: number
 		cancelled = false,
 	}
 	sessionsByUserId[player.UserId] = session
-	setRunPadPrompt(baseInfo, "Encerrar Run")
+
 
 	local diedConn: RBXScriptConnection
 	diedConn = hum.Died:Connect(function()

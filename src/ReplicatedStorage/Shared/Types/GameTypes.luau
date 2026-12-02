@@ -33,7 +33,6 @@ export type BaseSlotInfo = {
 	model: Model,
 	arenaFloor: BasePart,
 	playerSpawn: BasePart,
-	runPad: BasePart,
 	enemySpawns: { BasePart },
 	ownerUserId: number?,
 	arenaCenter: Vector3,
