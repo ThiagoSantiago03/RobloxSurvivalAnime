@@ -15,6 +15,7 @@ local screenGui: ScreenGui
 local topLabel: TextLabel
 local statsLabel: TextLabel
 local xpBarFill: Frame
+local healthLabel: TextLabel
 local runBtn: TextButton
 local draftModal: Frame
 local draftHeader: TextLabel
@@ -98,6 +99,19 @@ local function buildUI()
 	statsLabel.TextColor3 = Color3.fromRGB(226, 232, 240)
 	statsLabel.Text = "Nível 1 | Ouro: 0 | Recorde: Wave 0"
 	statsLabel.Parent = bottomCard
+
+	healthLabel = Instance.new("TextLabel")
+	healthLabel.Name = "RunHealth"
+	healthLabel.Size = UDim2.fromScale(0.94, 0.25)
+	healthLabel.Position = UDim2.fromScale(0.03, -0.28)
+	healthLabel.BackgroundColor3 = Color3.fromRGB(12, 18, 32)
+	healthLabel.BackgroundTransparency = 0.15
+	healthLabel.BorderSizePixel = 0
+	healthLabel.TextColor3 = Color3.fromRGB(248, 250, 252)
+	healthLabel.Font = Enum.Font.GothamBold
+	healthLabel.TextScaled = true
+	healthLabel.Text = "Vida —"
+	healthLabel.Parent = bottomCard
 
 	local xpBg = Instance.new("Frame")
 	xpBg.Size = UDim2.fromScale(0.94, 0.12)
@@ -216,6 +230,32 @@ end
 function RunHUDController.Init()
 	buildUI()
 
+	local healthChanged: RBXScriptConnection? = nil
+	local maxHealthChanged: RBXScriptConnection? = nil
+	local function trackHealth(character: Model)
+		local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+		if player.Character ~= character then
+			return
+		end
+		if healthChanged then
+			healthChanged:Disconnect()
+		end
+		if maxHealthChanged then
+			maxHealthChanged:Disconnect()
+		end
+
+		local function updateHealth()
+			healthLabel.Text = `Vida {math.ceil(humanoid.Health)} / {math.ceil(humanoid.MaxHealth)}`
+		end
+		healthChanged = humanoid.HealthChanged:Connect(updateHealth)
+		maxHealthChanged = humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(updateHealth)
+		updateHealth()
+	end
+	player.CharacterAdded:Connect(trackHealth)
+	if player.Character then
+		task.spawn(trackHealth, player.Character)
+	end
+
 	task.spawn(function()
 		local ok, initial = pcall(function()
 			return Remotes.GetFunction("GetInitialState"):InvokeServer()
@@ -257,7 +297,11 @@ function RunHUDController.Init()
 			draftModal.Visible = false
 			runBtn.BackgroundColor3 = Color3.fromRGB(16, 185, 129)
 			runBtn.Text = "INICIAR RUN (WAVE 1)"
-			topLabel.Text = `Run encerrada na Wave {payload.waveReached} • +{payload.goldInRun} Ouro`
+			local result = if payload.wasDeath then "Derrota" else "Run encerrada"
+			topLabel.Text = payload.failureMessage or `{result} na Wave {payload.waveReached} • +{payload.goldInRun} Ouro`
+			local bestWave = math.max(payload.bestWave or 0, player:GetAttribute("BestWave") or 0)
+			statsLabel.Text = `Ouro da run: {payload.goldInRun} | Recorde: W{bestWave}`
+			xpBarFill.Size = UDim2.fromScale(0, 1)
 		end
 	end)
 
@@ -283,8 +327,11 @@ function RunHUDController.Init()
 		if typeof(payload) ~= "table" or not inRun then
 			return
 		end
-		local tag = if payload.isBossWave then "⚠️ BOSS WAVE" else "Wave"
-		topLabel.Text = `Base {currentBaseIndex or "?"} • {tag} {payload.waveNumber} | {payload.timeLeft}s | Inimigos: {payload.activeEnemies}/{payload.maxEnemies}`
+		if payload.isBossWave then
+			topLabel.Text = `Wave {payload.waveNumber} • Derrote o chefe | HP {payload.bossHealth or "?"}/{payload.bossMaxHealth or "?"}`
+		else
+			topLabel.Text = `Wave {payload.waveNumber} • Sobreviva | {payload.timeLeft}s | Ativos: {payload.activeEnemies}/{payload.maxEnemies}`
+		end
 	end)
 
 	Remotes.GetEvent("PlayerRunStatsUpdated").OnClientEvent:Connect(function(payload: any)
