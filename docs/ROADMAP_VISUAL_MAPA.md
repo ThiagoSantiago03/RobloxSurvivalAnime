@@ -62,3 +62,7 @@ A captura em Edit confirmou a fachada e os acessos. Uma checagem de piso por ray
 ## Hub circular · Team Create v59
 
 Diâmetro de 176 studs, anel de 16 studs, oito canteiros e oito passagens de 14 studs. As pontes terminam no anel e os pontos de interação da praça foram preservados. Em Edit, 5.520 amostras confirmaram piso contínuo no anel e nas ligações. Em Play Solo, o avatar percorreu ponte 1, anel, ponte 2 e praça. Teste de loja e desempenho simultâneo pendentes.
+
+## Estações da vila · Team Create v60
+
+O balcão do mercado passou a usar madeira e a fachada Selos e Relíquias ficou como identificação. O ranking recebeu pedra e placa compacta. A roda manteve seu modelo e recebeu acabamentos metálicos no lugar do neon. Os portais existentes receberam madeira, pedra, telhas e placas menores. Os cinco ProximityPrompts continuam habilitados e a decoração nova fica dentro da praça sem colisão. A validação foi estrutural em Edit. Compras, giro e teleporte seguem pendentes de teste funcional.
