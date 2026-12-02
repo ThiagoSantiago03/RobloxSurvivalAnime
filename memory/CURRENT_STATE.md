@@ -138,3 +138,7 @@ Thiago ajustou o `OwnerHologram` na `Base_1`. O mesmo deslocamento foi aplicado 
 Aplicados piso de pedra clara, selo central, portal de madeira com lanternas, ruínas e vegetação. A decoração está em `MountainShrinePrototype` e suas 295 peças não participam de colisões, toque ou consultas físicas. Foram ocultados os acabamentos neon e a aparência das paredes de limite; a geometria funcional foi preservada. A moldura do dono usa tons quentes e mantém o deslocamento de 50 studs.
 
 Play Solo desktop confirmou a identificação da base ocupada, o botão de início, o spawn de inimigos e o combate em curso na Wave 1. O hub neon ainda aparece ao fundo pela entrada. Chegada a pé, combate completo no perímetro e desempenho com dois jogadores seguem pendentes. Hub, outras bases e chefes ficam para etapas próprias.
+
+## Expansão para oito arenas · Team Create v57
+
+O cenário da Base 1 foi replicado nas bases 2 a 8 antes da revisão do Hub, conforme solicitado por Thiago. A inspeção em Edit confirmou o portal voltado para a ponte correspondente, 295 peças decorativas por arena sem colisão, toque ou consulta física, acabamento neon oculto e identificação a 50 studs em todas as bases. A Base 5 foi conferida em captura do Studio. O playtest simultâneo e a medição de desempenho seguem pendentes. O Hub e os chefes ficaram fora desta entrega.
