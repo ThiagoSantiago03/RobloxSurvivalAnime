@@ -24,8 +24,7 @@ for _,base in bases:GetChildren() do
 	end
 	local hologram = floor:FindFirstChild("OwnerHologram")
 	if hologram and hologram:IsA("BillboardGui") then
-		local height = if base.Name == "Base_1" then 50 else 19
-		hologram.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
+		hologram.StudsOffsetWorldSpace = Vector3.new(0, 50, 0)
 	end
 	if not base:FindFirstChild("ArenaTrim") then
 		local trim=Instance.new("Folder") trim.Name="ArenaTrim" trim.Parent=base

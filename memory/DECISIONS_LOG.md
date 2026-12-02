@@ -46,4 +46,4 @@ Este arquivo registra **todas as decisões oficiais aprovadas** no `GDD.md` (com
 
 ## Ajuste do holograma de dono — 2026-12-02
 
-Thiago ajustou o `OwnerHologram` na `Base_1`. A inspeção do Place `99560341100249` em Edit confirmou `StudsOffsetWorldSpace.Y = 50` na `Base_1` e `19` nas bases `Base_2` a `Base_8`, em studs relativos ao `ArenaFloor`. O script de migração reproduz os valores observados também em hologramas existentes.
+Thiago ajustou o `OwnerHologram` na `Base_1`. O mesmo deslocamento foi aplicado e conferido nas oito arenas do Place `99560341100249`. Todas usam `StudsOffsetWorldSpace = (0, 50, 0)` em relação ao `ArenaFloor`. Alteração salva no Team Create v55. O script de migração reproduz o valor também em hologramas existentes.
