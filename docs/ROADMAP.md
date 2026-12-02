@@ -61,3 +61,7 @@ O trabalho de conteúdo, compras, trocas, endgame e lançamento permanece como b
 - **OPEN-004** — Premiações finais de leaderboard e Boss Raid foram adiadas para o fechamento do jogo (`DEC-019`).
 
 A [análise de pré-lançamento](PRELAUNCH_REVIEW.md) detalha as hipóteses, testes e melhorias sugeridas. As decisões aprovadas ficam no [registro de decisões](../memory/DECISIONS_LOG.md).
+
+## Ajuste do holograma de dono — 2026-12-02
+
+Thiago ajustou o `OwnerHologram` na `Base_1`. A inspeção do Place `99560341100249` em Edit confirmou `StudsOffsetWorldSpace.Y = 50` na `Base_1` e `19` nas bases `Base_2` a `Base_8`, em studs relativos ao `ArenaFloor`. O script de migração reproduz os valores observados também em hologramas existentes.

@@ -16,11 +16,16 @@ for _,base in bases:GetChildren() do
 	if rim and rim:IsA("BasePart") then rim.Color=Color3.fromRGB(61,98,108) end
 	if not floor:FindFirstChild("OwnerHologram") then
 		local g=Instance.new("BillboardGui")
-		g.Name="OwnerHologram" g.Size=UDim2.fromOffset(154,74) g.StudsOffsetWorldSpace=Vector3.new(0,19,0) g.MaxDistance=135 g.AlwaysOnTop=false g.Enabled=false g.Parent=floor
+		g.Name="OwnerHologram" g.Size=UDim2.fromOffset(154,74) g.MaxDistance=135 g.AlwaysOnTop=false g.Enabled=false g.Parent=floor
 		local portrait=Instance.new("ImageLabel") portrait.Name="Portrait" portrait.Size=UDim2.fromOffset(46,46) portrait.Position=UDim2.new(.5,-23,0,0) portrait.BackgroundColor3=Color3.fromRGB(24,36,43) portrait.Parent=g
 		local corner=Instance.new("UICorner") corner.CornerRadius=UDim.new(1,0) corner.Parent=portrait
 		local line=Instance.new("UIStroke") line.Color=Color3.fromRGB(120,214,224) line.Thickness=2 line.Parent=portrait
 		local label=Instance.new("TextLabel") label.Name="Owner" label.Text="" label.Position=UDim2.fromOffset(0,50) label.Size=UDim2.new(1,0,0,24) label.BackgroundTransparency=1 label.Font=Enum.Font.GothamBold label.TextSize=16 label.TextColor3=Color3.new(1,1,1) label.TextStrokeTransparency=.25 label.Parent=g
+	end
+	local hologram = floor:FindFirstChild("OwnerHologram")
+	if hologram and hologram:IsA("BillboardGui") then
+		local height = if base.Name == "Base_1" then 50 else 19
+		hologram.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
 	end
 	if not base:FindFirstChild("ArenaTrim") then
 		local trim=Instance.new("Folder") trim.Name="ArenaTrim" trim.Parent=base

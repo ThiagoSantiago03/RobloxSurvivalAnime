@@ -128,3 +128,7 @@
 
 
 Team Create v53 · desktop · 02/12/2026. Thiago (A) aplicou a limpeza das oito arenas, identificação por retrato e nome, início pela HUD com validação no servidor e spawn aleatório no perímetro. No Play Solo, o botão apareceu na base própria e ficou oculto na base alheia, onde o servidor recusou iniciar. Léo (B) fica com o acesso a pacotes exclusivo no hub e a redução do dock durante o combate. Próximo teste conjunto: dois jogadores, saída e reocupação, draft e retorno após a onda de chefe.
+
+## Ajuste do holograma de dono — 2026-12-02
+
+Thiago ajustou o `OwnerHologram` na `Base_1`. A inspeção do Place `99560341100249` em Edit confirmou `StudsOffsetWorldSpace.Y = 50` na `Base_1` e `19` nas bases `Base_2` a `Base_8`, em studs relativos ao `ArenaFloor`. O script de migração reproduz os valores observados também em hologramas existentes.
