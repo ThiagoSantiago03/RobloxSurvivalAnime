@@ -58,3 +58,7 @@ O cenário da Base 1 foi replicado nas bases 2 a 8 antes da revisão do Hub, con
 A Trilha A montou um pavilhão de santuário na praça e a fachada Selos e Relíquias em torno de `HubPlaza.MercadinhoCentral`. A praça recebeu piso de pedra e perdeu o anel neon. As oito pontes ganharam madeira e lanternas nos acessos. Um caminho de pedra aponta para a Base 1. A montagem fica agrupada em `MountainVillage`.
 
 A captura em Edit confirmou a fachada e os acessos. Uma checagem de piso por raycast nos oito eixos não detectou lacunas nos pontos amostrados. `MercadinhoCentral.ProximityPrompt` permanece habilitado no ponto existente (−34, 1,4, −26). O Léo (Trilha B) fica com o teste de compras e a regra de acesso exclusivo pelo hub. O balcão neon, a roleta e os portais de chefe ainda aparecem na composição. O Play Solo a pé e o teste simultâneo de desempenho seguem pendentes.
+
+## Hub circular · Team Create v59
+
+Diâmetro de 176 studs, anel de 16 studs, oito canteiros e oito passagens de 14 studs. As pontes terminam no anel e os pontos de interação da praça foram preservados. Em Edit, 5.520 amostras confirmaram piso contínuo no anel e nas ligações. Em Play Solo, o avatar percorreu ponte 1, anel, ponte 2 e praça. Teste de loja e desempenho simultâneo pendentes.

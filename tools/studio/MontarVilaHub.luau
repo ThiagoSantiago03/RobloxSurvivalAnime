@@ -85,33 +85,92 @@ local function pavilion(frame, width, depth, height, isMarket)
 end
 
 local ground = floor.Position.Y + floor.Size.X/2
-pavilion(CFrame.new(-17,ground,17)*CFrame.Angles(0,math.rad(135),0), 16,10,11,false)
-pavilion(CFrame.new(market.Position.X,ground,market.Position.Z)*CFrame.Angles(0,math.rad(45),0), 22,16,9,true)
-for index = 1,8 do
-	local bridge = hub["HubBridge_"..index]
-	local direction = Vector3.new(bridge.Position.X,0,bridge.Position.Z).Unit
-	local approach = direction * 63 + Vector3.new(0,ground+.04,0)
-	local frame = CFrame.lookAt(approach,approach+direction)
-	for _, x in {-7.4,7.4} do
-		part("PathMarker", Vector3.new(2,2,2), frame*CFrame.new(x,1,0), Enum.Material.Cobblestone, stone)
-		lantern(frame*CFrame.new(x,2.8,0))
-	end
-	part("ApproachStone", Vector3.new(11,.08,8),frame,Enum.Material.Slate,ochre).CastShadow = false
+local walkwayRadius = 88
+local plazaRadius = 59
+local ringInnerRadius = 72
+local bridgeStart = 86
+local center = Vector3.new(floor.Position.X,ground,floor.Position.Z)
+local bridges = {}
+for index = 1, 8 do
+	local bridge = hub["HubBridge_" .. index]
+	local direction = Vector3.new(bridge.Position.X-center.X,0,bridge.Position.Z-center.Z).Unit
+	local farEdge = (bridge.Position-center):Dot(direction) + bridge.Size.Z/2
+	assert(farEdge > walkwayRadius and math.abs(bridge.CFrame.LookVector:Dot(direction)) > .99)
+	bridges[index] = {part=bridge, direction=direction, farEdge=farEdge}
 end
-for x = 9,65,8 do
-	part("BaseOnePath", Vector3.new(7.7,.045,10),CFrame.new(x,ground+.023,0),Enum.Material.Slate,ochre).CastShadow = false
+
+local inner = part("InnerPlaza", Vector3.new(.08,plazaRadius*2,plazaRadius*2),
+	CFrame.new(center+Vector3.new(0,.045,0))*CFrame.Angles(0,0,math.pi/2),
+	Enum.Material.Cobblestone, ochre)
+inner.Shape = Enum.PartType.Cylinder
+inner.CastShadow = false
+
+pavilion(CFrame.new(-15,ground,21)*CFrame.Angles(0,math.rad(145),0), 19,12,13,false)
+pavilion(CFrame.new(market.Position.X,ground,market.Position.Z)*CFrame.Angles(0,math.rad(45),0), 22,16,9,true)
+
+for index, entry in ipairs(bridges) do
+	local direction = entry.direction
+	local approach = center + direction*((plazaRadius+ringInnerRadius)/2)
+	local frame = CFrame.lookAt(approach,approach+direction)
+	part("PlazaCrossing", Vector3.new(14,.055,ringInnerRadius-plazaRadius+2),
+		frame*CFrame.new(0,.038,0),Enum.Material.Cobblestone,ochre).CastShadow = false
+
+	local nextEntry = bridges[index%#bridges+1]
+	local middle = (direction+nextEntry.direction).Unit
+	local position = center + middle*65
+	local garden = CFrame.lookAt(position,position+middle)
+	part("PlanterStone",Vector3.new(29,1.2,9),garden*CFrame.new(0,.6,0),Enum.Material.Cobblestone,stone)
+	part("MossBed",Vector3.new(27.5,.3,7.5),garden*CFrame.new(0,1.26,0),Enum.Material.Grass,Color3.fromRGB(83,100,62))
+	for _, x in {-9,9} do
+		local rock = part("GardenRock",Vector3.new(4.6,2.5,3.5),garden*CFrame.new(x,1.6,0),
+			Enum.Material.Rock,Color3.fromRGB(103,103,89))
+		rock.Shape = Enum.PartType.Ball
+	end
+	local tree = garden*CFrame.new(-2,1.35,0)
+	part("TreeTrunk",Vector3.new(1.1,5.8,1.1),tree*CFrame.new(0,2.9,0),Enum.Material.Wood,dark)
+	local leaf = if index%2==0 then Color3.fromRGB(210,132,149) else Color3.fromRGB(69,101,62)
+	for _, offset in {Vector3.new(-1.8,5.7,0),Vector3.new(1.7,6,0),Vector3.new(0,7.5,0)} do
+		local crown = part("TreeCanopy",Vector3.new(4.5,3,4.1),tree*CFrame.new(offset),Enum.Material.Grass,leaf)
+		crown.Shape = Enum.PartType.Ball
+	end
+	lantern(garden*CFrame.new(10,2.2,0))
+end
+
+-- Keep the ring and the bridge approaches free of visible building and planter geometry.
+for _, object in model:GetChildren() do
+	if object:IsA("BasePart") and object ~= inner and object.Name ~= "PlazaCrossing" then
+		for _, x in {-1,1} do
+			for _, z in {-1,1} do
+				local edge = object.CFrame:PointToWorldSpace(Vector3.new(x*object.Size.X/2,0,z*object.Size.Z/2))
+				local flat = Vector3.new(edge.X-center.X,0,edge.Z-center.Z)
+				assert(flat.Magnitude < ringInnerRadius, object.Name .. " reaches the ring")
+				if flat.Magnitude >= plazaRadius then
+					for _, entry in bridges do
+						local along = flat:Dot(entry.direction)
+						if along >= plazaRadius-1 then
+							assert((flat-entry.direction*along).Magnitude > 7, object.Name .. " reaches a crossing")
+						end
+					end
+				end
+			end
+		end
+	end
 end
 
 local previous = hub:FindFirstChild(model.Name)
 if previous then previous:Destroy() end
 model.Parent = hub
+floor.Size = Vector3.new(floor.Size.X,walkwayRadius*2,walkwayRadius*2)
 floor.Material = Enum.Material.Slate
 floor.Color = Color3.fromRGB(151,139,113)
 plaza.HubNeonRing.Transparency = 1
-for index=1,8 do
-	local bridge = hub["HubBridge_"..index]
+for _, entry in bridges do
+	local bridge = entry.part
+	local length = entry.farEdge-bridgeStart
+	local position = center + entry.direction*(bridgeStart + length/2)
+	bridge.Size = Vector3.new(bridge.Size.X,bridge.Size.Y,length)
+	bridge.CFrame = bridge.CFrame.Rotation + Vector3.new(position.X,bridge.Position.Y,position.Z)
 	bridge.Material = Enum.Material.WoodPlanks
 	bridge.Color = Color3.fromRGB(104,77,57)
 end
-
 return #model:GetChildren()
