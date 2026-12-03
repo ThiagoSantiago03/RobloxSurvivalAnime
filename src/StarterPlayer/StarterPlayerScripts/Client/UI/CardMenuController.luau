@@ -14,13 +14,13 @@ local TrilhaBRemotes = require(Shared.Network.TrilhaBRemotes)
 local ClientProfileState = require(script.Parent.ClientProfileState)
 local UIController = require(script.Parent.UIController)
 local UITheme = require(script.Parent.UITheme)
+local CollectionIndexView = require(script.Parent.CollectionIndexView)
 
 local CardMenuController = {}
 
 local MODAL_ID = "CardMenu"
 local initialized = false
 local activeTab = "Loadout"
-local indexOnlyUnlocked = false
 local lastSnapshot: { [string]: any }? = nil
 local renderFn: (() -> ())? = nil
 local requestPending = false
@@ -214,7 +214,7 @@ function CardMenuController.Init()
 			end
 		end
 
-		-- Inventário ordenado por maior raridade (e cartas equipadas no topo)
+		-- Inventário abaixo
 		local invHolder = UITheme.CreateFrame(
 			bodyFrame,
 			UDim2.fromScale(0.97, 0.70),
@@ -356,83 +356,7 @@ function CardMenuController.Init()
 	end
 
 	local function renderIndex(snapshot: { [string]: any })
-		local unlockedMap = snapshot.unlockedIndex or {}
-		local allCards = CardCatalog.GetAllCards()
-		local totalPossible = #allCards * RarityConfig.MAX_TIER
-		local unlockedVariations = 0
-		local unlockedChars = 0
-
-		for _, def in ipairs(allCards) do
-			local charHasAny = false
-			for tier = 1, RarityConfig.MAX_TIER do
-				if unlockedMap[`{def.id}:{tier}`] then
-					unlockedVariations += 1
-					charHasAny = true
-				end
-			end
-			if charHasAny then
-				unlockedChars += 1
-			end
-		end
-
-		setFeedback(`Index da Coleção: {unlockedVariations}/{totalPossible} variações • {unlockedChars}/{#allCards} personagens`, UITheme.Colors.AccentGold)
-
-		local topBar = UITheme.CreateFrame(bodyFrame, UDim2.fromScale(0.97, 0.12), UDim2.fromScale(0.015, 0.02), UITheme.Colors.BgPanel, 8)
-		local filterAllBtn = UITheme.CreateButton(topBar, `Todos ({#allCards})`, UDim2.fromScale(0.28, 0.76), UDim2.fromScale(0.02, 0.12), if not indexOnlyUnlocked then UITheme.Colors.AccentGold else UITheme.Colors.BgCard, 12, 8)
-		if not indexOnlyUnlocked then
-			filterAllBtn.TextColor3 = UITheme.Colors.BgDeep
-		end
-		local filterUnlBtn = UITheme.CreateButton(topBar, `Desbloqueados ({unlockedChars})`, UDim2.fromScale(0.36, 0.76), UDim2.fromScale(0.32, 0.12), if indexOnlyUnlocked then UITheme.Colors.AccentGreen else UITheme.Colors.BgCard, 12, 8)
-		if indexOnlyUnlocked then
-			filterUnlBtn.TextColor3 = UITheme.Colors.BgDeep
-		end
-
-		filterAllBtn.MouseButton1Click:Connect(function()
-			indexOnlyUnlocked = false
-			if renderFn then
-				renderFn()
-			end
-		end)
-		filterUnlBtn.MouseButton1Click:Connect(function()
-			indexOnlyUnlocked = true
-			if renderFn then
-				renderFn()
-			end
-		end)
-
-		local gridHolder = UITheme.CreateFrame(bodyFrame, UDim2.fromScale(0.97, 0.82), UDim2.fromScale(0.015, 0.16), UITheme.Colors.BgPanel, 8)
-		local scroll = createGridContainer(gridHolder, UDim2.fromScale(0.31, 0.44))
-
-		local orderIdx = 0
-		for _, def in ipairs(allCards) do
-			local cardUnlockedTiers = 0
-			for tier = 1, RarityConfig.MAX_TIER do
-				if unlockedMap[`{def.id}:{tier}`] then
-					cardUnlockedTiers += 1
-				end
-			end
-
-			if not indexOnlyUnlocked or cardUnlockedTiers > 0 then
-				orderIdx += 1
-				local t1Dmg, t1Cd = CardCatalog.ComputeStats(def.id, 1)
-				local tMaxDmg, tMaxCd = CardCatalog.ComputeStats(def.id, RarityConfig.MAX_TIER)
-				local tile = UITheme.CreateFrame(scroll, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), UITheme.Colors.BgCard, 8)
-				tile.LayoutOrder = orderIdx
-				UITheme.AddStroke(tile, if cardUnlockedTiers > 0 then def.vfxColor else UITheme.Colors.StrokeSubtle, if cardUnlockedTiers > 0 then 1.6 else 1, 0.15)
-
-				UITheme.CreateLabel(tile, `{def.displayName} ({def.anime})`, UDim2.fromScale(0.92, 0.24), UDim2.fromScale(0.04, 0.06), if cardUnlockedTiers > 0 then UITheme.Colors.TextMain else UITheme.Colors.TextMuted, 13, true)
-				UITheme.CreateLabel(tile, `{def.skillName} • {def.attackStyle}`, UDim2.fromScale(0.92, 0.20), UDim2.fromScale(0.04, 0.31), def.vfxColor, 12, true)
-				UITheme.CreateLabel(
-					tile,
-					`T1: {t1Dmg} dmg / {t1Cd}s\nT{RarityConfig.MAX_TIER}: {tMaxDmg} dmg / {tMaxCd}s\nDesbloqueadas: {cardUnlockedTiers}/{RarityConfig.MAX_TIER}`,
-					UDim2.fromScale(0.92, 0.42),
-					UDim2.fromScale(0.04, 0.53),
-					UITheme.Colors.TextMuted,
-					11,
-					false
-				)
-			end
-		end
+		CollectionIndexView.Render(bodyFrame, snapshot, setFeedback)
 	end
 
 	renderFn = function()

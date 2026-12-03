@@ -238,7 +238,7 @@ function PacksGachaController.Init()
 	local ultPrice = if ultPack then ultPack.robuxPrice else 149
 	local ultimateBuyBtn = UITheme.CreateButton(
 		ultimateCard,
-		`Comprar ({ultPrice} R$)`,
+		`Comprar ({ultPrice} Robux)`,
 		UDim2.fromScale(0.56, 0.32),
 		UDim2.fromScale(0.04, 0.62),
 		UITheme.Colors.AccentPurple,

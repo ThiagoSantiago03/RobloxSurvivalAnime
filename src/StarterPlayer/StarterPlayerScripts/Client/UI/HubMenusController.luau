@@ -226,7 +226,7 @@ local function createWheelPopupUI(backdrop: Frame, onOpenHubTabs: () -> (), onCl
 	rotor.Size = UDim2.fromScale(1, 1)
 	rotor.Position = UDim2.fromScale(0.5, 0.5)
 	rotor.AnchorPoint = Vector2.new(0.5, 0.5)
-	rotor.BackgroundColor3 = Color3.fromRGB(28, 32, 45)
+	rotor.BackgroundColor3 = UITheme.Colors.BgPanel
 	rotor.BorderSizePixel = 0
 	rotor.Parent = wheelStage
 	local rotorCorner = Instance.new("UICorner")
@@ -249,7 +249,7 @@ local function createWheelPopupUI(backdrop: Frame, onOpenHubTabs: () -> (), onCl
 		led.Size = UDim2.fromScale(0.09, 0.022)
 		led.Position = UDim2.fromScale(0.5, 0.042)
 		led.AnchorPoint = Vector2.new(0.5, 0.5)
-		led.BackgroundColor3 = Color3.fromRGB(255, 36, 50)
+		led.BackgroundColor3 = UITheme.Colors.AccentGold
 		led.BorderSizePixel = 0
 		led.Parent = ledHolder
 		local lc = Instance.new("UICorner")
@@ -281,19 +281,19 @@ local function createWheelPopupUI(backdrop: Frame, onOpenHubTabs: () -> (), onCl
 	innerDisc.Size = UDim2.fromScale(0.83, 0.83)
 	innerDisc.Position = UDim2.fromScale(0.5, 0.5)
 	innerDisc.AnchorPoint = Vector2.new(0.5, 0.5)
-	innerDisc.BackgroundColor3 = Color3.fromRGB(58, 9, 15)
+	innerDisc.BackgroundColor3 = UITheme.Colors.BgDeep
 	innerDisc.BorderSizePixel = 0
 	innerDisc.ZIndex = 2
 	innerDisc.Parent = rotor
 	local discCorner = Instance.new("UICorner")
 	discCorner.CornerRadius = UDim.new(1, 0)
 	discCorner.Parent = innerDisc
-	addStroke(innerDisc, Color3.fromRGB(255, 34, 48), 4.5, 0)
+	addStroke(innerDisc, UITheme.Colors.AccentCyan, 4.5, 0)
 
 	local discGrad = Instance.new("UIGradient")
 	discGrad.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(92, 16, 24)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(36, 5, 9)),
+		ColorSequenceKeypoint.new(0, UITheme.Colors.BgPanel),
+		ColorSequenceKeypoint.new(1, UITheme.Colors.BgDeep),
 	})
 	discGrad.Rotation = 45
 	discGrad.Parent = innerDisc
@@ -315,7 +315,7 @@ local function createWheelPopupUI(backdrop: Frame, onOpenHubTabs: () -> (), onCl
 		spoke.Size = UDim2.new(0, 3, 0.39, 0)
 		spoke.Position = UDim2.fromScale(0.5, 0.5)
 		spoke.AnchorPoint = Vector2.new(0.5, 1)
-		spoke.BackgroundColor3 = Color3.fromRGB(255, 40, 54)
+		spoke.BackgroundColor3 = Color3.fromRGB(102, 137, 219)
 		spoke.BorderSizePixel = 0
 		spoke.ZIndex = 4
 		spoke.Parent = spokeHolder
@@ -439,7 +439,7 @@ local function createWheelPopupUI(backdrop: Frame, onOpenHubTabs: () -> (), onCl
 	btnRow.BackgroundTransparency = 1
 	btnRow.Parent = footer
 
-	local buy1Btn = UITheme.CreateButton(btnRow, "R 19\nComprar 1", UDim2.fromScale(0.30, 1), UDim2.fromScale(0.0, 0), Color3.fromRGB(250, 204, 21), 16, 10)
+	local buy1Btn = UITheme.CreateButton(btnRow, "19 Robux\nComprar 1", UDim2.fromScale(0.30, 1), UDim2.fromScale(0.0, 0), Color3.fromRGB(250, 204, 21), 16, 10)
 	buy1Btn.TextColor3 = Color3.new(1, 1, 1)
 	buy1Btn.TextScaled = true
 	addTextOutline(buy1Btn, 2.0)
@@ -451,7 +451,7 @@ local function createWheelPopupUI(backdrop: Frame, onOpenHubTabs: () -> (), onCl
 	addTextOutline(spinBtn, 2.2)
 	addStroke(spinBtn, Color3.fromRGB(252, 165, 165), 2.2, 0.2)
 
-	local buy5Btn = UITheme.CreateButton(btnRow, "R 89\nComprar 5", UDim2.fromScale(0.30, 1), UDim2.fromScale(0.70, 0), Color3.fromRGB(250, 204, 21), 16, 10)
+	local buy5Btn = UITheme.CreateButton(btnRow, "89 Robux\nComprar 5", UDim2.fromScale(0.30, 1), UDim2.fromScale(0.70, 0), Color3.fromRGB(250, 204, 21), 16, 10)
 	buy5Btn.TextColor3 = Color3.new(1, 1, 1)
 	buy5Btn.TextScaled = true
 	addTextOutline(buy5Btn, 2.0)
