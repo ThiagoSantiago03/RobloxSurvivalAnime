@@ -19,6 +19,17 @@ local UITheme = require(script.Parent.UITheme)
 
 local PacksGachaController = {}
 
+local function addPackIllustration(parent: Frame)
+	local image = Instance.new("ImageLabel")
+	image.Name = "PackIllustration"
+	image.BackgroundTransparency = 1
+	image.Image = "rbxassetid://119052064338764"
+	image.ScaleType = Enum.ScaleType.Fit
+	image.Size = UDim2.fromScale(0.18, 0.48)
+	image.Position = UDim2.fromScale(0.025, 0.055)
+	image.Parent = parent
+end
+
 local MODAL_ID = "PacksGacha"
 local initialized = false
 local requestPending = false
@@ -166,12 +177,13 @@ function PacksGachaController.Init()
 		12
 	)
 	UITheme.AddStroke(commonCard, UITheme.Colors.AccentCyan, 1.5, 0.1)
+	addPackIllustration(commonCard)
 
 	UITheme.CreateLabel(
 		commonCard,
 		"Pacote Comum • 100 Ouro",
-		UDim2.fromScale(0.68, 0.22),
-		UDim2.fromScale(0.03, 0.06),
+		UDim2.fromScale(0.48, 0.22),
+		UDim2.fromScale(0.23, 0.06),
 		UITheme.Colors.AccentCyan,
 		16,
 		true
@@ -190,8 +202,8 @@ function PacksGachaController.Init()
 	UITheme.CreateLabel(
 		commonCard,
 		"Cartas Tier 1–15. Conta para Pity (25 Elite+ / 100 Mítico+).",
-		UDim2.fromScale(0.94, 0.24),
-		UDim2.fromScale(0.03, 0.30),
+		UDim2.fromScale(0.70, 0.24),
+		UDim2.fromScale(0.23, 0.30),
 		UITheme.Colors.TextMuted,
 		12,
 		false
@@ -213,12 +225,13 @@ function PacksGachaController.Init()
 		12
 	)
 	UITheme.AddStroke(ultimateCard, UITheme.Colors.AccentPurple, 1.5, 0.1)
+	addPackIllustration(ultimateCard)
 
 	UITheme.CreateLabel(
 		ultimateCard,
 		"Pacote Ultimate • 149 Robux",
-		UDim2.fromScale(0.92, 0.22),
-		UDim2.fromScale(0.04, 0.06),
+		UDim2.fromScale(0.72, 0.22),
+		UDim2.fromScale(0.23, 0.06),
 		UITheme.Colors.AccentPurple,
 		16,
 		true
@@ -227,8 +240,8 @@ function PacksGachaController.Init()
 	UITheme.CreateLabel(
 		ultimateCard,
 		"Chances garantidas de Elite (Tier 5) até Transcendente (Tier 15).",
-		UDim2.fromScale(0.92, 0.30),
-		UDim2.fromScale(0.04, 0.30),
+		UDim2.fromScale(0.72, 0.30),
+		UDim2.fromScale(0.23, 0.30),
 		UITheme.Colors.TextMuted,
 		12,
 		false

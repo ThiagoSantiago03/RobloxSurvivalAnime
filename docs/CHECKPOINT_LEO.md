@@ -1,5 +1,17 @@
 # Checkpoint de continuidade — Léo / GPT
 
+## Estado mais recente — Index por raridade e Pacotes restaurado
+
+Pedido posterior de Léo: substituir o Index com painel de detalhes por grade de cartas com scroll e raridades em lista lateral, seguindo a estrutura do print enviado, mantendo o tema atual. Usar silhueta/cadeado nas combinações não descobertas. Voltar com botão Pacotes e ícone próprio.
+
+Aplicado no Studio e espelhado nos fontes: CollectionIndexView refeito; CollectionPortrait novo (arte real quando disponível, desenho ilustrativo provisório no catálogo atual); StorefrontController novo para separar vitrine Loja de abertura Pacotes; MainHUD/MainHUDIntegration/gerador atualizados para seis atalhos; PacksGachaController com ilustrações. Ícone original gerado, salvo em Hud menus/pacotes.png e enviado como asset 119052064338764.
+
+Testado: 50 itens/15 raridades; perfil Comum com três descobertas e 47 cadeados; rolagem da lateral e clique em Transcendente com 50 cadeados e zero itens no tier incorreto. Cliques reais em Pacotes/Loja abriram suas janelas exclusivas; vitrine → Ver Pacotes funcionou; ícone carregado. Os controles 1x/3x/10x, chances, pity e resultados foram preservados. Sem compras reais nem teste multiplayer/mobile. Studio devolvido a Edit, sem save/publicação explícitos.
+
+Limite importante: os personagens desenhados são placeholders genéricos, não retratos finais dos cinquenta personagens. Retratos transparentes reais devem ser ligados ao catálogo para obter silhuetas específicas de cada um. Nenhuma carta foi concedida nem raridade revelada artificialmente.
+
+Próximo passo: revisão visual por Léo e artes reais, depois validações mobile e transações em ambiente apropriado. Os registros abaixo descrevem a etapa anterior e ficam como histórico.
+
 ## Regra de continuidade solicitada por Léo em 03/12/2026
 
 Manter checkpoint preventivo antes do esgotamento de contexto. Léo pediu pausa quando restarem aproximadamente 10% dos tokens. O agente não dispõe de medidor exato dessa porcentagem; deve registrar cedo o estado, arquivos alterados, testes e próximo passo e, se precisar pausar, dizer o motivo. Não afirmar que uma tarefa interrompida está concluída.

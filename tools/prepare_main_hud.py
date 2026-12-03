@@ -21,12 +21,13 @@ source = '\n'.join(lines)+'\n'
 source = source.replace('\t\t{ Name = "PasseRank",', '\t\t{ Name = "Fusao", Text = "FUSÃO", Emoji = "", Image = "rbxassetid://105553252731525", Color = Color3.fromRGB(129, 110, 238) },\n\t\t{ Name = "Roleta", Text = "ROLETA", Emoji = "", Image = "rbxassetid://122543354241554", Color = Color3.fromRGB(236, 90, 165) },\n\t\t{ Name = "Trocas", Text = "TROCAS", Emoji = "", Image = "rbxassetid://105553252731525", Color = Color3.fromRGB(51, 190, 180) },\n\t\t{ Name = "Chefes", Text = "CHEFES", Emoji = "", Image = "rbxassetid://122543354241554", Color = Color3.fromRGB(248, 109, 87) },\n\t\t{ Name = "PasseRank",', 1)
 source = source.replace('DisplayOrder = 10,', 'DisplayOrder = 10,\n\tIgnoreGuiInset = false,', 1)
 source = '\n'.join(line for line in source.splitlines() if not any('Name = "'+name+'"' in line for name in ('Fusao', 'Roleta', 'Chefes'))) + '\n'
+source = source.replace('\t\t{ Name = "Trocas",', '\t\t{ Name = "Pacotes", Text = "PACOTES", Emoji = "", Image = "rbxassetid://119052064338764", Color = Color3.fromRGB(255, 174, 43) },\n\t\t{ Name = "Trocas",', 1)
 source = source.replace('u.Scale = s', 'u.Scale = (u.Parent == buttonsRoot) and s * 0.85 or s', 1)
 source += '\n-- Integração com os sistemas reais, sem substituir módulos da Trilha A.\nrequire(script.Parent:WaitForChild("UI"):WaitForChild("MainHUDIntegration")).Init(gui)\n'
 target = root / 'src/StarterPlayer/StarterPlayerScripts/Client/MainHUD.client.luau'
 import re
 button_block = source.split('BUTTONS = {', 1)[1].split('STATUS_ICONS', 1)[0]
-assert re.findall(r'Name = "([^"]+)"', button_block) == ['Cartas', 'Index', 'Loja', 'Trocas', 'PasseRank']
+assert re.findall(r'Name = "([^"]+)"', button_block) == ['Cartas', 'Index', 'Loja', 'Pacotes', 'Trocas', 'PasseRank']
 assert 's * 0.85' in source
 target.write_text(source, encoding='utf-8', newline='\n')
 print('MainHUD adaptado: demonstração desativada, ícones reais e vida no rodapé.')
