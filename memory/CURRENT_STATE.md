@@ -76,3 +76,11 @@
 
 1. **IDs Reais no Creator Hub:** Criar os Developer Products e o Gamepass 2x Ouro no Roblox e substituir os `0` em `EconomyConfig.luau`, `PackConfig.luau`, `BattlePassConfig.luau`, `TradingConfig.luau` e `SeasonalWheelConfig.luau`. *(Assets do Luffy `97249615665781`, `108394427193795`, `137190628816385` e do Tanjiro `94607344434813`, `116872523005487`, `115414779063492` já autorizados para `universeId: 10779473165`.)*
 2. **Aprovação & Travamento Final (`Milestone 6.4`):** Revisar juntos pesos/preços calibráveis (`DEC-020` / `DEC-021`), definir trilha sonora/SFX (`OPEN-003`) e premiações finais do Leaderboard/Boss Raid (`DEC-019` / `OPEN-004`), aprovar `LOCKED` para Trilha B em `memory/LOCKED_MODULES.md` e publicar o Place.
+
+## Sincronização da frente de Léo / GPT — 2026-12-03
+
+- Workspace ativo: `D:\Rogue like anime\trabalho-leo`; branch `feat/leo-trilha-b`. Referências remotas atualizadas por `git fetch origin` com sucesso.
+- Registro específico da Trilha B: [docs/LEO_STATUS.md](../docs/LEO_STATUS.md). Contém SHAs consultados, divisão atual de trabalho, backup de ajustes adiados e limites da inspeção do Studio.
+- `main` está em `b055d6c`; nove commits de Thiago estão separados em `feat/run-chefe-desktop` (`a084129`). Nenhuma integração automática ou substituição de scripts foi feita.
+- Frente atual de B: dock reduzido/contextual e pacotes no hub. O dock do Studio tem assinatura diferente do arquivo local; reconciliar antes de editar. Tanjiro segue adiado em backup. Cubo e TXT de teste removidos.
+- Nesta tarefa: apenas documentação e sincronização de referências; Studio inspecionado em Edit, sem escrita, Play Solo ou publicação. A permissão de Git funciona no clone novo; a restrição da cópia antiga não se aplica a ele.
