@@ -1,5 +1,9 @@
 # HUD de menus — estado da integração
 
+## Validação mais recente — MCP reconectado em 03/12/2026
+
+O ajuste de cinco botões foi aplicado ao LocalScript MainHUD no Studio, preservando as demais linhas. Play Solo confirmou Cartas, Index, Loja, Trocas e PasseRank; a escala lateral é 85% da escala de vida/cartas (0,899 versus 1,05765 no viewport testado). Captura confirmou o layout. Os cinco eventos de botão abriram os painéis esperados: CardMenuGui, CardMenuGui, PacksGachaGui, TradingGui e HubMenusGui, respectivamente. O dock antigo permaneceu desativado e o botão da run permaneceu disponível. Não houve nova validação de uma run completa. Avisos globais de API Services, plugin e asset de tipo incompatível continuam registrados. Play Solo encerrado; Studio devolvido a Edit, sem publicação ou save explícito. O bloqueio descrito abaixo é histórico e foi resolvido para este ajuste.
+
 ## Ajuste solicitado em 03/12/2026
 
 Menu lateral com somente Cartas, Index, Loja, Trocas e Passe/Ranking. Botões 15% menores, mantendo o estilo do pacote fornecido. Vida no rodapé esquerdo e cinco cartas no rodapé central; suas escalas não foram reduzidas neste ajuste.
