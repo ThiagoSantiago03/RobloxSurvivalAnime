@@ -88,6 +88,38 @@ local function findSecondBeamTarget(origin: Vector3, firstRoot: BasePart, enemie
 	return secondRoot, secondHumanoid
 end
 
+local function applyPilotDamage(data: RunLevelService.PlayerRunData?, enemy: Model, humanoid: Humanoid, damage: number, now: number): number
+	if data and data.markedEnemy == enemy and (data.markUntil or 0) > now then
+		data.markedEnemy = nil
+		data.markUntil = nil
+		damage = math.round(damage * 1.25)
+	end
+	humanoid:TakeDamage(damage)
+	return damage
+end
+
+local function updateMinato(player: Player, data: RunLevelService.PlayerRunData, position: Vector3, equipped: boolean, now: number)
+	if data.minatoBoostUntil and (now >= data.minatoBoostUntil or not equipped) then
+		data.minatoBoostUntil = nil
+		RunLevelService.ApplyCharacterStats(player)
+	end
+	local previous = data.minatoPreviousPosition
+	data.minatoPreviousPosition = if equipped then position else nil
+	local distance = if previous then ((position - previous) * Vector3.new(1, 0, 1)).Magnitude else 0
+	if not equipped or distance < 0.1 or distance > 8 then
+		data.minatoMovingSince = nil
+		return
+	end
+	local movingSince = data.minatoMovingSince or now
+	data.minatoMovingSince = movingSince
+	if now - movingSince >= 2 and now >= (data.minatoReadyAt or 0) then
+		data.minatoBoostUntil = now + 2
+		data.minatoReadyAt = now + 7
+		data.minatoMovingSince = nil
+		RunLevelService.ApplyCharacterStats(player)
+	end
+end
+
 function AutoCastService.SetPlayerTargetFolder(player: Player, folder: Folder?)
 	customTargetFolders[player] = folder
 end
@@ -98,6 +130,16 @@ function AutoCastService.SetPlayerActive(player: Player, active: boolean)
 		slotCooldowns[player.UserId] = {}
 	else
 		activeRunners[player] = nil
+		local data = RunLevelService.GetRunData(player)
+		if data then
+			data.markedEnemy = nil
+			data.markUntil = nil
+			data.calmUntil = nil
+			data.minatoBoostUntil = nil
+			data.minatoMovingSince = nil
+			data.minatoPreviousPosition = nil
+			RunLevelService.ApplyCharacterStats(player)
+		end
 		customTargetFolders[player] = nil
 		slotCooldowns[player.UserId] = nil
 	end
@@ -133,9 +175,6 @@ function AutoCastService.Init()
 				then getFolderEnemies(customFolder)
 				elseif baseInfo then EnemyAIService.GetActiveEnemyModels(baseInfo.baseIndex)
 				else {}
-			if #enemies == 0 then
-				continue
-			end
 
 			local mods = if runData then runData.modifiers else {
 				DamageMult = 1.0,
@@ -149,12 +188,36 @@ function AutoCastService.Init()
 			slotCooldowns[player.UserId] = cds
 
 			local maxSlots = math.min(GameConstants.MAX_EQUIPPED_CARDS, #equipped)
+			if runData then
+				local hasMinato = false
+				for i = 1, maxSlots do
+					if equipped[i].cardId == "minato" then
+						hasMinato = true
+						break
+					end
+				end
+				updateMinato(player, runData, pRoot.Position, hasMinato, now)
+			end
 			for slotIdx = 1, maxSlots do
 				local card = equipped[slotIdx]
 				local multCooldown = card.cooldownSec * StarterLoadoutProvider.GetRarityCooldownFactor(card.rarityTier) / math.max(0.25, mods.AttackSpeedMult)
 				local nextReady = cds[slotIdx] or 0
 
+				if card.cardId == "minato" and runData then
+					continue
+				end
 				if now >= nextReady then
+					if card.cardId == "giyu" and runData then
+						if #enemies > 0 and now >= (runData.calmUntil or 0) then
+							runData.calmUntil = now + 0.65
+							cds[slotIdx] = now + math.max(2, multCooldown)
+							Remotes.GetEvent("AutoCastVFX"):FireAllClients({
+								origin = pRoot.Position, target = pRoot.Position, style = "AoE",
+								color = card.vfxColor, skillName = card.skillName, aoeRadius = 7,
+							})
+						end
+						continue
+					end
 					local effectiveRange = card.rangeStuds * mods.RangeMult
 					local targetModel, targetRoot, targetHum = findNearestEnemy(pRoot.Position, enemies, effectiveRange)
 
@@ -168,6 +231,17 @@ function AutoCastService.Init()
 						local castOrigin = pRoot.Position
 						local castEnd = targetRoot.Position
 						local secondHitPosition: Vector3? = nil
+						local secondDamage = finalDmg
+						local mainDamage = finalDmg
+						if card.cardId == "kakashi" and runData then
+							runData.markedEnemy = targetModel
+							runData.markUntil = now + 3
+							Remotes.GetEvent("AutoCastVFX"):FireAllClients({
+								origin = castOrigin, target = castEnd, style = card.attackStyle,
+								color = card.vfxColor, skillName = card.skillName,
+							})
+							continue
+						end
 						if card.cardId == "goku" then
 							if runData and runData.kamehamehaPierceSlot == slotIdx then
 								local secondRoot, secondHumanoid = findSecondBeamTarget(castOrigin, targetRoot, enemies, effectiveRange)
@@ -177,24 +251,37 @@ function AutoCastService.Init()
 									if secondRoot and secondHumanoid then
 										secondHitPosition = secondRoot.Position
 										castEnd = castOrigin + direction * (secondHitPosition - castOrigin):Dot(direction)
-										secondHumanoid:TakeDamage(finalDmg)
+										local secondModel = secondRoot.Parent
+										if secondModel and secondModel:IsA("Model") then
+											secondDamage = applyPilotDamage(runData, secondModel, secondHumanoid, finalDmg, now)
+										end
 									else
 										castEnd = castOrigin + direction * effectiveRange
 									end
 								end
 							end
-							targetHum:TakeDamage(finalDmg)
+							mainDamage = applyPilotDamage(runData, targetModel, targetHum, finalDmg, now)
 						elseif card.attackStyle == "AoE" and card.aoeRadius then
 							local rad = card.aoeRadius * mods.RangeMult
 							for _, other in ipairs(enemies) do
 								local oRoot = other:FindFirstChild("HumanoidRootPart") :: BasePart?
 								local oHum = other:FindFirstChildOfClass("Humanoid")
 								if oRoot and oHum and oHum.Health > 0 and (oRoot.Position - targetRoot.Position).Magnitude <= rad then
-									oHum:TakeDamage(finalDmg)
+									if card.cardId == "gojo" and runData and other ~= targetModel
+										and other:GetAttribute("EnemyStyle") ~= "Boss" then
+										local inward = (castEnd - oRoot.Position) * Vector3.new(1, 0, 1)
+										if inward.Magnitude > 2 then
+											other:PivotTo(other:GetPivot() + inward.Unit * math.min(5, inward.Magnitude - 2))
+										end
+									end
+									local damage = applyPilotDamage(runData, other, oHum, finalDmg, now)
+									if other == targetModel then
+										mainDamage = damage
+									end
 								end
 							end
 						else
-							targetHum:TakeDamage(finalDmg)
+							mainDamage = applyPilotDamage(runData, targetModel, targetHum, finalDmg, now)
 						end
 
 						-- Notifica VFX no cliente (sem travar animação do avatar)
@@ -210,14 +297,14 @@ function AutoCastService.Init()
 						if secondHitPosition then
 							Remotes.GetEvent("DamageNumberVFX"):FireClient(player, {
 								position = secondHitPosition + Vector3.new(0, 2.2, 0),
-								text = if isCrit then `💥 {finalDmg}!` else `{finalDmg}`,
+								text = if isCrit then `💥 {secondDamage}!` else `{secondDamage}`,
 								isCrit = isCrit,
 								isReward = false,
 							})
 						end
 						Remotes.GetEvent("DamageNumberVFX"):FireClient(player, {
 							position = targetRoot.Position + Vector3.new(0, 2.2, 0),
-							text = if isCrit then `💥 {finalDmg}!` else `{finalDmg}`,
+							text = if isCrit then `💥 {mainDamage}!` else `{mainDamage}`,
 							isCrit = isCrit,
 							isReward = false,
 						})

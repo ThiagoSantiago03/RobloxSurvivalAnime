@@ -22,6 +22,13 @@ export type PlayerRunData = {
 	killsInRun: number,
 	modifiers: GameTypes.RunBuffModifiers,
 	kamehamehaPierceSlot: number?,
+	markedEnemy: Model?,
+	markUntil: number?,
+	calmUntil: number?,
+	minatoBoostUntil: number?,
+	minatoMovingSince: number?,
+	minatoPreviousPosition: Vector3?,
+	minatoReadyAt: number?,
 	activeChoiceResolve: ((string) -> ())?,
 	currentOptions: { any }?,
 }
@@ -123,7 +130,8 @@ function RunLevelService.ApplyCharacterStats(player: Player)
 		if newMax > oldMax then
 			hum.Health = math.min(newMax, hum.Health + (newMax - oldMax))
 		end
-		hum.WalkSpeed = GameConstants.DEFAULT_WALK_SPEED * data.modifiers.MoveSpeedMult
+		local speedBonus = if (data.minatoBoostUntil or 0) > os.clock() then 0.2 else 0
+		hum.WalkSpeed = GameConstants.DEFAULT_WALK_SPEED * (data.modifiers.MoveSpeedMult + speedBonus)
 	else
 		hum.MaxHealth = GameConstants.PLAYER_BASE_MAX_HEALTH
 		hum.WalkSpeed = GameConstants.DEFAULT_WALK_SPEED

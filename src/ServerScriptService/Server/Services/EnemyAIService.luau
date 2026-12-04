@@ -37,6 +37,7 @@ type Projectile = {
 	velocity: Vector3,
 	damage: number,
 	expiresAt: number,
+	isCommon: boolean,
 }
 
 local activeEnemiesByBase: { [number]: { ActiveEnemy } } = {}
@@ -55,6 +56,7 @@ end
 
 function EnemyAIService.Init()
 	RunService.Heartbeat:Connect(function(dt: number)
+		-- Atualiza projéteis suavemente a cada frame
 		local now = os.clock()
 		for i = #activeProjectiles, 1, -1 do
 			local proj = activeProjectiles[i]
@@ -64,13 +66,21 @@ function EnemyAIService.Init()
 				end
 				table.remove(activeProjectiles, i)
 			else
-				proj.part.Position += proj.velocity * dt
+				local previous = proj.part.Position
+				local step = proj.velocity * dt
+				proj.part.Position += step
 				local char = proj.owner.Character
 				local targetRoot = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 				local targetHum = if char then char:FindFirstChildOfClass("Humanoid") else nil
 				if targetRoot and targetHum and targetHum.Health > 0 then
-					if (proj.part.Position - targetRoot.Position).Magnitude <= 3.2 then
-						targetHum:TakeDamage(proj.damage)
+					local run = if proj.isCommon then RunLevelService.GetRunData(proj.owner) else nil
+					local offset = targetRoot.Position - previous
+					local t = if step.Magnitude > 0 then math.clamp(offset:Dot(step) / step:Dot(step), 0, 1) else 0
+					local blocked = run ~= nil and (run.calmUntil or 0) > now and (offset - step * t).Magnitude <= 7
+					if blocked or (proj.part.Position - targetRoot.Position).Magnitude <= 3.2 then
+						if not blocked then
+							targetHum:TakeDamage(proj.damage)
+						end
 						proj.part:Destroy()
 						table.remove(activeProjectiles, i)
 					end
@@ -78,6 +88,7 @@ function EnemyAIService.Init()
 			end
 		end
 
+		-- Throttle da IA para manter 8 bases leves
 		aiAccumulator += dt
 		if aiAccumulator < 0.16 then
 			return
@@ -109,9 +120,10 @@ function EnemyAIService.Init()
 
 							if flatDist <= 48 and (now - entry.lastAttackTime) >= entry.attackCooldown then
 								entry.lastAttackTime = now
-								EnemyAIService.FireEnemyProjectile(entry.owner, entry.baseInfo, entry.root.Position, pRoot.Position, entry.damage, Color3.fromRGB(192, 132, 252))
+								EnemyAIService.FireEnemyProjectile(entry.owner, entry.baseInfo, entry.root.Position, pRoot.Position, entry.damage, Color3.fromRGB(192, 132, 252), not entry.isBoss)
 							end
 						else
+							-- Melee e Boss perseguem dentro da base
 							entry.humanoid:MoveTo(clampToBase(pRoot.Position, entry.baseInfo))
 							if flatDist <= (if entry.isBoss then 6.5 else 4.2) and (now - entry.lastAttackTime) >= entry.attackCooldown then
 								entry.lastAttackTime = now
@@ -128,7 +140,7 @@ function EnemyAIService.Init()
 	end)
 end
 
-function EnemyAIService.FireEnemyProjectile(owner: Player, baseInfo: GameTypes.BaseSlotInfo, fromPos: Vector3, toPos: Vector3, damage: number, color: Color3)
+function EnemyAIService.FireEnemyProjectile(owner: Player, baseInfo: GameTypes.BaseSlotInfo, fromPos: Vector3, toPos: Vector3, damage: number, color: Color3, isCommon: boolean?)
 	local dir = Vector3.new(toPos.X - fromPos.X, 0, toPos.Z - fromPos.Z)
 	if dir.Magnitude < 0.1 then
 		return
@@ -156,6 +168,7 @@ function EnemyAIService.FireEnemyProjectile(owner: Player, baseInfo: GameTypes.B
 		velocity = dir * 36,
 		damage = damage,
 		expiresAt = os.clock() + 3.0,
+		isCommon = isCommon == true,
 	})
 end
 
