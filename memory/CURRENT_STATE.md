@@ -7,6 +7,11 @@
 
 ---
 
+## Revisão de integração — 2026-12-02
+
+- Place `99560341100249` inspecionado pelo MCP em modo Edit. Os 56 scripts da revisão Git `768d8a9` têm correspondência de caminho no Studio. Na comparação de conteúdo normalizado, 40 coincidiram e 16 divergiram. As referências de sincronização abaixo descrevem o registro de 1º de dezembro.
+- Consulte o [roadmap atualizado](../docs/ROADMAP.md), a [posse dos módulos](../docs/PROJECT_STRUCTURE.md) e a [análise de pré-lançamento](../docs/PRELAUNCH_REVIEW.md). A revisão foi somente de leitura no Studio. As divergências seguem abertas para decisão dos donos.
+
 ## 1. Estado Atual do Workspace Local (`d:\Rogue like anime\` / `d:\RobloxSurvivalAnime\`)
 
 ### Artefatos Validados e Existentes na Raiz / Subpastas
