@@ -17,11 +17,41 @@ Auditoria no Roblox Studio em Edit em 04/12/2026, Place 99560341100249. Proposta
 4. Raridade melhora potência ou frequência dentro de tetos por efeito. Gatilhos, formatos e condições já existem no Comum. Drafts ampliam escolhas ao oferecer melhorias que aproveitam o kit equipado. Os números e a curva por tier ficam para playtest.
 5. Aliados e inimigos de outras bases ficam fora do alcance da build. O servidor resolve alvos, dano, escudos e estados. HUD e VFX mostram o gatilho, o que aconteceu e a recarga quando ela for relevante.
 
+## Como a habilidade evolui durante a run
+
+A carta equipada ocupa um dos cinco slots e concede um comportamento base completo. As categorias principais são **Ofensiva**, **Defensiva** e **Buff**. Suporte, controle e passivas entram no grupo Buff quando esse é o papel principal. **À distância**, corpo a corpo e área descrevem alcance ou formato. Uma carta pode ser ofensiva à distância, e uma defesa também pode responder a projéteis. Passivo descreve o gatilho, não o papel principal.
+
+A escolha por nível concede uma **melhoria temporária da run**. Ela pode modificar uma habilidade equipada compatível ou melhorar um atributo do jogador. Não ocupa slot nem altera a carta na coleção. A raridade continua sendo progressão da carta, com potência e frequência calibradas separadamente das transformações do draft.
+
+| Habilidade base | Melhoria por nível | Consequência no combate |
+|---|---|---|
+| Goku · Kamehameha percorre uma linha reta e para no primeiro inimigo | Atravessar · Kamehameha | Atinge o primeiro inimigo, continua na mesma linha dentro do alcance original e para no segundo. Sem segundo alvo, o feixe segue até o limite do alcance. Cada inimigo é atingido uma vez por lançamento. |
+| Giyu · Calmaria bloqueia projéteis comuns numa janela curta | Calmaria prolongada | A janela de proteção dura mais. Ataques de contato e golpes de chefe continuam exigindo esquiva. |
+| Kakashi · Marca prepara um alvo para a próxima carta ofensiva | Marca duradoura | A Marca permanece disponível por mais tempo e ainda é consumida uma vez. A melhoria ganha valor se a build tem golpes mais lentos. |
+| Qualquer build | Vida máxima | Ajuda a sobreviver sem depender de uma habilidade específica e serve como alternativa a evoluções direcionadas. |
+
+**Atravessar** altera o número de alvos em um trajeto. Só entra no sorteio para habilidades que declaram essa compatibilidade. Um feixe que já perfura por identidade, como a proposta de Piccolo, tem sua própria regra e seu próprio teto. Uma explosão, escudo ou buff passivo não recebe essa melhoria. O texto do draft deve nomear a habilidade afetada e mostrar o antes e depois, por exemplo, **Kamehameha · alvos máximos 1 → 2**. Se duas habilidades forem elegíveis, cada opção indica seu alvo exato.
+
+### Como as cartas interagem entre si
+
+- **Controle e geometria.** Um puxão de Gojo pode ajudar a colocar inimigos na linha de Goku. Com Atravessar, o segundo deles também pode ser atingido. O feixe mantém a direção escolhida no disparo.
+- **Preparação e finalização.** Se Kakashi marcar o segundo inimigo, o Kamehameha melhorado pode consumir a Marca nele. Marca é avaliada por inimigo atingido, e o dano bônus não gera um novo disparo ou uma nova Marca.
+- **Proteção e posicionamento.** Calmaria abre uma janela para o jogador alinhar o feixe contra inimigos que disparam de longe. O valor dessa defesa existe mesmo sem alterar o dano do Kamehameha.
+- **Identidade própria.** Piccolo pode começar com perfuração, enquanto Goku começa com um único alvo e pode evoluir durante a run. Os dois continuam diferentes pelo alcance, largura, recarga e forma de evolução, a calibrar no teste.
+
+### Regras do draft e primeiro teste
+
+O draft continua a oferecer três opções por nível. A montagem das opções considera slots equipados, compatibilidade e limites já alcançados. Deve haver uma opção geral válida quando a seleção comportar, com melhorias gerais completando a mão quando faltarem opções específicas. A mesma melhoria não deve aparecer duplicada na mesma escolha. Mantém-se a resolução entre ondas e a escolha AFK entre as opções efetivamente exibidas.
+
+O servidor calcula a habilidade pela sequência **carta base → melhorias da run → alvos atingidos → efeitos e reações por alvo**. As melhorias específicas pertencem à habilidade no slot daquela run. Ao encerrar ou morrer, elas são limpas junto com os demais buffs temporários.
+
+A primeira prova deve usar Goku em quatro situações: dois inimigos alinhados sem evolução, os mesmos dois com Atravessar, um inimigo fora da linha e um segundo alvo com Marca. Confirmar também que Atravessar não aparece sem carta compatível, não persiste na próxima run e não afeta outra arena. Valores de dano, chance no draft e evoluções acima de um alvo extra ficam provisórios.
+
 ## Catálogo preliminar
 
 | Personagem | Hoje · habilidade cadastrada | Proposta · papel | Proposta · efeito distintivo |
 |---|---|---|---|
-| Goku | Kamehameha · Ranged | Ofensiva · elites | Canaliza um feixe na direção do alvo. O primeiro inimigo recebe o impacto principal; os seguintes recebem dano reduzido. |
+| Goku | Kamehameha · Ranged | Ofensiva · elites | Dispara um feixe em linha reta que para no primeiro inimigo. Atravessar, obtida no draft, permite atingir o segundo inimigo na mesma linha. |
 | Naruto | Rasengan · Melee | Ofensiva · aproximação | Rasengan de curto alcance explode no contato e empurra inimigos comuns para longe do jogador. |
 | Luffy | Gomu Gatling · Melee + VFX dedicado | Ofensiva · multiacerto | Rajada frontal de golpes curtos. Os impactos compartilham um teto de ativações de efeitos por lançamento. |
 | Gojo | Vazio Roxo · AoE | Ofensiva · agrupamento | Esfera lenta puxa inimigos comuns próximos do trajeto e explode no fim. Chefes recebem dano sem deslocamento. |
@@ -84,5 +114,5 @@ Auditoria no Roblox Studio em Edit em 04/12/2026, Place 99560341100249. Proposta
 
 - **Thiago, Trilha A** propõe o contrato de gatilhos e efeitos no servidor, testa a run desktop, o isolamento das arenas e as transições de draft e chefe.
 - **Léo, Trilha B** revisa seleção de cartas, dados do catálogo, descrições, feedback no Index/HUD e VFX. Mudanças no contrato são combinadas entre as duas trilhas.
-- Começar por **Luffy, Tanjiro, Rengoku, Giyu, Rukia, Kakashi e Minato**. Quatro ou cinco cartas equipadas bastam para observar multiacerto, Queimadura, interação condicional, defesa, controle, Marca e passiva. Usar cartas Comuns primeiro e repetir com raridades distantes.
+- Começar pela prova de **Goku, Atravessar e Marca de Kakashi**. Depois testar **Luffy, Tanjiro, Rengoku, Giyu, Rukia e Minato**. Quatro ou cinco cartas equipadas bastam para observar multiacerto, Queimadura, interação condicional, defesa, controle, Marca e passiva. Usar cartas Comuns primeiro e repetir com raridades distantes.
 - Medir ondas 1–9 e chefe da 10 com builds diferentes. Registrar dano por carta, dano bloqueado, tempo de controle, duração da onda de chefe e clareza de gatilhos. Testar limpeza ao morrer ou reiniciar, prevenção de reações em cadeia e isolamento de duas runs. Só então expandir o catálogo em lotes.
