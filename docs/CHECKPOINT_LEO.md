@@ -44,3 +44,11 @@ Léo confirmou que a Índice deverá representar cartas dos personagens, não pe
 
 ## Trocas - implementação definitiva
 Atualização autorizada por Léo: ícone 124669133533936 aplicado e confirmado no LocalScript StarterPlayer.StarterPlayerScripts.Client.MainHUD em Edit. Substitui a pendência anterior. PNG em Hud menus/trocas.png; gerador mantém o ID. Prévia anterior carregou IsLoaded=true. Sem mudança de callbacks, layout ou lógica de troca. Índice permanece inalterada; representação futura por cartas foi apenas discutida. Sem publicação explícita do Place.
+
+## 2026-12-04 - Menu simplificado e viagens da HUD (Léo)
+- Pedido e confirmação: Inventário, Índice, Loja, Pacotes, Trocas (provisório), Missões, Base e Praça. Ranking somente no monumento da praça; Roleta somente na estação do mundo; Passe sem botão/acesso na vitrine.
+- Inventário: abas Slots e Fusão. Índice abre separadamente, sem abas do inventário. Descobertas e arte da coleção permanecem iguais.
+- Novo HUDTravel.server.luau: RemoteFunction com destinos fechados Base/Praça, base validada pelo BaseAllocationService e movimento no servidor, personagem vivo e intervalo entre pedidos. Não inicia nem encerra run; não altera os serviços da Trilha A. Novos ícones Base/casinha e Praça/fonte desenhados na UI.
+- Aba Ocultar/Mostrar recolhe apenas os botões; vida, cartas e ação da run permanecem. Banner de prontidão oculto pelo adaptador; texto de wave/boss continua aparecendo.
+- Testes Studio: oito botões, integração pronta; cliques reais recolher/reabrir, Inventário (Slots/Fusão), Índice (sem abas), Missões (sem Passe/Roleta/Ranking), Base e Praça. Servidor confirmou chegada ao centro da praça e à base atribuída. Destino Base_8 rejeitado sem mover. Run iniciada por clique: banner Wave 1 voltou a aparecer corretamente. Captura confirmou botões/ícones; console sem novos erros de script (avisos antigos de APIs DataStore e asset 203785492 persistem). Sem teste multiplayer/mobile, compras ou publicação explícita do Place.
+- Plano futuro solicitado: trocas serão iniciadas por um item usado com outros jogadores; manter sistema/botão atual por enquanto. Não implementar nem inventar esse item nesta etapa.

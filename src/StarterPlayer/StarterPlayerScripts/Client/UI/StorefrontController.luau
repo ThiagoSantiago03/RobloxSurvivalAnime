@@ -25,14 +25,13 @@ local function init()
 	Theme.CreateLabel(modal, "LOJA", UDim2.fromScale(0.5, 0.09), UDim2.fromScale(0.035, 0.025), C.AccentGreen, 30, true).TextXAlignment = Enum.TextXAlignment.Left
 	local close = Theme.CreateButton(modal, "X Fechar", UDim2.fromScale(0.17, 0.08), UDim2.fromScale(0.80, 0.03), C.AccentRed, 16)
 	close.Name = "CloseStore" close.Activated:Connect(function() UI.CloseModal(ID) end)
-	Theme.CreateLabel(modal, "Pacotes, passes e recursos do jogo", UDim2.fromScale(0.9, 0.05), UDim2.fromScale(0.035, 0.12), C.TextMuted, 16, false).TextXAlignment = Enum.TextXAlignment.Left
+	Theme.CreateLabel(modal, "Pacotes e recursos do jogo", UDim2.fromScale(0.9, 0.05), UDim2.fromScale(0.035, 0.12), C.TextMuted, 16, false).TextXAlignment = Enum.TextXAlignment.Left
 	local body = Theme.CreateFrame(modal, UDim2.fromScale(0.94, 0.77), UDim2.fromScale(0.03, 0.20), C.BgDeep, 16)
 	local status = Theme.CreateLabel(modal, "", UDim2.fromScale(0.70, 0.06), UDim2.fromScale(0.27, 0.12), C.AccentGold, 13, false)
 	render = function()
 		for _, child in body:GetChildren() do if child:IsA("GuiObject") then child:Destroy() end end
 		local specs = {
 			{ name = "Pacotes de cartas", text = "Abra pacotes, veja as chances e acompanhe seu pity.", image = "119052064338764", color = C.AccentGold, action = function() Packs.Open() end, cta = "VER PACOTES" },
-			{ name = "Passe de Batalha", text = "Consulte as trilhas grátis e premium e suas recompensas.", image = "103635295965382", color = C.AccentPurple, action = function() Hub.OpenTab("BattlePass") end, cta = "VER PASSE" },
 			{ name = "2x Ouro", text = "Gamepass permanente: +100% de ouro por abate.", image = "95069506773237", color = C.AccentGreen, action = function()
 				if Players.LocalPlayer:GetAttribute("HasDoubleGoldPass") then status.Text = "Seu 2x Ouro já está ativo." return end
 				local _, message = UI.PromptRobuxPurchase("double_gold_pass") status.Text = message

@@ -33,11 +33,20 @@ function Integration.Init(gui: ScreenGui)
 
 	local buttonClicked = events:WaitForChild("ButtonClicked") :: BindableEvent
 	buttonClicked.Event:Connect(function(name: string)
-		if name == "Cartas" then Cards.OpenTab("Loadout")
+		if name == "Inventario" then Cards.OpenTab("Loadout")
 		elseif name == "Index" then Cards.OpenTab("Index")
 		elseif name == "Loja" then Store.Open()
 		elseif name == "Pacotes" then Packs.Open()
-		elseif name == "PasseRank" then Hub.OpenTab("BattlePass")
+		elseif name == "Missoes" then Hub.OpenTab("Missions")
+		elseif name == "Base" or name == "Praca" then
+			local remote = ReplicatedStorage:FindFirstChild("HUDTravel")
+			if remote and remote:IsA("RemoteFunction") then
+				task.spawn(function()
+					local ok, success, message = pcall(function() return remote:InvokeServer(name) end)
+					if ok and success then require(script.Parent.UIController).CloseAll()
+					else warn("[MainHUD] " .. tostring(if ok then message else success)) end
+				end)
+			end
 		elseif name == "Fusao" then Cards.OpenTab("Fusion")
 		elseif name == "Roleta" then Hub.OpenTab("Wheel")
 		elseif name == "Trocas" then Trading.Open()
@@ -78,6 +87,22 @@ function Integration.Init(gui: ScreenGui)
 	task.spawn(function()
 		local legacy = pg:WaitForChild("TrilhaAHUD", 30)
 		if not legacy then return end
+		-- Só oculta o banner de prontidão; ondas e bosses continuam visíveis.
+		local function watchLabel(child: Instance)
+			if not child:IsA("TextLabel") then return end
+			local function update()
+				local ready = string.find(child.Text, "Pronta para Wave", 1, true) ~= nil
+				if ready or child:GetAttribute("LeoReadyBanner") then
+					child:SetAttribute("LeoReadyBanner", true)
+					local holder = child.Parent
+					if holder and holder:IsA("GuiObject") then holder.Visible = not ready end
+				end
+			end
+			child:GetPropertyChangedSignal("Text"):Connect(update)
+			update()
+		end
+		for _, child in legacy:GetDescendants() do watchLabel(child) end
+		legacy.DescendantAdded:Connect(watchLabel)
 		local runButton: TextButton? = nil
 		for _, child in legacy:GetDescendants() do
 			if child:IsA("TextButton") and string.find(child.Text, "INICIAR RUN", 1, true) then runButton = child break end

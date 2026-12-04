@@ -118,9 +118,9 @@ function CardMenuController.Init()
 		10
 	)
 
-	local loadoutTabBtn = UITheme.CreateButton(header, "Loadout (5 Slots)", UDim2.fromScale(0.24, 0.76), UDim2.fromScale(0.015, 0.12), UITheme.Colors.AccentCyan, 14, 8)
-	local fusionTabBtn = UITheme.CreateButton(header, "Fusão 3→1", UDim2.fromScale(0.22, 0.76), UDim2.fromScale(0.27, 0.12), UITheme.Colors.BgCard, 14, 8)
-	local indexTabBtn = UITheme.CreateButton(header, "Index (50×15)", UDim2.fromScale(0.24, 0.76), UDim2.fromScale(0.505, 0.12), UITheme.Colors.BgCard, 14, 8)
+	local loadoutTabBtn = UITheme.CreateButton(header, "Slots", UDim2.fromScale(0.24, 0.76), UDim2.fromScale(0.015, 0.12), UITheme.Colors.AccentCyan, 14, 8)
+	local fusionTabBtn = UITheme.CreateButton(header, "Fusão", UDim2.fromScale(0.22, 0.76), UDim2.fromScale(0.27, 0.12), UITheme.Colors.BgCard, 14, 8)
+	local indexTitle = UITheme.CreateLabel(header, "ÍNDICE", UDim2.fromScale(0.65, 0.76), UDim2.fromScale(0.025, 0.12), UITheme.Colors.AccentGold, 22, true)
 	local closeBtn = UITheme.CreateButton(header, "X Fechar", UDim2.fromScale(0.16, 0.76), UDim2.fromScale(0.825, 0.12), UITheme.Colors.AccentRed, 14, 8)
 
 	local feedbackLbl = UITheme.CreateLabel(
@@ -148,10 +148,13 @@ function CardMenuController.Init()
 	end
 
 	local function styleTabs()
+		local inventory = activeTab ~= "Index"
+		loadoutTabBtn.Visible = inventory
+		fusionTabBtn.Visible = inventory
+		indexTitle.Visible = not inventory
 		local tabs = {
 			{ name = "Loadout", btn = loadoutTabBtn, color = UITheme.Colors.AccentCyan },
 			{ name = "Fusion", btn = fusionTabBtn, color = UITheme.Colors.AccentPurple },
-			{ name = "Index", btn = indexTabBtn, color = UITheme.Colors.AccentGold },
 		}
 		for _, t in ipairs(tabs) do
 			local selected = (activeTab == t.name)
@@ -382,12 +385,6 @@ function CardMenuController.Init()
 	end)
 	fusionTabBtn.MouseButton1Click:Connect(function()
 		activeTab = "Fusion"
-		if renderFn then
-			renderFn()
-		end
-	end)
-	indexTabBtn.MouseButton1Click:Connect(function()
-		activeTab = "Index"
 		if renderFn then
 			renderFn()
 		end

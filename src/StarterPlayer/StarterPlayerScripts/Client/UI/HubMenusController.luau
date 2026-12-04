@@ -752,7 +752,7 @@ local function startWorldWheelAnimation(roletaPart: BasePart)
 end
 
 function HubMenusController.OpenTab(tabName: string)
-	activeTab = tabName
+	activeTab = if tabName == "BattlePass" then "Missions" else tabName
 	UIController.OpenModal(MODAL_ID)
 	if tabName == "Leaderboard" then
 		task.spawn(function()
@@ -807,9 +807,6 @@ function HubMenusController.Init()
 
 	local header = UITheme.CreateFrame(modal, UDim2.fromScale(0.96, 0.11), UDim2.fromScale(0.02, 0.02), UITheme.Colors.BgDeep, 10)
 	local missionsTabBtn = UITheme.CreateButton(header, "Missões", UDim2.fromScale(0.195, 0.76), UDim2.fromScale(0.015, 0.12), UITheme.Colors.AccentGreen, 13, 8)
-	local passTabBtn = UITheme.CreateButton(header, "Passe", UDim2.fromScale(0.195, 0.76), UDim2.fromScale(0.22, 0.12), UITheme.Colors.BgCard, 13, 8)
-	local wheelTabBtn = UITheme.CreateButton(header, "Roleta", UDim2.fromScale(0.195, 0.76), UDim2.fromScale(0.425, 0.12), UITheme.Colors.BgCard, 13, 8)
-	local rankTabBtn = UITheme.CreateButton(header, "Ranking", UDim2.fromScale(0.195, 0.76), UDim2.fromScale(0.63, 0.12), UITheme.Colors.BgCard, 13, 8)
 	local closeBtn = UITheme.CreateButton(header, "X Fechar", UDim2.fromScale(0.145, 0.76), UDim2.fromScale(0.84, 0.12), UITheme.Colors.AccentRed, 13, 8)
 
 	local statusLbl = UITheme.CreateLabel(
@@ -841,11 +838,10 @@ function HubMenusController.Init()
 	end
 
 	local function styleTabs()
+		missionsTabBtn.Text = if activeTab == "Leaderboard" then "Ranking" else "Missões"
+		missionsTabBtn.Active = activeTab ~= "Leaderboard"
 		local tabs = {
 			{ name = "Missions", btn = missionsTabBtn, color = UITheme.Colors.AccentGreen },
-			{ name = "BattlePass", btn = passTabBtn, color = UITheme.Colors.AccentPurple },
-			{ name = "Wheel", btn = wheelTabBtn, color = Color3.fromRGB(236, 72, 153) },
-			{ name = "Leaderboard", btn = rankTabBtn, color = UITheme.Colors.AccentGold },
 		}
 		for _, t in ipairs(tabs) do
 			local sel = (activeTab == t.name)
@@ -1045,15 +1041,6 @@ function HubMenusController.Init()
 
 	missionsTabBtn.MouseButton1Click:Connect(function()
 		HubMenusController.OpenTab("Missions")
-	end)
-	passTabBtn.MouseButton1Click:Connect(function()
-		HubMenusController.OpenTab("BattlePass")
-	end)
-	wheelTabBtn.MouseButton1Click:Connect(function()
-		HubMenusController.OpenTab("Wheel")
-	end)
-	rankTabBtn.MouseButton1Click:Connect(function()
-		HubMenusController.OpenTab("Leaderboard")
 	end)
 	closeBtn.MouseButton1Click:Connect(function()
 		UIController.CloseModal(MODAL_ID)
