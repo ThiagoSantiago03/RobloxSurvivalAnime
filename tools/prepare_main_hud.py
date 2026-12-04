@@ -24,6 +24,7 @@ source = '\n'.join(line for line in source.splitlines() if not any('Name = "'+na
 source = source.replace('\t\t{ Name = "Trocas",', '\t\t{ Name = "Pacotes", Text = "PACOTES", Emoji = "", Image = "rbxassetid://119052064338764", Color = Color3.fromRGB(255, 174, 43) },\n\t\t{ Name = "Trocas",', 1)
 source = source.replace('u.Scale = s', 'u.Scale = (u.Parent == buttonsRoot) and s * 0.85 or s', 1)
 source += '\n-- Integração com os sistemas reais, sem substituir módulos da Trilha A.\nrequire(script.Parent:WaitForChild("UI"):WaitForChild("MainHUDIntegration")).Init(gui)\n'
+source = source.replace('Name = "Trocas", Text = "TROCAS", Emoji = "", Image = "rbxassetid://105553252731525"', 'Name = "Trocas", Text = "TROCAS", Emoji = "", Image = "rbxassetid://124669133533936"', 1)
 target = root / 'src/StarterPlayer/StarterPlayerScripts/Client/MainHUD.client.luau'
 import re
 button_block = source.split('BUTTONS = {', 1)[1].split('STATUS_ICONS', 1)[0]

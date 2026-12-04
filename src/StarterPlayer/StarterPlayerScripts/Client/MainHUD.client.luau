@@ -58,7 +58,7 @@ local Config = {
 		{ Name = "Index", Text = "INDEX", Emoji = "📖", Image = "rbxassetid://124913974688159", Color = Color3.fromRGB(250, 204, 21) },
 		{ Name = "Loja", Text = "LOJA", Emoji = "🛒", Image = "rbxassetid://137140634904217", Color = Color3.fromRGB(74, 222, 128) },
 		{ Name = "Pacotes", Text = "PACOTES", Emoji = "", Image = "rbxassetid://119052064338764", Color = Color3.fromRGB(255, 174, 43) },
-		{ Name = "Trocas", Text = "TROCAS", Emoji = "", Image = "rbxassetid://105553252731525", Color = Color3.fromRGB(51, 190, 180) },
+		{ Name = "Trocas", Text = "TROCAS", Emoji = "", Image = "rbxassetid://124669133533936", Color = Color3.fromRGB(51, 190, 180) },
 		{ Name = "PasseRank", Text = "PASSE/RANK", Emoji = "🏆", Image = "rbxassetid://103635295965382", Color = Color3.fromRGB(168, 85, 247) },
 	},
 

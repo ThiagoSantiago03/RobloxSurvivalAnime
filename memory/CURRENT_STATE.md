@@ -84,3 +84,6 @@
 - `main` está em `b055d6c`; nove commits de Thiago estão separados em `feat/run-chefe-desktop` (`a084129`). Nenhuma integração automática ou substituição de scripts foi feita.
 - Frente atual de B: dock reduzido/contextual e pacotes no hub. O dock do Studio tem assinatura diferente do arquivo local; reconciliar antes de editar. Tanjiro segue adiado em backup. Cubo e TXT de teste removidos.
 - Nesta tarefa: apenas documentação e sincronização de referências; Studio inspecionado em Edit, sem escrita, Play Solo ou publicação. A permissão de Git funciona no clone novo; a restrição da cópia antiga não se aplica a ele.
+
+## Trocas - implementação definitiva
+Atualização autorizada por Léo: ícone 124669133533936 aplicado e confirmado no LocalScript StarterPlayer.StarterPlayerScripts.Client.MainHUD em Edit. Substitui a pendência anterior. PNG em Hud menus/trocas.png; gerador mantém o ID. Prévia anterior carregou IsLoaded=true. Sem mudança de callbacks, layout ou lógica de troca. Índice permanece inalterada; representação futura por cartas foi apenas discutida. Sem publicação explícita do Place.
