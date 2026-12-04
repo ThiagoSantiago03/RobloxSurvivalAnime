@@ -2,6 +2,8 @@
 
 Auditoria no Roblox Studio em Edit em 04/12/2026, Place 99560341100249. Proposta preliminar para revisão conjunta. Os efeitos propostos abaixo ainda não foram implementados. O catálogo atual continua como referência de nomes e IDs.
 
+Para a matriz revisada de habilidades base, evoluções de nível e ordem de implementação, consulte o [plano de produção das 50 cartas](PLANO_PRODUCAO_HABILIDADES.md).
+
 ## O que existe hoje
 
 - 50/50 cartas têm nome de habilidade, parâmetros e autoataque cadastrado. São 20 Melee, 16 Ranged e 14 AoE.

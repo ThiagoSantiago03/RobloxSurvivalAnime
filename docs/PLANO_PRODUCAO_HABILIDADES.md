@@ -1,0 +1,96 @@
+# Plano de produção · habilidades das 50 cartas
+
+**Proposta para revisão por Thiago e Léo.** Este documento detalha a habilidade base, duas opções de evolução e a família de implementação de cada carta. O [diagnóstico do catálogo existente](PROPOSTA_HABILIDADES_E_BUILDS.md) registra o estado observado no Studio. Valores qualitativos servem de referência para a primeira rodada de balanceamento. Nenhuma habilidade é considerada implementada só por ter nome ou VFX.
+
+## 1. Fechar a habilidade base de cada carta
+
+Cada carta ocupa um dos cinco slots. Ofensiva, Defensiva e Buff expressam seu papel. Distância, arco e área descrevem alcance ou geometria. Passivas e reações são formas de ativação. A carta já funciona no tier Comum. Raridade ajusta parâmetros de potência dentro dos tetos de cada efeito. O balanceamento parte das cartas Comuns antes de comparar tiers.
+
+## 2. Definir as escolhas por nível
+
+As duas evoluções por carta são candidatas ao draft, não recompensas simultâneas. Elas só entram no sorteio se a habilidade estiver equipada e o efeito puder mudar um parâmetro ainda disponível. Na primeira rodada, cada evolução específica pode ser adquirida uma vez por run. As duas podem coexistir quando modificam propriedades diferentes. O rótulo mostra qual carta muda e o valor atual e resultante onde houver um número relevante. O efeito termina com a run.
+
+| Carta | Papel principal | Habilidade base proposta | Evolução A | Evolução B | Família |
+|---|---|---|---|---|---|
+| Goku | Ofensiva · elites | Dispara um feixe em linha reta que para no primeiro inimigo. Atravessar, obtida no draft, permite atingir o segundo inimigo na mesma linha. | Atravessar: 1 → 2 alvos na mesma linha | Feixe largo: aumenta largura sem aumentar o teto | Linha |
+| Naruto | Ofensiva · aproximação | Rasengan de curto alcance explode no contato e empurra inimigos comuns para longe do jogador. | Impacto maior: aumenta o raio no ponto de contato | Recuo: amplia o empurrão em comuns | Impacto |
+| Luffy | Ofensiva · multiacerto | Rajada frontal de golpes curtos. Os impactos compartilham um teto de ativações de efeitos por lançamento. | Rajada longa: adiciona um golpe, preservando o limite de ativações | Leque aberto: aumenta o ângulo frontal | Arco |
+| Gojo | Ofensiva · agrupamento | Esfera lenta puxa inimigos comuns próximos do trajeto e explode no fim. Chefes recebem dano sem deslocamento. | Atração ampla: aumenta o raio de puxão em comuns | Percurso longo: aumenta a distância antes da explosão | Projétil |
+| Tanjiro | Ofensiva · varredura | Varre um arco largo à frente e aplica Queimadura no último corte. | Brasa duradoura: acrescenta um pulso de Queimadura | Arco amplo: aumenta a cobertura lateral | Arco |
+| Vegeta | Ofensiva · elites | Carrega um disparo concentrado em um corredor estreito; recompensa alinhar um alvo durável durante a carga. | Carga rápida: reduz a preparação do disparo | Núcleo dourado: reforça o primeiro alvo dentro do corredor | Linha |
+| Gohan | Defensiva · reação | Ao sofrer dano, Masenko repele inimigos próximos com recarga própria. Abre espaço e não cancela o dano recebido. | Masenko amplo: aumenta o raio do contra-ataque | Reação rápida: reduz intervalo entre reações | Reação |
+| Piccolo | Ofensiva · perfuração | Linha estreita. Atinge até dois inimigos alinhados com dano integral por alvo. | Perfuração extra: 2 → 3 alvos | Foco: aumenta o alcance e estreita a linha | Linha |
+| Frieza | Ofensiva · hordas | Marca uma região e detona após atraso. Premia prender inimigos na área antes do impacto. | Detonação rápida: reduz o aviso até a explosão | Supernova ampla: aumenta o raio sem antecipar o impacto | Zona |
+| Trunks | Defensiva · guarda | Alterna um corte curto com uma janela breve de redução do próximo golpe recebido. | Guarda longa: estende a janela do próximo bloqueio | Corte largo: aumenta o arco do golpe que abre a guarda | Arco + proteção |
+| Sasuke | Ofensiva · finalização | Chidori atinge o alvo à frente sem mover o jogador e causa dano adicional se ele estiver com vida baixa. | Execução precoce: eleva o limiar do bônus de finalização | Chidori longo: aumenta o alcance da faixa | Linha |
+| Kakashi | Buff · preparação | Marca a ameaça mais próxima. O próximo acerto de outra carta consome a Marca para um bônus limitado. | Marca duradoura: estende o prazo de consumo | Impacto marcado: reforça o bônus do próximo acerto elegível | Marca |
+| Itachi | Ofensiva · zona | Cria uma mancha de chamas negras no chão. Inimigos que cruzam a mancha recebem Queimadura. | Chamas persistentes: estende a duração da zona | Piso ardente: aumenta o raio da zona | Zona |
+| Minato | Buff · mobilidade | Concede um impulso curto de velocidade após um intervalo de deslocamento contínuo. Sem teleporte. | Passo rápido: reduz o tempo em movimento necessário | Passo longo: prolonga o impulso | Passiva |
+| Madara | Ofensiva · hordas | Meteoro de recarga longa atinge a maior concentração próxima, com área de impacto visível antes da queda. | Cratera ampla: aumenta a área do impacto | Meteoro veloz: reduz o tempo até a queda | Zona |
+| Zoro | Ofensiva · varredura | Três arcos simultâneos abrem um leque largo. Cada inimigo recebe apenas um impacto por lançamento. | Leque amplo: aumenta o ângulo coberto | Corte longo: aumenta alcance dos arcos sem duplicar acertos | Arco |
+| Sanji | Ofensiva · pressão | Chutes sucessivos focam um alvo em curta distância. O último aplica Queimadura se o alvo continuar ao alcance. | Cinzas: adiciona um pulso à Queimadura do último chute | Sequência firme: aumenta o alcance de confirmação do último chute | Arco |
+| Ace | Ofensiva · corredor | Punho flamejante percorre uma faixa e deixa um rastro breve de Queimadura. | Rastro largo: aumenta a cobertura lateral | Rastro duradouro: estende a zona de Queimadura | Linha + zona |
+| Law | Buff · marca coletiva | Abre uma zona que aplica Marca a um número limitado de inimigos. Ataques das demais cartas aproveitam a preparação. | Sala ampla: aumenta a área de aplicação | Marca múltipla: aumenta o teto de alvos marcados em um | Marca |
+| Shanks | Ofensiva · oportunista | Onda cortante tem bônus contra alvos sob Lentidão, sem remover o efeito. | Pressão contínua: melhora o bônus contra alvos lentos | Onda larga: aumenta a largura do corte | Linha |
+| Yuji | Ofensiva · impacto | A cada terceiro Kokusen, o golpe produz um impacto reforçado. Contador visível e reiniciado com a run. | Ritmo de impacto: golpe reforçado a cada 2 ativações em vez de 3 | Impacto amplo: aumenta o raio do golpe reforçado | Impacto |
+| Megumi | Ofensiva · dispersão | Nue lança uma descarga que salta entre inimigos distintos; perde força em cada salto. | Salto extra: adiciona um alvo distinto | Condutividade: reduz a perda de força por salto | Corrente |
+| Sukuna | Ofensiva · zona pessoal | Cria uma zona breve de cortes ao redor do jogador. A área acompanha o movimento enquanto durar. | Santuário largo: aumenta o raio acompanhado pelo jogador | Ritual longo: estende a duração mantendo intervalo entre cortes | Zona |
+| Yuta | Defensiva · barreira | Rika cria um escudo temporário. Se for quebrado por dano inimigo, libera um disparo de resposta em alcance curto. | Barreira firme: aumenta a absorção | Rebote longo: aumenta o alcance da resposta ao rompimento | Proteção |
+| Nobara | Ofensiva · propagação | O prego consome Marca no alvo principal para emitir uma onda de dano secundário, sem reaplicar a Marca. | Ressonância ampla: aumenta o raio do pulso secundário | Ressonância forte: melhora o dano do pulso sem disparar nova reação | Marca |
+| Nezuko | Defensiva · recuperação | Quando a vida cai abaixo do limiar, cura uma fração da vida perdida e abre espaço com uma explosão curta. Recarga longa. | Recuperação maior: aumenta a cura dentro do teto | Chama protetora: aumenta o raio da explosão defensiva | Reação |
+| Zenitsu | Ofensiva · velocidade | Uma sequência rápida de cortes percorre uma faixa estreita, sem deslocar o jogador. Favorece reposicionamento para alinhar alvos. | Faixa longa: aumenta o comprimento sem mudar a posição do jogador | Sequência rápida: reduz o intervalo entre os cortes do mesmo lançamento | Linha |
+| Inosuke | Ofensiva · pressão lateral | Duas lâminas cobrem lados opostos do jogador, útil contra flancos que a varredura frontal não alcança. | Flanco aberto: aumenta o ângulo dos dois arcos laterais | Presas longas: aumenta o alcance lateral | Arco |
+| Rengoku | Ofensiva · impacto em área | Libera uma onda de fogo e ganha dano adicional contra inimigos já sob Queimadura, com teto por lançamento. | Eco de brasas: reforça o bônus contra alvo já queimando | Onda quente: aumenta o raio sem aplicar Queimadura nova | Impacto |
+| Giyu | Defensiva · interceptação | Calmaria bloqueia projéteis comuns que cruzam um círculo breve. Ataques de contato e golpes de chefe continuam exigindo esquiva. | Calmaria prolongada: aumenta a duração | Círculo amplo: aumenta o raio de interceptação | Proteção |
+| Ichigo | Ofensiva · onda | Lâmina larga atravessa linhas de inimigos com dano decrescente por alvo, cobrindo mais largura que Piccolo. | Onda larga: aumenta a largura do corte | Fôlego do corte: reduz a perda de dano por alvo atravessado | Linha |
+| Rukia | Buff · controle | Aplica Lentidão em área. Inimigos comuns muito próximos do centro ficam imóveis por um instante. | Frio persistente: aumenta a duração da Lentidão | Núcleo gelado: amplia a área central de imobilização de comuns | Zona |
+| Byakuya | Ofensiva · órbita | Pétalas orbitam o jogador por um período curto e atingem quem entra no anel. Cada alvo tem intervalo próprio entre acertos. | Órbita larga: afasta o anel do jogador | Pétalas persistentes: estende a duração sem reduzir o intervalo por alvo | Zona |
+| Kenpachi | Buff · risco | Com vida baixa, aumenta o dano de curta distância da build dentro de um teto. O bônus termina ao recuperar vida. | Fúria antecipada: eleva o limiar de vida que ativa a passiva | Fúria concentrada: aumenta o bônus dentro do limite | Passiva |
+| Aizen | Buff · contenção | Fixa uma zona escura que reduz a velocidade de inimigos comuns e cria uma abertura para o restante da build. | Contenção ampla: aumenta a área | Pressão persistente: aumenta o tempo da zona | Zona |
+| Sung Jinwoo | Ofensiva · invocação | Invoca uma sombra temporária que ataca apenas inimigos da sua arena. A carta tem limite de invocações ativas. | Sombra duradoura: estende a invocação ativa | Sombra veloz: reduz o intervalo de ataque sem aumentar o número de invocações | Invocação |
+| Igris | Defensiva · reação | O guardião reduz o próximo dano de contato dentro de uma janela e contra-ataca o agressor em alcance curto. | Guarda firme: aumenta a redução do golpe de contato | Resposta longa: aumenta o alcance do contra-ataque | Reação |
+| Denji | Ofensiva · sustentação | Contato contínuo da serra acumula acertos. Ao completar a sequência, recupera uma pequena fração de vida, com teto por janela. | Serra ritmada: reduz acertos necessários para cura, respeitando o teto por janela | Corte longo: aumenta a tolerância de alcance durante a sequência | Arco |
+| Power | Ofensiva · pressão | Martelo faz uma explosão curta e empurra inimigos comuns nas bordas, útil para desfazer um cerco. | Martelo amplo: aumenta a área do impacto | Onda de recuo: aumenta o empurrão de comuns nas bordas | Impacto |
+| Makima | Ofensiva · prioridade | Bang prioriza o alvo de maior vida máxima ao alcance, útil para focar elites em meio à horda. | Alcance de pressão: aumenta o alcance de seleção prioritária | Impacto focado: reforça o acerto contra elites e chefes | Impacto |
+| Gon | Ofensiva · carga | Carrega Jajanken enquanto há alvo ao alcance. A força recompensa manter posição de risco durante a preparação. | Preparação rápida: reduz o tempo de carga | Jajanken amplo: aumenta o raio da explosão | Impacto |
+| Killua | Buff · mobilidade | Ficar sem receber dano por um intervalo concede velocidade temporária, com recarga própria. | Arranque cedo: reduz o tempo sem sofrer dano necessário | Arranque longo: aumenta a duração da velocidade bônus | Passiva |
+| Kurapika | Buff · alvo prioritário | Prende um inimigo comum e aplica Marca. Chefes recebem apenas a Marca sob o limite global. | Correntes longas: aumenta o alcance de seleção | Vínculo firme: prolonga a prisão de comuns, mantendo a regra de chefe | Marca |
+| Deku | Ofensiva · abertura | Onda de pressão larga tem alcance médio e empurra inimigos comuns próximos. Útil para abrir um corredor de fuga. | Pressão larga: aumenta a cobertura do corredor | Recuo maior: aumenta o empurrão de comuns | Linha |
+| Bakugo | Ofensiva · explosão | Detona um grupo na borda do alcance; o centro da explosão causa mais dano que a periferia. | Centro amplo: amplia a região de dano máximo | Segunda pressão: causa um pulso menor no mesmo ponto, sem repetir reações | Impacto |
+| Todoroki | Buff · alternância | Alterna um lançamento de gelo que causa Lentidão e outro de fogo que aplica Queimadura. Indicador mostra a fase. | Gelo persistente: estende a Lentidão sem alterar o turno de fogo | Fogo persistente: acrescenta um pulso de Queimadura sem alterar o turno de gelo | Zona |
+| Saitama | Ofensiva · explosão contra elite | Golpe de recarga longa concentra dano no primeiro alvo e libera uma onda secundária de impacto moderado. | Onda longa: aumenta alcance secundário sem duplicar o impacto principal | Impacto concentrado: aumenta o primeiro acerto e encurta a onda secundária | Impacto |
+| Genos | Ofensiva · canalização | Canaliza um feixe térmico contínuo por uma janela curta. O dano cresce contra o mesmo alvo até um teto fixo. | Feixe estável: permite sustentar a canalização por mais tempo | Aquecimento rápido: atinge o teto da rampa com menos pulsos | Linha |
+| Levi | Ofensiva · alvo isolado | Giro de lâminas prioriza inimigos isolados e ganha um bônus quando não há outros alvos junto ao principal. | Alvo isolado: reforça o bônus de isolamento | Giro preciso: estende o alcance de aquisição sem mudar o raio que define isolamento | Arco |
+| Asta | Defensiva · proteção | Uma janela antimagia reduz o próximo dano de projétil. A carta não silencia chefes nem cancela golpes de contato. | Antimagia longa: prolonga a janela de guarda | Barreira firme: aumenta a redução do próximo projétil dentro do teto | Proteção |
+
+### Evoluções gerais e interações entre cartas
+
+- **Vida máxima**, **Velocidade de movimento** e **Dano direto** formam o conjunto geral inicial. Vida máxima preserva o déficit atual de HP. Velocidade usa teto junto de passivas como Minato. Dano direto não multiplica pulsos secundários ou absorção de escudo. Antes de ativar o lote, aprovar valores e limites dessas opções.
+- O draft continua com três escolhas. Gerar opções únicas de chaves válidas e preencher com o conjunto geral quando faltar compatibilidade. Definir um fallback de melhorias gerais repetíveis com limites seguros para assegurar três escolhas em runs avançadas. O AFK escolhe dentre as opções exibidas.
+- **Marca:** um acerto direto de outra carta consome a marca do inimigo atingido. No piloto, um lançamento recebe no máximo um bônus de Marca. Os efeitos derivados não abrem outra reação.
+- **Lentidão** renova duração dentro do teto e usa o maior efeito vigente. O empurrão e a imobilização das propostas ficam restritos a comuns. **Queimadura** tem intervalo fixo entre pulsos e limite de instâncias por alvo. A primeira rodada usa uma instância renovável por alvo e jogador. Rengoku verifica se o alvo já estava queimando antes do próprio impacto.
+- Testar **Goku + Kakashi + Gojo + Giyu + Minato** como build de alinhamento e proteção. Testar **Tanjiro + Rengoku + Rukia + Piccolo + Yuta** como build de horda com defesa. Cada carta precisa contribuir mesmo fora da sinergia sugerida.
+
+## 3. Planejar a produção de jogo e de VFX
+
+| Família | Lógica no servidor | Apresentação no cliente |
+|---|---|---|
+| Linha, projétil e corrente | Segmento com ordenação de alvos, projétil com tempo de viagem ou saltos entre alvos distintos. Validar alcance e arena no momento do acerto. | Beam com attachments para feixes, formas simples para projéteis e conexões breves entre alvos para saltos. |
+| Arco, impacto e zona | Consulta espacial filtrada pela arena. Validar ângulo, distância, teto de alvos e intervalo por inimigo. | Trails, arcos de formas simples, círculos no chão e partículas com duração explícita. |
+| Marca, proteção e reação | Acompanhar estado, origem e expiração. Resolver mitigação antes do dano final e registrar acertos elegíveis. | Indicador de Marca, pulso de barreira e confirmação visual quando o efeito protege ou é consumido. |
+| Passiva e invocação | Contadores e estado por run. Invocações têm teto, dono, alvos válidos e limpeza. | Indicador discreto de passiva ativa. Sombra provisória de formas simples para validar comportamento. |
+
+**Reuso confirmado:** Luffy e Tanjiro já têm VFX dedicados no Studio. Auditar duração, orientação e sincronização com os acertos antes de reutilizar. Para outras cartas, inventariar modelos e imagens que o projeto já tem, verificar permissão de uso e testar carregamento na experiência antes de incluí-los. Quando faltar um asset, começar com formas, luz, partículas e animação em Luau. Produzir imagem ou textura original quando a silhueta ou a leitura do golpe exigir. O efeito visual deve indicar o resultado calculado pelo servidor.
+
+**Ficha antes de abrir cada tarefa de implementação:** habilidade e gatilho, origem do alvo, geometria, ordem de acerto, parâmetros do tier Comum, comportamento contra chefe, teto por alvo, duas evoluções, limpeza, asset existente ou produção necessária, dono e teste de aprovação. Se a ficha estiver incompleta, o card continua na etapa de design.
+
+## 4. Lotes e critérios de aceite
+
+| Lote | Cartas | Critério para avançar |
+|---|---|---|
+| Piloto do draft | Goku, Kakashi, Gojo, Giyu, Minato | Demonstrar feixe parando no primeiro e depois no segundo, marca consumida no alvo correto, agrupamento, proteção e passiva de deslocamento. Validar sorteio compatível, reset e isolamento de duas bases. |
+| Dano por janela | Luffy, Tanjiro, Rengoku, Rukia, Piccolo, Yuta | Demonstrar multiacerto, queimadura, bônus condicional, controle, perfuração de base e escudo. Conferir tetos em acertos simultâneos e em chefes. |
+| Expansão por família | Outras 39 cartas da matriz | Fechar fichas em lotes pequenos agrupados pelo comportamento reutilizado. Validar base, cada evolução isolada, ambas juntas e uma combinação em cinco slots. |
+| Revisão de run | Catálogo completo disponível no ambiente de teste | Comparar ondas comuns e Wave 10 com builds de horda, elite e sobrevivência. Medir dano por carta, prevenção, duração de controle e clareza do feedback. Rodar também duas bases simultâneas. |
+
+**Thiago, Trilha A:** contrato do servidor para seleção, acerto, estados, integração com o draft e testes de run. **Léo, Trilha B:** dados de carta, textos, revisão de interface e VFX. Qualquer mudança de contrato exige revisão conjunta antes do primeiro lote. A implementação começa depois da aprovação das fichas do piloto, com valores iniciais registrados para teste, sem depender de arte final.
