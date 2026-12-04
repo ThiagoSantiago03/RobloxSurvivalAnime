@@ -19,6 +19,7 @@ local AutoCastService = {}
 
 local activeRunners: { [Player]: boolean } = {}
 local customTargetFolders: { [Player]: Folder } = {}
+local customDamageMults: { [Player]: number } = {}
 local slotCooldowns: { [number]: { [number]: number } } = {}
 local tickAccumulator = 0
 
@@ -55,6 +56,36 @@ local function findNearestEnemy(playerPos: Vector3, enemyModels: { Model }, maxR
 		end
 	end
 	return bestModel, bestRoot, bestHum
+end
+
+-- Half-width of the pilot beam in studs, measured against enemy root positions.
+local KAMEHAMEHA_HALF_WIDTH = 3
+
+local function findSecondBeamTarget(origin: Vector3, firstRoot: BasePart, enemies: { Model }, maxRange: number): (BasePart?, Humanoid?)
+	local firstOffset = firstRoot.Position - origin
+	local firstDistance = firstOffset.Magnitude
+	if firstDistance <= 0.001 then
+		return nil, nil
+	end
+	local direction = firstOffset / firstDistance
+	local closestDepth = maxRange
+	local secondRoot: BasePart? = nil
+	local secondHumanoid: Humanoid? = nil
+	for _, enemy in ipairs(enemies) do
+		local root = enemy:FindFirstChild("HumanoidRootPart")
+		local humanoid = enemy:FindFirstChildOfClass("Humanoid")
+		if root and root:IsA("BasePart") and root ~= firstRoot and humanoid and humanoid.Health > 0 then
+			local offset = root.Position - origin
+			local depth = offset:Dot(direction)
+			if depth > firstDistance and depth <= closestDepth
+				and (offset - direction * depth).Magnitude <= KAMEHAMEHA_HALF_WIDTH then
+				closestDepth = depth
+				secondRoot = root
+				secondHumanoid = humanoid
+			end
+		end
+	end
+	return secondRoot, secondHumanoid
 end
 
 function AutoCastService.SetPlayerTargetFolder(player: Player, folder: Folder?)
@@ -134,7 +165,26 @@ function AutoCastService.Init()
 						local isCrit = math.random() < mods.CritChance
 						local finalDmg = math.round(if isCrit then rawDmg * 1.75 else rawDmg)
 
-						if card.attackStyle == "AoE" and card.aoeRadius then
+						local castOrigin = pRoot.Position
+						local castEnd = targetRoot.Position
+						local secondHitPosition: Vector3? = nil
+						if card.cardId == "goku" then
+							if runData and runData.kamehamehaPierceSlot == slotIdx then
+								local secondRoot, secondHumanoid = findSecondBeamTarget(castOrigin, targetRoot, enemies, effectiveRange)
+								local offset = castEnd - castOrigin
+								if offset.Magnitude > 0.001 then
+									local direction = offset.Unit
+									if secondRoot and secondHumanoid then
+										secondHitPosition = secondRoot.Position
+										castEnd = castOrigin + direction * (secondHitPosition - castOrigin):Dot(direction)
+										secondHumanoid:TakeDamage(finalDmg)
+									else
+										castEnd = castOrigin + direction * effectiveRange
+									end
+								end
+							end
+							targetHum:TakeDamage(finalDmg)
+						elseif card.attackStyle == "AoE" and card.aoeRadius then
 							local rad = card.aoeRadius * mods.RangeMult
 							for _, other in ipairs(enemies) do
 								local oRoot = other:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -147,15 +197,24 @@ function AutoCastService.Init()
 							targetHum:TakeDamage(finalDmg)
 						end
 
+						-- Notifica VFX no cliente (sem travar animação do avatar)
 						Remotes.GetEvent("AutoCastVFX"):FireAllClients({
-							origin = pRoot.Position,
-							target = targetRoot.Position,
+							origin = castOrigin,
+							target = castEnd,
 							style = card.attackStyle,
 							color = card.vfxColor,
 							skillName = card.skillName,
 							aoeRadius = card.aoeRadius,
 						})
 
+						if secondHitPosition then
+							Remotes.GetEvent("DamageNumberVFX"):FireClient(player, {
+								position = secondHitPosition + Vector3.new(0, 2.2, 0),
+								text = if isCrit then `💥 {finalDmg}!` else `{finalDmg}`,
+								isCrit = isCrit,
+								isReward = false,
+							})
+						end
 						Remotes.GetEvent("DamageNumberVFX"):FireClient(player, {
 							position = targetRoot.Position + Vector3.new(0, 2.2, 0),
 							text = if isCrit then `💥 {finalDmg}!` else `{finalDmg}`,

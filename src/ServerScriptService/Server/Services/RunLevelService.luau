@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConstants = require(Shared.Config.GameConstants)
 local WaveConfig = require(Shared.Config.WaveConfig)
+local StarterLoadoutProvider = require(Shared.Config.StarterLoadoutProvider)
 local GameTypes = require(Shared.Types.GameTypes)
 local Remotes = require(Shared.Network.Remotes)
 
@@ -20,6 +21,7 @@ export type PlayerRunData = {
 	goldInRun: number,
 	killsInRun: number,
 	modifiers: GameTypes.RunBuffModifiers,
+	kamehamehaPierceSlot: number?,
 	activeChoiceResolve: ((string) -> ())?,
 	currentOptions: { any }?,
 }
@@ -45,6 +47,7 @@ function RunLevelService.Init()
 		if not data or not data.activeChoiceResolve or typeof(buffId) ~= "string" then
 			return
 		end
+		-- Valida que buffId realmente está entre as 3 opções sorteadas
 		if data.currentOptions then
 			for _, opt in ipairs(data.currentOptions) do
 				if opt.id == buffId then
@@ -150,10 +153,29 @@ function RunLevelService.AddKillRewards(player: Player, goldAmount: number, xpAm
 	RunLevelService.SyncStatsToClient(player)
 end
 
-local function pickThreeBuffs(): { any }
+local KAMEHAMEHA_PIERCE_ID = "kamehameha_pierce"
+
+local function findGokuSlot(player: Player): number?
+	local slots = StarterLoadoutProvider.GetPlayerEquippedSlots(player)
+	for slot = 1, math.min(GameConstants.MAX_EQUIPPED_CARDS, #slots) do
+		if slots[slot].cardId == "goku" then
+			return slot
+		end
+	end
+	return nil
+end
+
+local function pickThreeBuffs(gokuSlot: number?): { any }
 	local pool = table.clone(WaveConfig.RUN_BUFF_POOL)
 	local picked = {}
-	for _ = 1, math.min(GameConstants.LEVEL_UP_OPTIONS_COUNT, #pool) do
+	if gokuSlot then
+		table.insert(picked, {
+			id = KAMEHAMEHA_PIERCE_ID,
+			title = "Atravessar · Kamehameha",
+			description = "Alvos em linha: 1 → 2 nesta run.",
+		})
+	end
+	for _ = 1, math.min(GameConstants.LEVEL_UP_OPTIONS_COUNT - #picked, #pool) do
 		local idx = math.random(1, #pool)
 		table.insert(picked, pool[idx])
 		table.remove(pool, idx)
@@ -173,6 +195,7 @@ local function applyBuff(player: Player, data: PlayerRunData, buffId: string)
 	end
 end
 
+-- Processa todos os níveis acumulados em sequência (DEC-016) com cooldown AFK
 function RunLevelService.ProcessPendingLevelUps(player: Player, isStillInRun: () -> boolean)
 	local data = runDataByUserId[player.UserId]
 	if not data then
@@ -181,7 +204,8 @@ function RunLevelService.ProcessPendingLevelUps(player: Player, isStillInRun: ()
 
 	while data.pendingLevelUps > 0 and isStillInRun() and player.Parent do
 		data.pendingLevelUps -= 1
-		local options = pickThreeBuffs()
+		local gokuSlot = if data.kamehamehaPierceSlot then nil else findGokuSlot(player)
+		local options = pickThreeBuffs(gokuSlot)
 		data.currentOptions = options
 
 		local chosenId: string? = nil
@@ -203,6 +227,7 @@ function RunLevelService.ProcessPendingLevelUps(player: Player, isStillInRun: ()
 			options = options,
 		})
 
+		-- Timer AFK: escolhe aleatoriamente se o jogador não clicar a tempo
 		local timeoutThread = task.delay(GameConstants.LEVEL_UP_AFK_TIMEOUT_SEC, function()
 			if not resolved then
 				resolved = true
@@ -220,8 +245,14 @@ function RunLevelService.ProcessPendingLevelUps(player: Player, isStillInRun: ()
 
 		data.currentOptions = nil
 		data.activeChoiceResolve = nil
-		if chosenId and isStillInRun() then
-			applyBuff(player, data, chosenId)
+		if chosenId and isStillInRun() and runDataByUserId[player.UserId] == data then
+			if chosenId == KAMEHAMEHA_PIERCE_ID then
+				if gokuSlot and findGokuSlot(player) == gokuSlot then
+					data.kamehamehaPierceSlot = gokuSlot
+				end
+			else
+				applyBuff(player, data, chosenId)
+			end
 		end
 	end
 end

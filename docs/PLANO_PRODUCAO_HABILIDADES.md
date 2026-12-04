@@ -94,3 +94,9 @@ As duas evoluções por carta são candidatas ao draft, não recompensas simult�
 | Revisão de run | Catálogo completo disponível no ambiente de teste | Comparar ondas comuns e Wave 10 com builds de horda, elite e sobrevivência. Medir dano por carta, prevenção, duração de controle e clareza do feedback. Rodar também duas bases simultâneas. |
 
 **Thiago, Trilha A:** contrato do servidor para seleção, acerto, estados, integração com o draft e testes de run. **Léo, Trilha B:** dados de carta, textos, revisão de interface e VFX. Qualquer mudança de contrato exige revisão conjunta antes do primeiro lote. A implementação começa depois da aprovação das fichas do piloto, com valores iniciais registrados para teste, sem depender de arte final.
+
+## Primeiro incremento · Team Create v79
+
+Implementados apenas Kamehameha base e Atravessar em AutoCastService e RunLevelService, com autorização de Thiago. O feixe usa meia largura provisória de 3 studs. A primeira cópia equipada de Goku recebe a evolução no slot escolhido. Quando Goku está equipado e a melhoria ainda não foi obtida, o piloto garante uma opção Atravessar e completa a mão com duas opções gerais. Os dois alvos recebem o dano normal da carta. Sem segundo alvo, o feixe continua até o alcance da carta. A apresentação usa o evento de VFX de distância existente.
+
+Play Solo controlado com alvos artificiais e envio da escolha pelo evento do cliente: Kamehameha base atingiu um alvo; evoluído atingiu dois alinhados; terceiro e alvo lateral ilesos. Atravessar não reapareceu após a seleção, não foi oferecida sem Goku e foi limpa na nova run. Ainda pendentes o playtest orgânico da Wave 1 à 10, a validação com dois jogadores e as demais habilidades do lote. Nenhum protótipo de QA foi persistido no mapa.
