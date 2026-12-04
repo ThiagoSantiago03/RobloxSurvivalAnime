@@ -14,31 +14,25 @@ local BaseAllocationService = {}
 
 local basesByIndex: { [number]: GameTypes.BaseSlotInfo } = {}
 local playerToBaseIndex: { [number]: number } = {}
-local onRunTriggerCallback: ((Player) -> ())? = nil
-
-local function setSignText(baseModel: Model, subtitle: string)
-	local sign = baseModel:FindFirstChild("OwnerSign")
-	if sign then
-		local gui = sign:FindFirstChild("StationLabel")
-		if gui then
-			local frame = gui:FindFirstChildOfClass("Frame")
-			local sub = if frame then frame:FindFirstChild("Subtitle") else nil
-			if sub and sub:IsA("TextLabel") then
-				sub.Text = subtitle
-			end
-		end
+local function setOwner(model: Model, owner: Player?)
+	local sign = model.ArenaFloor:FindFirstChild("OwnerHologram")
+	if sign and sign:IsA("BillboardGui") then
+		sign.Enabled = owner ~= nil
+		local portrait = sign:FindFirstChild("Portrait") :: ImageLabel
+		local label = sign:FindFirstChild("Owner") :: TextLabel
+		label.Text = if owner then owner.DisplayName else ""
+		portrait.Image = if owner then `rbxthumb://type=AvatarHeadShot&id={owner.UserId}&w=150&h=150` else ""
 	end
 end
 
-function BaseAllocationService.Init(onRunTrigger: (Player) -> ())
-	onRunTriggerCallback = onRunTrigger
+function BaseAllocationService.Init()
 	local basesFolder = Workspace:WaitForChild("Map"):WaitForChild("Bases")
 
 	for i = 1, GameConstants.MAX_BASES do
 		local baseModel = basesFolder:WaitForChild("Base_" .. tostring(i)) :: Model
 		local arenaFloor = baseModel:WaitForChild("ArenaFloor") :: BasePart
 		local playerSpawn = baseModel:WaitForChild("PlayerSpawn") :: BasePart
-		local runPad = baseModel:WaitForChild("RunControlPad") :: BasePart
+
 		local enemySpawnsFolder = baseModel:WaitForChild("EnemySpawns") :: Folder
 
 		local enemySpawns: { BasePart } = {}
@@ -56,7 +50,7 @@ function BaseAllocationService.Init(onRunTrigger: (Player) -> ())
 			model = baseModel,
 			arenaFloor = arenaFloor,
 			playerSpawn = playerSpawn,
-			runPad = runPad,
+
 			enemySpawns = enemySpawns,
 			ownerUserId = nil,
 			arenaCenter = arenaFloor.Position,
@@ -64,14 +58,7 @@ function BaseAllocationService.Init(onRunTrigger: (Player) -> ())
 		}
 		basesByIndex[i] = info
 
-		local prompt = runPad:FindFirstChild("StartRunPrompt")
-		if prompt and prompt:IsA("ProximityPrompt") then
-			prompt.Triggered:Connect(function(triggerPlayer: Player)
-				if info.ownerUserId == triggerPlayer.UserId and onRunTriggerCallback then
-					onRunTriggerCallback(triggerPlayer)
-				end
-			end)
-		end
+		setOwner(baseModel, nil)
 	end
 end
 
@@ -101,7 +88,7 @@ function BaseAllocationService.AssignBase(player: Player): GameTypes.BaseSlotInf
 			info.ownerUserId = player.UserId
 			playerToBaseIndex[player.UserId] = i
 			player:SetAttribute("BaseIndex", i)
-			setSignText(info.model, player.DisplayName)
+			setOwner(info.model, player)
 
 			Remotes.GetEvent("BaseAllocated"):FireClient(player, {
 				baseIndex = i,
@@ -129,7 +116,7 @@ function BaseAllocationService.ReleaseBase(player: Player)
 	local info = basesByIndex[idx]
 	if info then
 		info.ownerUserId = nil
-		setSignText(info.model, "Disponível")
+		setOwner(info.model, nil)
 		local active = info.model:FindFirstChild("ActiveEnemies")
 		if active then
 			active:ClearAllChildren()

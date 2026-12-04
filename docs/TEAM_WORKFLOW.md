@@ -42,3 +42,7 @@ Divida o projeto por **trilhas independentes** alinhadas ao [`docs/ROADMAP.md`](
    - Antes de criar ou modificar instâncias no Studio, confirme que o alvo não está marcado como `PRONTO / LOCKED` em `memory/LOCKED_MODULES.md`.
 3. **Consolidação e QA no Studio:**
    - Após cada marco ser entregue no GitHub e aplicado no Studio, o **Dev A (Host)** executa o checklist de `agente-qa-studio` (`start_stop_play`, `get_console_output`, `screen_capture`), atualiza `memory/CURRENT_STATE.md` / `docs/ROADMAP.md` e, com autorização do Administrador, trava o módulo concluído em `memory/LOCKED_MODULES.md`.
+
+## Donos da entrega de arena e HUD desktop
+
+Thiago (A) responde por geometria das bases e hub, identificação do dono, posição de spawn, validação de início e HUD da run. Léo (B) responde por dock de cartas, exposição dos menus por contexto e mercado de pacotes no hub. O contrato entre as trilhas é o estado de combate e a identificação da base atribuída. Consultar docs/ROADMAP.md para critérios de aceite.

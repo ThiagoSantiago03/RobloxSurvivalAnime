@@ -43,3 +43,7 @@ Este arquivo registra **todas as decisões oficiais aprovadas** no `GDD.md` (com
 | **OPEN-002** | **Calibração Final Roleta & Catálogo 50×15** | *(Implementados com valores iniciais calibráveis via `DEC-021`.)* Revisar na reta final com o Admin os pesos/cooldown da Roleta Sazonal e eventual troca de personagens específicos dentre os 50. | Apenas ajuste fino em `SeasonalWheelConfig` e `CardCatalog`. |
 | **OPEN-003** | **Direção de Arte Final, Público-alvo & Áudio** | *(Câmera já resolvida em `DEC-017`: 3ª pessoa padrão).* Falta definir público-alvo, artes finais das cartas e trilha sonora/SFX (`GDD.md §1, §9`). | Define polimento audiovisual (`Milestone 6.2`), sem bloquear gameplay. |
 | **OPEN-004** | **Premiações Exatas de Leaderboard & Boss Raid** | **Adiado por `DEC-019`:** definir apenas quando o jogo estiver praticamente completo. | Calibrar antes da publicação (`Milestone 6.4`). |
+
+## Ajuste do holograma de dono — 2026-12-02
+
+Thiago ajustou o `OwnerHologram` na `Base_1`. O mesmo deslocamento foi aplicado e conferido nas oito arenas do Place `99560341100249`. Todas usam `StudsOffsetWorldSpace = (0, 50, 0)` em relação ao `ArenaFloor`. Alteração salva no Team Create v55. O script de migração reproduz o valor também em hologramas existentes.

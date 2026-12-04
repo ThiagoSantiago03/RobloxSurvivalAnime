@@ -200,19 +200,21 @@ function EnemyAIService.SpawnEnemy(owner: Player, baseInfo: GameTypes.BaseSlotIn
 		return nil
 	end
 
-	local spawnParts = baseInfo.enemySpawns
-	local spawnCFrame = if #spawnParts > 0 then spawnParts[math.random(1, #spawnParts)].CFrame else baseInfo.playerSpawn.CFrame
-	local char = owner.Character
-	local pRoot = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-	if pRoot and #spawnParts > 1 then
-		for _ = 1, 4 do
-			local candidate = spawnParts[math.random(1, #spawnParts)]
-			if (candidate.Position - pRoot.Position).Magnitude >= 24 then
-				spawnCFrame = candidate.CFrame
-				break
-			end
-		end
+	local floor = baseInfo.arenaFloor
+	local half = floor.Size / 2
+	local edge = math.random(1, 4)
+	local function perimeterPoint(side: number): Vector3
+		local t = math.random() * 2 - 1
+		local x = if side <= 2 then (if side == 1 then -1 else 1) else t
+		local z = if side > 2 then (if side == 3 then -1 else 1) else t
+		return floor.CFrame:PointToWorldSpace(Vector3.new(x * (half.X - 4), half.Y, z * (half.Z - 4)))
 	end
+	local point = perimeterPoint(edge)
+	local char = owner.Character
+	if char and (point - char:GetPivot().Position).Magnitude < 24 then
+		point = perimeterPoint(if edge % 2 == 1 then edge + 1 else edge - 1)
+	end
+	local spawnCFrame = CFrame.new(point)
 
 	local clone = template:Clone()
 	local root = clone:WaitForChild("HumanoidRootPart") :: BasePart

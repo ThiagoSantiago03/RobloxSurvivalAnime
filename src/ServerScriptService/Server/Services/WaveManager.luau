@@ -28,16 +28,10 @@ type ActiveRunSession = {
 
 local sessionsByUserId: { [number]: ActiveRunSession } = {}
 
-local function setRunPadPrompt(baseInfo: GameTypes.BaseSlotInfo, actionText: string)
-	local prompt = baseInfo.runPad:FindFirstChild("StartRunPrompt")
-	if prompt and prompt:IsA("ProximityPrompt") then
-		prompt.ActionText = actionText
-	end
-end
 
 function WaveManager.Init()
 	Remotes.GetEvent("RequestStartRun").OnServerEvent:Connect(function(player: Player)
-		WaveManager.ToggleOrStartRun(player)
+		WaveManager.StartRun(player)
 	end)
 	Remotes.GetEvent("RequestStopRun").OnServerEvent:Connect(function(player: Player)
 		WaveManager.EndRun(player, false)
@@ -56,7 +50,7 @@ function WaveManager.ToggleOrStartRun(player: Player)
 	end
 end
 
-function WaveManager.EndRun(player: Player, wasDeath: boolean)
+function WaveManager.EndRun(player: Player, wasDeath: boolean, failureMessage: string?)
 	local session = sessionsByUserId[player.UserId]
 	if not session then
 		return
@@ -67,7 +61,7 @@ function WaveManager.EndRun(player: Player, wasDeath: boolean)
 
 	AutoCastService.SetPlayerActive(player, false)
 	EnemyAIService.ClearBaseEnemies(session.baseInfo)
-	setRunPadPrompt(session.baseInfo, "Iniciar Run")
+
 
 	local runData = RunLevelService.GetRunData(player)
 	local prevBest = (player:GetAttribute("BestWave") or 0) :: number
@@ -79,6 +73,7 @@ function WaveManager.EndRun(player: Player, wasDeath: boolean)
 	Remotes.GetEvent("RunStateChanged"):FireClient(player, {
 		state = "RunEnded",
 		wasDeath = wasDeath,
+		failureMessage = failureMessage,
 		waveReached = reached,
 		bestWave = math.max(prevBest, reached),
 		goldInRun = if runData then runData.goldInRun else 0,
@@ -109,7 +104,11 @@ function WaveManager.StartRun(player: Player, studioOptions: { startWave: number
 		return
 	end
 
-	BaseAllocationService.TeleportPlayerToBase(player, char)
+	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root or baseInfo.ownerUserId ~= player.UserId then return end
+	local floor = baseInfo.arenaFloor
+	local position = floor.CFrame:PointToObjectSpace(root.Position)
+	if math.abs(position.X) > floor.Size.X / 2 or math.abs(position.Z) > floor.Size.Z / 2 or position.Y < 0 or position.Y > 16 then return end
 	RunLevelService.StartNewRun(player)
 
 	local initialWave = if RunService:IsStudio() and studioOptions and studioOptions.startWave
@@ -127,7 +126,7 @@ function WaveManager.StartRun(player: Player, studioOptions: { startWave: number
 		cancelled = false,
 	}
 	sessionsByUserId[player.UserId] = session
-	setRunPadPrompt(baseInfo, "Encerrar Run")
+
 
 	local diedConn: RBXScriptConnection
 	diedConn = hum.Died:Connect(function()
@@ -158,8 +157,23 @@ function WaveManager.StartRun(player: Player, studioOptions: { startWave: number
 
 			AutoCastService.SetPlayerActive(player, true)
 
+			local bossModel: Model? = nil
+			local bossHumanoid: Humanoid? = nil
 			if params.isBossWave then
+				local container = baseInfo.model:FindFirstChild("ActiveEnemies") or baseInfo.model
 				BossService.SpawnWaveBoss(player, baseInfo, params, isAliveAndActive)
+				for _, enemy in container:GetChildren() do
+					if enemy:IsA("Model") and enemy:GetAttribute("EnemyStyle") == "Boss" then
+						bossModel = enemy
+						bossHumanoid = enemy:FindFirstChildOfClass("Humanoid")
+						break
+					end
+				end
+				if not bossHumanoid then
+					warn("[WaveManager] Chefe da onda indisponível:", w)
+					WaveManager.EndRun(player, false, "O chefe não pôde entrar na arena.")
+					break
+				end
 			end
 
 			for _ = 1, params.minActiveEnemies do
@@ -175,9 +189,27 @@ function WaveManager.StartRun(player: Player, studioOptions: { startWave: number
 			local regenTimer = 0
 			local uiSyncTimer = 0
 
-			while timeLeft > 0 and isAliveAndActive() do
+			while isAliveAndActive() do
+				if bossHumanoid then
+					if bossHumanoid.Health <= 0 then
+						break
+					end
+					if not bossModel or not bossModel.Parent or bossHumanoid.Parent ~= bossModel then
+						warn("[WaveManager] Chefe removido antes da derrota:", w)
+						WaveManager.EndRun(player, false, "O chefe saiu da arena.")
+						break
+					end
+				elseif timeLeft <= 0 then
+					break
+				end
+
 				local step = task.wait(0.25)
-				timeLeft -= step
+				if not isAliveAndActive() or (bossHumanoid and bossHumanoid.Health <= 0) then
+					break
+				end
+				if not bossHumanoid then
+					timeLeft -= step
+				end
 				spawnTimer += step
 				regenTimer += step
 				uiSyncTimer += step
@@ -204,7 +236,9 @@ function WaveManager.StartRun(player: Player, studioOptions: { startWave: number
 					uiSyncTimer = 0
 					Remotes.GetEvent("WaveUpdated"):FireClient(player, {
 						waveNumber = w,
-						timeLeft = math.max(0, math.ceil(timeLeft)),
+						timeLeft = if bossHumanoid then nil else math.max(0, math.ceil(timeLeft)),
+						bossHealth = if bossHumanoid then math.ceil(bossHumanoid.Health) else nil,
+						bossMaxHealth = if bossHumanoid then math.ceil(bossHumanoid.MaxHealth) else nil,
 						isBossWave = params.isBossWave,
 						activeEnemies = EnemyAIService.GetActiveCount(baseInfo.baseIndex),
 						maxEnemies = params.maxActiveEnemies,
