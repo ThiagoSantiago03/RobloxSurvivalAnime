@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 · Habilidades base | Criar a habilidade específica de cada um dos 50 personagens, tomando os golpes e comportamentos dos animes como referência. Implementar primeiro os gatilhos, alvos, trajetórias, estados, dano e resposta dos inimigos. Usar feedback provisório durante os testes. | Cada carta funciona no Comum e pode ser testada em uma build de cinco. O comportamento reconhecível acontece no servidor. |
 | 2 · Cartas de nível | Criar as opções exibidas ao subir de nível na run. Implementar as duas evoluções previstas por carta e as opções gerais. A interface informa a habilidade afetada e o que muda. | O draft oferece três opções válidas, aplica a escolha certa, mantém o AFK e limpa evoluções ao encerrar. As melhorias são testadas em combinações de cinco cartas. |
-| 3 · Animações específicas | Criar ou reaproveitar uma apresentação reconhecível para cada golpe, com referência no movimento, preparação e impacto do anime. Sincronizar animação, feixe, projétil, partículas e som com os eventos de combate. | O jogador reconhece quem lançou, para onde foi o golpe e quando ele acertou. O visual continua legível quando várias cartas ativam juntas. |
+| 3 · Animações específicas | Animar o efeito de cada golpe a partir da referência do anime. O efeito surge próximo ao avatar, como no Gatling do Luffy. Sincronizar feixes, projéteis, partículas e som com os eventos de combate, mantendo a locomoção normal do avatar. | O jogador reconhece quem lançou, para onde foi o golpe e quando ele acertou. O visual continua legível quando várias cartas ativam juntas. |
 | 4 · Balanceamento | Calibrar dano, recarga, alcance, proteção, controle, raridades e frequência das evoluções depois de testar as habilidades com sua apresentação. | Builds de horda, elite e sobrevivência são comparadas no desktop até a Wave 10. Registrar resultados de uma e duas runs simultâneas. |
 
 Esta é a ordem do projeto. As cinco evoluções já implementadas ficam como piloto do fluxo. A próxima entrega retoma a etapa 1. Os valores usados para tornar as habilidades testáveis são provisórios até a etapa 4.
@@ -83,6 +83,8 @@ As duas evoluções por carta são candidatas ao draft, não recompensas simult�
 - Testar **Goku + Kakashi + Gojo + Giyu + Minato** como build de alinhamento e proteção. Testar **Tanjiro + Rengoku + Rukia + Piccolo + Yuta** como build de horda com defesa. Cada carta precisa contribuir mesmo fora da sinergia sugerida.
 
 ## 3. Planejar a produção de jogo e de VFX
+
+**Padrão de apresentação estilo Brotato.** As cartas ativam automaticamente. A animação pertence à habilidade, que surge perto do avatar e segue a origem, direção ou área definida no combate. O avatar mantém seu conjunto normal de locomoção e pode continuar correndo e desviando durante a ativação. O Gatling do Luffy já implementado é a referência do projeto. Feixes, golpes, escudos e invocações têm movimento próprio. Preparações e impactos são comunicados no efeito, sem animar o avatar para conjurar.
 
 | Família | Lógica no servidor | Apresentação no cliente |
 |---|---|---|
