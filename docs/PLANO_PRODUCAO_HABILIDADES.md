@@ -131,7 +131,6 @@ Play Solo controlado com alvos artificiais no mesmo teste: Luffy totalizou 20 de
 
 | Lote pendente | Cartas |
 |---|---|
-| 6 | Sukuna, Yuta, Nobara, Nezuko, Zenitsu |
 | 7 | Inosuke, Ichigo, Byakuya, Kenpachi, Aizen |
 | 8 | Sung Jinwoo, Igris, Denji, Power, Makima |
 | 9 | Gon, Killua, Kurapika, Deku, Bakugo |
@@ -154,3 +153,9 @@ Play Solo controlado: Chidori causou 25 ou 38 conforme a vida; inimigo entrando 
 Ace causa dano em linha e deixa um corredor incendiário por 1 s. Law marca até três alvos próximos por 3 s; cada lançamento ofensivo pode consumir uma Marca. Shanks varre uma linha e causa 30% a mais contra alvos sob Lentidão. Yuji reforça cada terceira ativação do slot com dano em área, mostra a contagem no número de dano e reinicia o contador a cada run. Megumi atinge um alvo inicial e até dois vizinhos distintos com redução de 30% por salto. Parâmetros de piloto. As animações finais e a calibragem continuam em etapas posteriores.
 
 Play Solo controlado validou entrada tardia no rastro, Marca de Law consumida uma vez pela onda de Shanks, bônus contra alvo resfriado por Rukia, terceiro Kokusen com impacto lateral e reinício do contador, e corrente atingindo três alvos distintos e poupando o quarto. 25 de 50 habilidades base em teste.
+
+## Lote 6 · Team Create v86
+
+Sukuna: três pulsos em zona móvel. Yuta: escudo temporário de 18 pontos no fluxo EnemyAIService, com disparo reativo próximo após ruptura. Nobara: consome Marca no alvo e propaga dano sem gerar reações adicionais. Nezuko: abaixo ou até 35% de vida, recupera 25% da vida perdida e explode perto do avatar, com recuo em inimigos comuns e recarga de 12 s. Zenitsu: três cortes em faixa estreita sem mover o jogador. Parâmetros provisórios.
+
+Play Solo controlado confirmou o limite da zona de Sukuna, absorção e disparo de Yuta, propagação de Nobara com Marca de Law, cura e dano de Nezuko e dano de Zenitsu aos alvos alinhados com exclusão do lateral. 30/50 habilidades base em teste. O deslocamento por recuo de Nezuko e o acompanhamento da zona durante movimento não foram medidos nessa sessão. Arte final e balanceamento seguem nas etapas posteriores.

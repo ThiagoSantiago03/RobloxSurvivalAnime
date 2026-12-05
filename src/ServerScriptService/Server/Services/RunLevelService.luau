@@ -23,6 +23,9 @@ export type PlayerRunData = {
 	modifiers: GameTypes.RunBuffModifiers,
 	skillUpgradeSlots: { [string]: number },
 	trunksGuardUntil: number?,
+	yutaShieldUntil: number?,
+	yutaShield: number?,
+	yutaBroke: boolean?,
 	markedEnemy: Model?,
 	markUntil: number?,
 	calmUntil: number?,
@@ -106,7 +109,13 @@ function RunLevelService.ApplyEnemyHit(player: Player, humanoid: Humanoid, damag
 		data.trunksGuardUntil = nil
 		damage = math.max(1, math.round(damage * 0.5))
 	end
-	humanoid:TakeDamage(damage)
+	if data and (data.yutaShieldUntil or 0) > os.clock() and (data.yutaShield or 0) > 0 then
+		local absorbed = math.min(damage, data.yutaShield or 0)
+		data.yutaShield = (data.yutaShield or 0) - absorbed
+		damage -= absorbed
+		if data.yutaShield == 0 then data.yutaBroke = true end
+	end
+	if damage > 0 then humanoid:TakeDamage(damage) end
 end
 
 function RunLevelService.SyncStatsToClient(player: Player)

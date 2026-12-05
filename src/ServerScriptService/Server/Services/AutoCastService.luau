@@ -236,6 +236,9 @@ function AutoCastService.SetPlayerActive(player: Player, active: boolean)
 		local data = RunLevelService.GetRunData(player)
 		if data then
 			data.trunksGuardUntil = nil
+			data.yutaShieldUntil = nil
+			data.yutaShield = nil
+			data.yutaBroke = nil
 			data.markedEnemy = nil
 			data.markUntil = nil
 			data.calmUntil = nil
@@ -330,6 +333,42 @@ function AutoCastService.Init()
 				if card.cardId == "minato" and runData then
 					continue
 				end
+				if card.cardId == "yuta" and runData then
+					if runData.yutaBroke then
+						runData.yutaBroke = nil
+						local target, root, hum = findNearestEnemy(pRoot.Position, enemies, 16)
+						if target and root and hum then
+							dealDirectDamage(runData, target, hum, math.round(card.baseDamage * StarterLoadoutProvider.GetRarityDamageMultiplier(card.rarityTier) * mods.DamageMult), now, true)
+							Remotes.GetEvent("AutoCastVFX"):FireAllClients({origin = pRoot.Position, target = root.Position, style = "Ranged", color = card.vfxColor, skillName = card.skillName})
+						end
+					end
+					if #enemies > 0 and now >= nextReady and now >= (runData.yutaShieldUntil or 0) then
+						runData.yutaShield = 18
+						runData.yutaShieldUntil = now + 1.5
+						cds[slotIdx] = now + math.max(5, multCooldown)
+					end
+					continue
+				end
+				if card.cardId == "nezuko" and runData then
+					if now >= nextReady and pHum.Health <= pHum.MaxHealth * 0.35 then
+						pHum.Health += (pHum.MaxHealth - pHum.Health) * 0.25
+						cds[slotIdx] = now + 12
+						for _, enemy in enemies do
+							local root = enemy:FindFirstChild("HumanoidRootPart")
+							local hum = enemy:FindFirstChildOfClass("Humanoid")
+							if root and root:IsA("BasePart") and hum and hum.Health > 0 and (root.Position-pRoot.Position).Magnitude <= 9 then
+								hum:TakeDamage(card.baseDamage)
+								if enemy:GetAttribute("EnemyStyle") ~= "Boss" then
+									hum:MoveTo(root.Position)
+									local offset = (root.Position-pRoot.Position) * Vector3.new(1,0,1)
+									if offset.Magnitude > 0.01 then root:ApplyImpulse(offset.Unit * root.AssemblyMass * 15) end
+								end
+							end
+						end
+						Remotes.GetEvent("AutoCastVFX"):FireAllClients({origin = pRoot.Position, target = pRoot.Position, style = "AoE", aoeRadius = 9, color = card.vfxColor, skillName = card.skillName})
+					end
+					continue
+				end
 				if now >= nextReady then
 					if card.cardId == "giyu" and runData then
 						if #enemies > 0 and now >= (runData.calmUntil or 0) then
@@ -374,7 +413,43 @@ function AutoCastService.Init()
 							})
 							continue
 						end
-						if card.cardId == "law" and runData then
+						if card.cardId == "nobara" then
+							mainDamage = applyPilotDamage(runData, targetModel, targetHum, finalDmg, now)
+							if consumedMark then
+								for _, enemy in enemies do
+									local root = enemy:FindFirstChild("HumanoidRootPart")
+									local hum = enemy:FindFirstChildOfClass("Humanoid")
+									if enemy ~= targetModel and root and root:IsA("BasePart") and hum and hum.Health > 0 and (root.Position-castEnd).Magnitude <= 8 then
+										hum:TakeDamage(math.round(finalDmg * 0.5))
+									end
+								end
+							end
+						elseif card.cardId == "sukuna" or card.cardId == "zenitsu" then
+							local isZone = card.cardId == "sukuna"
+							local delta = castEnd - castOrigin
+							local facing = if delta.Magnitude > 0.01 then delta.Unit else pRoot.CFrame.LookVector
+							local radius = (card.aoeRadius or 12) * mods.RangeMult
+							for pulse = 1, 3 do
+								task.delay((pulse-1) * (if isZone then 0.4 else 0.10), function()
+									if effectsByPlayer[player] ~= effects or not pRoot.Parent or pHum.Health <= 0 then return end
+									local center = if isZone then pRoot.Position else castOrigin
+									for _, enemy in currentEnemies() do
+										local root = enemy:FindFirstChild("HumanoidRootPart")
+										local hum = enemy:FindFirstChildOfClass("Humanoid")
+										if not root or not root:IsA("BasePart") or not hum or hum.Health <= 0 then continue end
+										local offset = root.Position - center
+										local depth = offset:Dot(facing)
+										local hits = if isZone then offset.Magnitude <= radius else depth >= 0 and depth <= effectiveRange and (offset-facing*depth).Magnitude <= 2.5
+										if hits then
+											local portion = math.floor(finalDmg/3)
+											applyPilotDamage(runData, enemy, hum, if pulse == 1 then finalDmg-2*portion else portion, os.clock())
+										end
+									end
+									Remotes.GetEvent("AutoCastVFX"):FireAllClients({origin = center, target = if isZone then center else center + facing * effectiveRange, style = if isZone then "AoE" else "Ranged", aoeRadius = radius, color = card.vfxColor, skillName = card.skillName})
+								end)
+							end
+							continue
+						elseif card.cardId == "law" and runData then
 							local candidates = {}
 							local radius = (card.aoeRadius or 15) * mods.RangeMult
 							for _, enemy in enemies do
