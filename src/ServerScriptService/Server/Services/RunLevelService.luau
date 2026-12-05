@@ -22,6 +22,7 @@ export type PlayerRunData = {
 	killsInRun: number,
 	modifiers: GameTypes.RunBuffModifiers,
 	skillUpgradeSlots: { [string]: number },
+	trunksGuardUntil: number?,
 	markedEnemy: Model?,
 	markUntil: number?,
 	calmUntil: number?,
@@ -97,6 +98,15 @@ end
 
 function RunLevelService.GetRunData(player: Player): PlayerRunData?
 	return runDataByUserId[player.UserId]
+end
+
+function RunLevelService.ApplyEnemyHit(player: Player, humanoid: Humanoid, damage: number)
+	local data = runDataByUserId[player.UserId]
+	if data and (data.trunksGuardUntil or 0) > os.clock() then
+		data.trunksGuardUntil = nil
+		damage = math.max(1, math.round(damage * 0.5))
+	end
+	humanoid:TakeDamage(damage)
 end
 
 function RunLevelService.SyncStatsToClient(player: Player)

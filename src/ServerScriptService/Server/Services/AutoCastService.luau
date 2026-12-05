@@ -100,12 +100,13 @@ end
 
 type Burn = { expires: number, nextPulse: number, damage: number }
 type Chill = { expires: number, frozenUntil: number, speed: number }
-type Effects = { burns: { [Humanoid]: Burn }, chills: { [Humanoid]: Chill } }
+type Effects = { lastHealth: number?, hurt: boolean?, healthConnection: RBXScriptConnection?, watched: Humanoid?, burns: { [Humanoid]: Burn }, chills: { [Humanoid]: Chill } }
 local effectsByPlayer: { [Player]: Effects } = {}
 
 local function clearEffects(player: Player)
 	local effects = effectsByPlayer[player]
 	if effects then
+		if effects.healthConnection then effects.healthConnection:Disconnect() end
 		for hum, chill in effects.chills do
 			if hum.Parent then hum.WalkSpeed = chill.speed end
 		end
@@ -175,6 +176,7 @@ function AutoCastService.SetPlayerActive(player: Player, active: boolean)
 		activeRunners[player] = nil
 		local data = RunLevelService.GetRunData(player)
 		if data then
+			data.trunksGuardUntil = nil
 			data.markedEnemy = nil
 			data.markUntil = nil
 			data.calmUntil = nil
@@ -230,6 +232,21 @@ function AutoCastService.Init()
 				CritChance = 0.05,
 			}
 
+			if effects.watched ~= pHum then
+				if effects.healthConnection then effects.healthConnection:Disconnect() end
+				effects.watched = pHum
+				effects.lastHealth = pHum.Health
+				effects.healthConnection = pHum.HealthChanged:Connect(function(health)
+					if effects.lastHealth and health < effects.lastHealth then effects.hurt = true end
+					effects.lastHealth = health
+				end)
+			end
+			local wasHurt = effects.hurt
+			effects.hurt = false
+			local function currentEnemies()
+				return if customFolder then getFolderEnemies(customFolder)
+					elseif baseInfo then EnemyAIService.GetActiveEnemyModels(baseInfo.baseIndex) else {}
+			end
 			local equipped = StarterLoadoutProvider.GetPlayerEquippedSlots(player)
 			local cds = slotCooldowns[player.UserId] or {}
 			slotCooldowns[player.UserId] = cds
@@ -250,6 +267,7 @@ function AutoCastService.Init()
 				local multCooldown = card.cooldownSec * StarterLoadoutProvider.GetRarityCooldownFactor(card.rarityTier) / math.max(0.25, mods.AttackSpeedMult)
 				local nextReady = cds[slotIdx] or 0
 
+				if card.cardId == "gohan" and not wasHurt then continue end
 				if card.cardId == "minato" and runData then
 					continue
 				end
@@ -266,6 +284,7 @@ function AutoCastService.Init()
 						continue
 					end
 					local effectiveRange = card.rangeStuds * mods.RangeMult
+					if card.cardId == "gohan" then effectiveRange = math.min(effectiveRange, 16) end
 					local targetModel, targetRoot, targetHum = findNearestEnemy(pRoot.Position, enemies, effectiveRange)
 
 					if targetModel and targetRoot and targetHum then
@@ -289,7 +308,65 @@ function AutoCastService.Init()
 							})
 							continue
 						end
-						if card.cardId == "luffy" then
+						if card.cardId == "frieza" or card.cardId == "vegeta" then
+							local isBeam = card.cardId == "vegeta"
+							local delta = castEnd - castOrigin
+							local facing = if delta.Magnitude > 0.01 then delta.Unit else pRoot.CFrame.LookVector
+							local radius = (card.aoeRadius or 12) * mods.RangeMult
+							local delayTime = if isBeam then 0.55 else 0.8
+							-- Temporary cast cue; the avatar remains free to move.
+							Remotes.GetEvent("AutoCastVFX"):FireAllClients({
+								origin = castOrigin, target = if isBeam then castOrigin else castEnd,
+								style = "AoE", aoeRadius = if isBeam then 2 else radius, color = card.vfxColor, skillName = card.skillName,
+							})
+							task.delay(delayTime, function()
+								if effectsByPlayer[player] ~= effects or not pRoot.Parent or pHum.Health <= 0 then return end
+								local hits = {}
+								for _, enemy in currentEnemies() do
+									local root = enemy:FindFirstChild("HumanoidRootPart")
+									local hum = enemy:FindFirstChildOfClass("Humanoid")
+									if not root or not root:IsA("BasePart") or not hum or hum.Health <= 0 then continue end
+									local offset = root.Position - castOrigin
+									local depth = offset:Dot(facing)
+									local inside = if isBeam then depth >= 0 and depth <= effectiveRange and (offset - facing * depth).Magnitude <= 2
+										else (root.Position - castEnd).Magnitude <= radius
+									if inside then table.insert(hits, {enemy = enemy, hum = hum, depth = depth}) end
+								end
+								if isBeam then table.sort(hits, function(left, right) return left.depth < right.depth end) end
+								for i, hit in hits do
+									local damage = if isBeam and i > 1 then math.round(finalDmg * 0.6) else finalDmg
+									applyPilotDamage(runData, hit.enemy, hit.hum, damage, os.clock())
+								end
+								Remotes.GetEvent("AutoCastVFX"):FireAllClients({
+									origin = castOrigin, target = if isBeam then castOrigin + facing * effectiveRange else castEnd,
+									style = card.attackStyle, aoeRadius = radius, color = card.vfxColor, skillName = card.skillName,
+								})
+							end)
+							continue
+						elseif card.cardId == "trunks" then
+							mainDamage = applyPilotDamage(runData, targetModel, targetHum, finalDmg, now)
+							if runData then runData.trunksGuardUntil = now + 0.75 end
+						elseif card.cardId == "naruto" or card.cardId == "gohan" then
+							local center = if card.cardId == "gohan" then castOrigin else castEnd
+							local radius = if card.cardId == "gohan" then effectiveRange else (card.aoeRadius or 8) * mods.RangeMult
+							for _, enemy in enemies do
+								local root = enemy:FindFirstChild("HumanoidRootPart")
+								local hum = enemy:FindFirstChildOfClass("Humanoid")
+								if not root or not root:IsA("BasePart") or not hum or hum.Health <= 0 or (root.Position-center).Magnitude > radius then continue end
+								local damage = applyPilotDamage(runData, enemy, hum, finalDmg, now)
+								if enemy == targetModel then mainDamage = damage end
+								local away = (root.Position - castOrigin) * Vector3.new(1,0,1)
+								if away.Magnitude > 0.01 and enemy:GetAttribute("EnemyStyle") ~= "Boss" then
+									local destination = root.Position + away.Unit * 5
+									if baseInfo and not customFolder then
+										local floor = baseInfo.arenaFloor
+										local pos = floor.CFrame:PointToObjectSpace(destination)
+										destination = floor.CFrame:PointToWorldSpace(Vector3.new(math.clamp(pos.X, -floor.Size.X/2+2, floor.Size.X/2-2),pos.Y,math.clamp(pos.Z,-floor.Size.Z/2+2,floor.Size.Z/2-2)))
+									end
+									enemy:PivotTo(enemy:GetPivot() + destination - root.Position)
+								end
+							end
+						elseif card.cardId == "luffy" then
 							local direction = castEnd - castOrigin
 							local facing = if direction.Magnitude > 0.01 then direction.Unit else pRoot.CFrame.LookVector
 							local portion = math.floor(finalDmg / 3)

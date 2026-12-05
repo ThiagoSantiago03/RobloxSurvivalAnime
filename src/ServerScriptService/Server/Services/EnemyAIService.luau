@@ -79,7 +79,7 @@ function EnemyAIService.Init()
 					local blocked = run ~= nil and (run.calmUntil or 0) > now and (offset - step * t).Magnitude <= 7
 					if blocked or (proj.part.Position - targetRoot.Position).Magnitude <= 3.2 then
 						if not blocked then
-							targetHum:TakeDamage(proj.damage)
+							RunLevelService.ApplyEnemyHit(proj.owner, targetHum, proj.damage)
 						end
 						proj.part:Destroy()
 						table.remove(activeProjectiles, i)
@@ -127,7 +127,7 @@ function EnemyAIService.Init()
 							entry.humanoid:MoveTo(clampToBase(pRoot.Position, entry.baseInfo))
 							if flatDist <= (if entry.isBoss then 6.5 else 4.2) and (now - entry.lastAttackTime) >= entry.attackCooldown then
 								entry.lastAttackTime = now
-								pHum:TakeDamage(entry.damage)
+								RunLevelService.ApplyEnemyHit(entry.owner, pHum, entry.damage)
 							end
 						end
 					end

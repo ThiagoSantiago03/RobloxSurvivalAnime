@@ -131,7 +131,6 @@ Play Solo controlado com alvos artificiais no mesmo teste: Luffy totalizou 20 de
 
 | Lote pendente | Cartas |
 |---|---|
-| 3 | Naruto, Vegeta, Gohan, Frieza, Trunks |
 | 4 | Sasuke, Itachi, Madara, Zoro, Sanji |
 | 5 | Ace, Law, Shanks, Yuji, Megumi |
 | 6 | Sukuna, Yuta, Nobara, Nezuko, Zenitsu |
@@ -139,3 +138,9 @@ Play Solo controlado com alvos artificiais no mesmo teste: Luffy totalizou 20 de
 | 8 | Sung Jinwoo, Igris, Denji, Power, Makima |
 | 9 | Gon, Killua, Kurapika, Deku, Bakugo |
 | 10 | Todoroki, Saitama, Genos, Levi, Asta |
+
+## Lote 3 · Team Create v83
+
+Naruto (Rasengan de contato, impacto em área e recuo de comuns), Vegeta (carga de 0,55 s, corredor fixo, dano reduzido após o primeiro alvo), Gohan (Masenko defensivo acionado por perda de vida, com recuo de comuns próximos), Frieza (zona fixada no lançamento e detonação após 0,8 s) e Trunks (corte que abre guarda de 0,75 s, consumida no primeiro impacto do EnemyAIService para reduzir seu dano pela metade). Parâmetros provisórios, apresentação genérica e movimento livre. A guarda cobre golpes de contato e projéteis encaminhados pelo EnemyAIService.
+
+Play Solo controlado com alvos artificiais verificou as cinco cartas: Rasengan repeliu comuns e preservou a posição do chefe, Vegeta acertou dois alvos alinhados após carregar, Frieza atingiu quem permaneceu na zona e permitiu escapar, Gohan só retaliou após perder vida, e Trunks reduziu apenas o primeiro de dois impactos. Restam 35 habilidades base. Balanceamento, animações finais, teste orgânico e multiplayer permanecem pendentes.
