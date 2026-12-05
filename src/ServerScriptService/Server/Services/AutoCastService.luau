@@ -98,7 +98,7 @@ local function applyPilotDamage(data: RunLevelService.PlayerRunData?, enemy: Mod
 	return damage
 end
 
-local function updateMinato(player: Player, data: RunLevelService.PlayerRunData, position: Vector3, equipped: boolean, now: number)
+local function updateMinato(player: Player, data: RunLevelService.PlayerRunData, position: Vector3, equipped: boolean, hasUpgrade: boolean, now: number)
 	if data.minatoBoostUntil and (now >= data.minatoBoostUntil or not equipped) then
 		data.minatoBoostUntil = nil
 		RunLevelService.ApplyCharacterStats(player)
@@ -113,7 +113,7 @@ local function updateMinato(player: Player, data: RunLevelService.PlayerRunData,
 	local movingSince = data.minatoMovingSince or now
 	data.minatoMovingSince = movingSince
 	if now - movingSince >= 2 and now >= (data.minatoReadyAt or 0) then
-		data.minatoBoostUntil = now + 2
+		data.minatoBoostUntil = now + (if hasUpgrade then 3 else 2)
 		data.minatoReadyAt = now + 7
 		data.minatoMovingSince = nil
 		RunLevelService.ApplyCharacterStats(player)
@@ -189,14 +189,14 @@ function AutoCastService.Init()
 
 			local maxSlots = math.min(GameConstants.MAX_EQUIPPED_CARDS, #equipped)
 			if runData then
-				local hasMinato = false
+				local minatoSlot: number? = nil
 				for i = 1, maxSlots do
 					if equipped[i].cardId == "minato" then
-						hasMinato = true
+						minatoSlot = i
 						break
 					end
 				end
-				updateMinato(player, runData, pRoot.Position, hasMinato, now)
+				updateMinato(player, runData, pRoot.Position, minatoSlot ~= nil, minatoSlot ~= nil and runData.skillUpgradeSlots.minato_boost_duration == minatoSlot, now)
 			end
 			for slotIdx = 1, maxSlots do
 				local card = equipped[slotIdx]
@@ -209,7 +209,7 @@ function AutoCastService.Init()
 				if now >= nextReady then
 					if card.cardId == "giyu" and runData then
 						if #enemies > 0 and now >= (runData.calmUntil or 0) then
-							runData.calmUntil = now + 0.65
+							runData.calmUntil = now + (if runData.skillUpgradeSlots.giyu_calm_duration == slotIdx then 1 else 0.65)
 							cds[slotIdx] = now + math.max(2, multCooldown)
 							Remotes.GetEvent("AutoCastVFX"):FireAllClients({
 								origin = pRoot.Position, target = pRoot.Position, style = "AoE",
@@ -235,7 +235,7 @@ function AutoCastService.Init()
 						local mainDamage = finalDmg
 						if card.cardId == "kakashi" and runData then
 							runData.markedEnemy = targetModel
-							runData.markUntil = now + 3
+							runData.markUntil = now + (if runData.skillUpgradeSlots.kakashi_mark_duration == slotIdx then 5 else 3)
 							Remotes.GetEvent("AutoCastVFX"):FireAllClients({
 								origin = castOrigin, target = castEnd, style = card.attackStyle,
 								color = card.vfxColor, skillName = card.skillName,
@@ -243,7 +243,7 @@ function AutoCastService.Init()
 							continue
 						end
 						if card.cardId == "goku" then
-							if runData and runData.kamehamehaPierceSlot == slotIdx then
+							if runData and runData.skillUpgradeSlots.kamehameha_pierce == slotIdx then
 								local secondRoot, secondHumanoid = findSecondBeamTarget(castOrigin, targetRoot, enemies, effectiveRange)
 								local offset = castEnd - castOrigin
 								if offset.Magnitude > 0.001 then
@@ -266,17 +266,21 @@ function AutoCastService.Init()
 							for _, other in ipairs(enemies) do
 								local oRoot = other:FindFirstChild("HumanoidRootPart") :: BasePart?
 								local oHum = other:FindFirstChildOfClass("Humanoid")
-								if oRoot and oHum and oHum.Health > 0 and (oRoot.Position - targetRoot.Position).Magnitude <= rad then
+								if oRoot and oHum and oHum.Health > 0 then
+									local distance = (oRoot.Position - castEnd).Magnitude
 									if card.cardId == "gojo" and runData and other ~= targetModel
-										and other:GetAttribute("EnemyStyle") ~= "Boss" then
+										and other:GetAttribute("EnemyStyle") ~= "Boss"
+										and distance <= rad + (if runData.skillUpgradeSlots.gojo_pull_radius == slotIdx then 4 else 0) then
 										local inward = (castEnd - oRoot.Position) * Vector3.new(1, 0, 1)
 										if inward.Magnitude > 2 then
 											other:PivotTo(other:GetPivot() + inward.Unit * math.min(5, inward.Magnitude - 2))
 										end
 									end
-									local damage = applyPilotDamage(runData, other, oHum, finalDmg, now)
-									if other == targetModel then
-										mainDamage = damage
+									if distance <= rad then
+										local damage = applyPilotDamage(runData, other, oHum, finalDmg, now)
+										if other == targetModel then
+											mainDamage = damage
+										end
 									end
 								end
 							end

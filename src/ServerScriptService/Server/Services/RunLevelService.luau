@@ -21,7 +21,7 @@ export type PlayerRunData = {
 	goldInRun: number,
 	killsInRun: number,
 	modifiers: GameTypes.RunBuffModifiers,
-	kamehamehaPierceSlot: number?,
+	skillUpgradeSlots: { [string]: number },
 	markedEnemy: Model?,
 	markUntil: number?,
 	calmUntil: number?,
@@ -77,6 +77,7 @@ function RunLevelService.StartNewRun(player: Player): PlayerRunData
 		goldInRun = 0,
 		killsInRun = 0,
 		modifiers = defaultModifiers(),
+		skillUpgradeSlots = {},
 		activeChoiceResolve = nil,
 		currentOptions = nil,
 	}
@@ -161,34 +162,38 @@ function RunLevelService.AddKillRewards(player: Player, goldAmount: number, xpAm
 	RunLevelService.SyncStatsToClient(player)
 end
 
-local KAMEHAMEHA_PIERCE_ID = "kamehameha_pierce"
+local PILOT_UPGRADES = {
+	goku = { id = "kamehameha_pierce", title = "Atravessar · Kamehameha", description = "Alvos em linha: 1 → 2 nesta run." },
+	kakashi = { id = "kakashi_mark_duration", title = "Marca duradoura · Kakashi", description = "Duração da Marca: 3 → 5 s nesta run." },
+	gojo = { id = "gojo_pull_radius", title = "Atração ampla · Gojo", description = "Raio de puxão: +4 studs nesta run." },
+	giyu = { id = "giyu_calm_duration", title = "Calmaria prolongada · Giyu", description = "Duração da Calmaria: 0,65 → 1 s nesta run." },
+	minato = { id = "minato_boost_duration", title = "Passo longo · Minato", description = "Duração do impulso: 2 → 3 s nesta run." },
+} :: { [string]: { id: string, title: string, description: string } }
 
-local function findGokuSlot(player: Player): number?
-	local slots = StarterLoadoutProvider.GetPlayerEquippedSlots(player)
-	for slot = 1, math.min(GameConstants.MAX_EQUIPPED_CARDS, #slots) do
-		if slots[slot].cardId == "goku" then
-			return slot
-		end
-	end
-	return nil
-end
-
-local function pickThreeBuffs(gokuSlot: number?): { any }
+local function pickThreeBuffs(player: Player, data: PlayerRunData): ({ any }, number?, string?)
 	local pool = table.clone(WaveConfig.RUN_BUFF_POOL)
 	local picked = {}
-	if gokuSlot then
-		table.insert(picked, {
-			id = KAMEHAMEHA_PIERCE_ID,
-			title = "Atravessar · Kamehameha",
-			description = "Alvos em linha: 1 → 2 nesta run.",
-		})
+	local eligible = {}
+	local seen: { [string]: boolean } = {}
+	local slots = StarterLoadoutProvider.GetPlayerEquippedSlots(player)
+	for slot = 1, math.min(GameConstants.MAX_EQUIPPED_CARDS, #slots) do
+		local cardId = slots[slot].cardId
+		local upgrade = PILOT_UPGRADES[cardId]
+		if upgrade and not data.skillUpgradeSlots[upgrade.id] and not seen[cardId] then
+			seen[cardId] = true
+			table.insert(eligible, { slot = slot, cardId = cardId, option = upgrade })
+		end
+	end
+	local selected = if #eligible > 0 then eligible[math.random(1, #eligible)] else nil
+	if selected then
+		table.insert(picked, selected.option)
 	end
 	for _ = 1, math.min(GameConstants.LEVEL_UP_OPTIONS_COUNT - #picked, #pool) do
 		local idx = math.random(1, #pool)
 		table.insert(picked, pool[idx])
 		table.remove(pool, idx)
 	end
-	return picked
+	return picked, if selected then selected.slot else nil, if selected then selected.cardId else nil
 end
 
 local function applyBuff(player: Player, data: PlayerRunData, buffId: string)
@@ -212,8 +217,7 @@ function RunLevelService.ProcessPendingLevelUps(player: Player, isStillInRun: ()
 
 	while data.pendingLevelUps > 0 and isStillInRun() and player.Parent do
 		data.pendingLevelUps -= 1
-		local gokuSlot = if data.kamehamehaPierceSlot then nil else findGokuSlot(player)
-		local options = pickThreeBuffs(gokuSlot)
+		local options, upgradeSlot, upgradeCardId = pickThreeBuffs(player, data)
 		data.currentOptions = options
 
 		local chosenId: string? = nil
@@ -254,9 +258,11 @@ function RunLevelService.ProcessPendingLevelUps(player: Player, isStillInRun: ()
 		data.currentOptions = nil
 		data.activeChoiceResolve = nil
 		if chosenId and isStillInRun() and runDataByUserId[player.UserId] == data then
-			if chosenId == KAMEHAMEHA_PIERCE_ID then
-				if gokuSlot and findGokuSlot(player) == gokuSlot then
-					data.kamehamehaPierceSlot = gokuSlot
+			local upgrade = if upgradeCardId then PILOT_UPGRADES[upgradeCardId] else nil
+			if upgrade and upgradeSlot and chosenId == upgrade.id then
+				local slot = StarterLoadoutProvider.GetPlayerEquippedSlots(player)[upgradeSlot]
+				if slot and slot.cardId == upgradeCardId then
+					data.skillUpgradeSlots[chosenId] = upgradeSlot
 				end
 			else
 				applyBuff(player, data, chosenId)
