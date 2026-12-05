@@ -2,6 +2,17 @@
 
 **Proposta para revisão por Thiago e Léo.** Este documento detalha a habilidade base, duas opções de evolução e a família de implementação de cada carta. O [diagnóstico do catálogo existente](PROPOSTA_HABILIDADES_E_BUILDS.md) registra o estado observado no Studio. Valores qualitativos servem de referência para a primeira rodada de balanceamento. Nenhuma habilidade é considerada implementada só por ter nome ou VFX.
 
+## Fluxo de produção aprovado
+
+| Ordem | Entrega | Quando está pronta |
+|---|---|---|
+| 1 · Habilidades base | Criar a habilidade específica de cada um dos 50 personagens, tomando os golpes e comportamentos dos animes como referência. Implementar primeiro os gatilhos, alvos, trajetórias, estados, dano e resposta dos inimigos. Usar feedback provisório durante os testes. | Cada carta funciona no Comum e pode ser testada em uma build de cinco. O comportamento reconhecível acontece no servidor. |
+| 2 · Cartas de nível | Criar as opções exibidas ao subir de nível na run. Implementar as duas evoluções previstas por carta e as opções gerais. A interface informa a habilidade afetada e o que muda. | O draft oferece três opções válidas, aplica a escolha certa, mantém o AFK e limpa evoluções ao encerrar. As melhorias são testadas em combinações de cinco cartas. |
+| 3 · Animações específicas | Criar ou reaproveitar uma apresentação reconhecível para cada golpe, com referência no movimento, preparação e impacto do anime. Sincronizar animação, feixe, projétil, partículas e som com os eventos de combate. | O jogador reconhece quem lançou, para onde foi o golpe e quando ele acertou. O visual continua legível quando várias cartas ativam juntas. |
+| 4 · Balanceamento | Calibrar dano, recarga, alcance, proteção, controle, raridades e frequência das evoluções depois de testar as habilidades com sua apresentação. | Builds de horda, elite e sobrevivência são comparadas no desktop até a Wave 10. Registrar resultados de uma e duas runs simultâneas. |
+
+Esta é a ordem do projeto. As cinco evoluções já implementadas ficam como piloto do fluxo. A próxima entrega retoma a etapa 1. Os valores usados para tornar as habilidades testáveis são provisórios até a etapa 4.
+
 ## 1. Fechar a habilidade base de cada carta
 
 Cada carta ocupa um dos cinco slots. Ofensiva, Defensiva e Buff expressam seu papel. Distância, arco e área descrevem alcance ou geometria. Passivas e reações são formas de ativação. A carta já funciona no tier Comum. Raridade ajusta parâmetros de potência dentro dos tetos de cada efeito. O balanceamento parte das cartas Comuns antes de comparar tiers.
@@ -84,16 +95,11 @@ As duas evoluções por carta são candidatas ao draft, não recompensas simult�
 
 **Ficha antes de abrir cada tarefa de implementação:** habilidade e gatilho, origem do alvo, geometria, ordem de acerto, parâmetros do tier Comum, comportamento contra chefe, teto por alvo, duas evoluções, limpeza, asset existente ou produção necessária, dono e teste de aprovação. Se a ficha estiver incompleta, o card continua na etapa de design.
 
-## 4. Lotes e critérios de aceite
+## Próxima entrega · habilidades base
 
-| Lote | Cartas | Critério para avançar |
-|---|---|---|
-| Piloto do draft | Goku, Kakashi, Gojo, Giyu, Minato | Demonstrar feixe parando no primeiro e depois no segundo, marca consumida no alvo correto, agrupamento, proteção e passiva de deslocamento. Validar sorteio compatível, reset e isolamento de duas bases. |
-| Dano por janela | Luffy, Tanjiro, Rengoku, Rukia, Piccolo, Yuta | Demonstrar multiacerto, queimadura, bônus condicional, controle, perfuração de base e escudo. Conferir tetos em acertos simultâneos e em chefes. |
-| Expansão por família | Outras 39 cartas da matriz | Fechar fichas em lotes pequenos agrupados pelo comportamento reutilizado. Validar base, cada evolução isolada, ambas juntas e uma combinação em cinco slots. |
-| Revisão de run | Catálogo completo disponível no ambiente de teste | Comparar ondas comuns e Wave 10 com builds de horda, elite e sobrevivência. Medir dano por carta, prevenção, duração de controle e clareza do feedback. Rodar também duas bases simultâneas. |
+Fazer um lote funcional por família de combate. Primeiro lote após o piloto: **Luffy, Tanjiro, Rengoku, Rukia, Piccolo e Yuta**. Entregar multiacerto, Queimadura, bônus contra alvo queimando, Lentidão, perfuração nativa e escudo. Reaproveitar esses comportamentos onde a matriz indicar e seguir com as 39 cartas restantes por família. Conferir no Studio a habilidade isolada e pelo menos uma combinação da build antes de avançar para o próximo lote.
 
-**Thiago, Trilha A:** contrato do servidor para seleção, acerto, estados, integração com o draft e testes de run. **Léo, Trilha B:** dados de carta, textos, revisão de interface e VFX. Qualquer mudança de contrato exige revisão conjunta antes do primeiro lote. A implementação começa depois da aprovação das fichas do piloto, com valores iniciais registrados para teste, sem depender de arte final.
+**Thiago · Trilha A:** lógica de combate, efeitos no servidor, integração da run e testes. **Léo · Trilha B:** apresentação do catálogo, interface do draft e VFX. Agrupar código, playtest e registro do lote em uma entrega. Registrar o que foi validado no Studio e no GitHub ao fechar o lote.
 
 ## Primeiro incremento · Team Create v79
 
