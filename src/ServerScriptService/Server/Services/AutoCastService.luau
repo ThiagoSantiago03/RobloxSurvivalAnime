@@ -136,6 +136,56 @@ local function refreshEffects(effects: Effects, now: number)
 	end
 end
 
+local function ignite(effects: Effects, hum: Humanoid, damage: number, now: number)
+	local old = effects.burns[hum]
+	effects.burns[hum] = {
+		expires = now + 1.5,
+		nextPulse = if old then old.nextPulse else now + 0.5,
+		damage = if old then math.max(old.damage, damage) else damage,
+	}
+end
+
+local function denseCenter(enemies: { Model }, origin: Vector3, fallback: Vector3, range: number, radius: number): Vector3
+	local positions = {}
+	for _, enemy in enemies do
+		local root = enemy:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then table.insert(positions, root.Position) end
+	end
+	local best, count, nearest = fallback, 0, math.huge
+	for _, position in positions do
+		local distance = (position - origin).Magnitude
+		if distance <= range then
+			local total = 0
+			for _, other in positions do
+				if (other - position).Magnitude <= radius then total += 1 end
+			end
+			if total > count or (total == count and distance < nearest) then
+				best, count, nearest = position, total, distance
+			end
+		end
+	end
+	return best
+end
+
+local function zoneCue(center: Vector3, radius: number, duration: number, color: Color3, floor: BasePart?)
+	local cue = Instance.new("Part")
+	cue.Name = "SkillZoneCue"
+	cue.Shape = Enum.PartType.Cylinder
+	cue.Size = Vector3.new(0.08, radius * 2, radius * 2)
+	local y = if floor then floor.Position.Y + floor.Size.Y/2 + 0.12 else center.Y - 2
+	cue.CFrame = CFrame.new(center.X, y, center.Z) * CFrame.Angles(0, 0, math.pi/2)
+	cue.Color = color
+	cue.Material = Enum.Material.Neon
+	cue.Transparency = 0.78
+	cue.Anchored = true
+	cue.CastShadow = false
+	cue.CanCollide = false
+	cue.CanTouch = false
+	cue.CanQuery = false
+	cue.Parent = workspace
+	game:GetService("Debris"):AddItem(cue, duration)
+end
+
 local function inArc(offset: Vector3, facing: Vector3, range: number, cosine: number): boolean
 	return offset.Magnitude <= range and (offset.Magnitude < 0.01 or offset.Unit:Dot(facing) >= cosine)
 end
@@ -308,12 +358,38 @@ function AutoCastService.Init()
 							})
 							continue
 						end
-						if card.cardId == "frieza" or card.cardId == "vegeta" then
+						if card.cardId == "sasuke" then
+							local damage = if targetHum.Health <= targetHum.MaxHealth * 0.30 then math.round(finalDmg * 1.5) else finalDmg
+							mainDamage = applyPilotDamage(runData, targetModel, targetHum, damage, now)
+						elseif card.cardId == "itachi" then
+							local radius = (card.aoeRadius or 10) * mods.RangeMult
+							zoneCue(castEnd, radius, 2, card.vfxColor, if baseInfo then baseInfo.arenaFloor else nil)
+							task.spawn(function()
+								local endsAt = now + 2
+								repeat
+									if effectsByPlayer[player] ~= effects or not pRoot.Parent or pHum.Health <= 0 then return end
+									local timeNow = os.clock()
+									for _, enemy in currentEnemies() do
+										local root = enemy:FindFirstChild("HumanoidRootPart")
+										local hum = enemy:FindFirstChildOfClass("Humanoid")
+										if root and root:IsA("BasePart") and hum and hum.Health > 0 and (root.Position - castEnd).Magnitude <= radius then
+											ignite(effects, hum, math.max(1, math.round(finalDmg / 4)), timeNow)
+										end
+									end
+									task.wait(0.15)
+								until os.clock() >= endsAt
+							end)
+							continue
+						elseif card.cardId == "frieza" or card.cardId == "vegeta" or card.cardId == "madara" then
 							local isBeam = card.cardId == "vegeta"
 							local delta = castEnd - castOrigin
 							local facing = if delta.Magnitude > 0.01 then delta.Unit else pRoot.CFrame.LookVector
 							local radius = (card.aoeRadius or 12) * mods.RangeMult
-							local delayTime = if isBeam then 0.55 else 0.8
+							local delayTime = if isBeam then 0.55 elseif card.cardId == "madara" then 1 else 0.8
+							if card.cardId == "madara" then
+								castEnd = denseCenter(enemies, castOrigin, castEnd, effectiveRange, radius)
+								zoneCue(castEnd, radius, delayTime, card.vfxColor, if baseInfo then baseInfo.arenaFloor else nil)
+							end
 							-- Temporary cast cue; the avatar remains free to move.
 							Remotes.GetEvent("AutoCastVFX"):FireAllClients({
 								origin = castOrigin, target = if isBeam then castOrigin else castEnd,
@@ -366,7 +442,7 @@ function AutoCastService.Init()
 									enemy:PivotTo(enemy:GetPivot() + destination - root.Position)
 								end
 							end
-						elseif card.cardId == "luffy" then
+						elseif card.cardId == "luffy" or card.cardId == "sanji" then
 							local direction = castEnd - castOrigin
 							local facing = if direction.Magnitude > 0.01 then direction.Unit else pRoot.CFrame.LookVector
 							local portion = math.floor(finalDmg / 3)
@@ -377,21 +453,25 @@ function AutoCastService.Init()
 									if targetRoot.Parent == targetModel and targetHum.Health > 0
 										and inArc(targetRoot.Position - pRoot.Position, facing, effectiveRange, 0.65) then
 										targetHum:TakeDamage(portion)
+										if card.cardId == "sanji" and punch == 2 and targetHum.Health > 0 then
+											ignite(effects, targetHum, math.max(1, math.round(finalDmg * 0.15)), os.clock())
+										end
 									end
 								end)
 							end
-						elseif card.cardId == "tanjiro" then
+						elseif card.cardId == "tanjiro" or card.cardId == "zoro" then
 							local delta = castEnd - castOrigin
 							local facing = if delta.Magnitude > 0.01 then delta.Unit else pRoot.CFrame.LookVector
 							for _, enemy in enemies do
 								local root = enemy:FindFirstChild("HumanoidRootPart")
 								local hum = enemy:FindFirstChildOfClass("Humanoid")
 								if root and root:IsA("BasePart") and hum and hum.Health > 0
-									and inArc(root.Position - castOrigin, facing, effectiveRange, 0.35) then
+									and inArc(root.Position - castOrigin, facing, effectiveRange, if card.cardId == "zoro" then 0 else 0.35) then
 									local hit = applyPilotDamage(runData, enemy, hum, finalDmg, now)
 									if enemy == targetModel then mainDamage = hit end
-									local existing = effects.burns[hum]
-									effects.burns[hum] = { expires = now + 1.5, nextPulse = if existing then existing.nextPulse else now + 0.5, damage = math.max(1, math.round(finalDmg * 0.15)) }
+									if card.cardId == "tanjiro" then
+										ignite(effects, hum, math.max(1, math.round(finalDmg * 0.15)), now)
+									end
 								end
 							end
 						elseif card.cardId == "goku" or card.cardId == "piccolo" then

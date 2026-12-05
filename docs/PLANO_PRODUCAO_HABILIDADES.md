@@ -131,7 +131,6 @@ Play Solo controlado com alvos artificiais no mesmo teste: Luffy totalizou 20 de
 
 | Lote pendente | Cartas |
 |---|---|
-| 4 | Sasuke, Itachi, Madara, Zoro, Sanji |
 | 5 | Ace, Law, Shanks, Yuji, Megumi |
 | 6 | Sukuna, Yuta, Nobara, Nezuko, Zenitsu |
 | 7 | Inosuke, Ichigo, Byakuya, Kenpachi, Aizen |
@@ -144,3 +143,9 @@ Play Solo controlado com alvos artificiais no mesmo teste: Luffy totalizou 20 de
 Naruto (Rasengan de contato, impacto em área e recuo de comuns), Vegeta (carga de 0,55 s, corredor fixo, dano reduzido após o primeiro alvo), Gohan (Masenko defensivo acionado por perda de vida, com recuo de comuns próximos), Frieza (zona fixada no lançamento e detonação após 0,8 s) e Trunks (corte que abre guarda de 0,75 s, consumida no primeiro impacto do EnemyAIService para reduzir seu dano pela metade). Parâmetros provisórios, apresentação genérica e movimento livre. A guarda cobre golpes de contato e projéteis encaminhados pelo EnemyAIService.
 
 Play Solo controlado com alvos artificiais verificou as cinco cartas: Rasengan repeliu comuns e preservou a posição do chefe, Vegeta acertou dois alvos alinhados após carregar, Frieza atingiu quem permaneceu na zona e permitiu escapar, Gohan só retaliou após perder vida, e Trunks reduziu apenas o primeiro de dois impactos. Restam 35 habilidades base. Balanceamento, animações finais, teste orgânico e multiplayer permanecem pendentes.
+
+## Lote 4 · Team Create v84
+
+Sasuke: Chidori causa +50% contra alvo com até 30% de vida. Itachi: Amaterasu mantém uma zona fixa por 2 s que aplica e renova Queimadura em quem entra. Madara: meteoro com aviso de 1 s sobre o inimigo ao alcance com maior concentração de vizinhos, desempate pela distância ao jogador. Zoro: cobertura frontal ampla dos três cortes, um acerto por inimigo por lançamento. Sanji: três chutes no alvo inicial; o último aplica Queimadura se acertar. Todos usam valores provisórios, com locomoção do avatar livre.
+
+Play Solo controlado: Chidori causou 25 ou 38 conforme a vida; inimigo entrando tarde na zona recebeu Queimadura; meteoro atingiu três inimigos agrupados e poupou o mais próximo isolado; Zoro acertou frente e flancos uma vez e poupou a retaguarda; Sanji aplicou Queimadura na sequência completa e não queimou o alvo que escapou após o primeiro chute. Total: 20/50 habilidades base em teste. Animações finais e balanceamento ficam para etapas posteriores.
