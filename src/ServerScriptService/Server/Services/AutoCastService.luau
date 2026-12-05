@@ -98,6 +98,47 @@ local function applyPilotDamage(data: RunLevelService.PlayerRunData?, enemy: Mod
 	return damage
 end
 
+type Burn = { expires: number, nextPulse: number, damage: number }
+type Chill = { expires: number, frozenUntil: number, speed: number }
+type Effects = { burns: { [Humanoid]: Burn }, chills: { [Humanoid]: Chill } }
+local effectsByPlayer: { [Player]: Effects } = {}
+
+local function clearEffects(player: Player)
+	local effects = effectsByPlayer[player]
+	if effects then
+		for hum, chill in effects.chills do
+			if hum.Parent then hum.WalkSpeed = chill.speed end
+		end
+	end
+	effectsByPlayer[player] = nil
+end
+
+local function refreshEffects(effects: Effects, now: number)
+	for hum, burn in effects.burns do
+		if not hum.Parent or hum.Health <= 0 then
+			effects.burns[hum] = nil
+		else
+			while burn.nextPulse <= math.min(now, burn.expires) and hum.Health > 0 do
+				hum:TakeDamage(burn.damage)
+				burn.nextPulse += 0.5
+			end
+			if now >= burn.expires then effects.burns[hum] = nil end
+		end
+	end
+	for hum, chill in effects.chills do
+		if not hum.Parent or now >= chill.expires or hum.Health <= 0 then
+			if hum.Parent then hum.WalkSpeed = chill.speed end
+			effects.chills[hum] = nil
+		else
+			hum.WalkSpeed = if now < chill.frozenUntil then 0 else chill.speed * 0.6
+		end
+	end
+end
+
+local function inArc(offset: Vector3, facing: Vector3, range: number, cosine: number): boolean
+	return offset.Magnitude <= range and (offset.Magnitude < 0.01 or offset.Unit:Dot(facing) >= cosine)
+end
+
 local function updateMinato(player: Player, data: RunLevelService.PlayerRunData, position: Vector3, equipped: boolean, hasUpgrade: boolean, now: number)
 	if data.minatoBoostUntil and (now >= data.minatoBoostUntil or not equipped) then
 		data.minatoBoostUntil = nil
@@ -125,7 +166,9 @@ function AutoCastService.SetPlayerTargetFolder(player: Player, folder: Folder?)
 end
 
 function AutoCastService.SetPlayerActive(player: Player, active: boolean)
+	clearEffects(player)
 	if active then
+		effectsByPlayer[player] = { burns = {}, chills = {} }
 		activeRunners[player] = true
 		slotCooldowns[player.UserId] = {}
 	else
@@ -156,10 +199,14 @@ function AutoCastService.Init()
 		local now = os.clock()
 		for player, isActive in pairs(activeRunners) do
 			if not isActive or not player.Parent then
+				clearEffects(player)
 				activeRunners[player] = nil
 				continue
 			end
 
+			local effects = effectsByPlayer[player]
+			if not effects then continue end
+			refreshEffects(effects, now)
 			local char = player.Character
 			local pRoot = if char then char:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
 			local pHum = if char then char:FindFirstChildOfClass("Humanoid") else nil
@@ -242,8 +289,36 @@ function AutoCastService.Init()
 							})
 							continue
 						end
-						if card.cardId == "goku" then
-							if runData and runData.skillUpgradeSlots.kamehameha_pierce == slotIdx then
+						if card.cardId == "luffy" then
+							local direction = castEnd - castOrigin
+							local facing = if direction.Magnitude > 0.01 then direction.Unit else pRoot.CFrame.LookVector
+							local portion = math.floor(finalDmg / 3)
+							mainDamage = applyPilotDamage(runData, targetModel, targetHum, finalDmg - 2 * portion, now)
+							for punch = 1, 2 do
+								task.delay(punch * 0.12, function()
+									if effectsByPlayer[player] ~= effects or not pRoot.Parent or pHum.Health <= 0 then return end
+									if targetRoot.Parent == targetModel and targetHum.Health > 0
+										and inArc(targetRoot.Position - pRoot.Position, facing, effectiveRange, 0.65) then
+										targetHum:TakeDamage(portion)
+									end
+								end)
+							end
+						elseif card.cardId == "tanjiro" then
+							local delta = castEnd - castOrigin
+							local facing = if delta.Magnitude > 0.01 then delta.Unit else pRoot.CFrame.LookVector
+							for _, enemy in enemies do
+								local root = enemy:FindFirstChild("HumanoidRootPart")
+								local hum = enemy:FindFirstChildOfClass("Humanoid")
+								if root and root:IsA("BasePart") and hum and hum.Health > 0
+									and inArc(root.Position - castOrigin, facing, effectiveRange, 0.35) then
+									local hit = applyPilotDamage(runData, enemy, hum, finalDmg, now)
+									if enemy == targetModel then mainDamage = hit end
+									local existing = effects.burns[hum]
+									effects.burns[hum] = { expires = now + 1.5, nextPulse = if existing then existing.nextPulse else now + 0.5, damage = math.max(1, math.round(finalDmg * 0.15)) }
+								end
+							end
+						elseif card.cardId == "goku" or card.cardId == "piccolo" then
+							if card.cardId == "piccolo" or (runData and runData.skillUpgradeSlots.kamehameha_pierce == slotIdx) then
 								local secondRoot, secondHumanoid = findSecondBeamTarget(castOrigin, targetRoot, enemies, effectiveRange)
 								local offset = castEnd - castOrigin
 								if offset.Magnitude > 0.001 then
@@ -277,7 +352,16 @@ function AutoCastService.Init()
 										end
 									end
 									if distance <= rad then
-										local damage = applyPilotDamage(runData, other, oHum, finalDmg, now)
+										local damage = finalDmg
+										if card.cardId == "rengoku" and effects.burns[oHum] then
+											damage += math.round(finalDmg * 0.25)
+										elseif card.cardId == "rukia" and other:GetAttribute("EnemyStyle") ~= "Boss" then
+											local old = effects.chills[oHum]
+											local chill = { expires = now + 1.5, frozenUntil = if distance <= 4 then now + 0.4 else now, speed = if old then old.speed else oHum.WalkSpeed }
+											effects.chills[oHum] = chill
+											oHum.WalkSpeed = if distance <= 4 then 0 else chill.speed * 0.6
+										end
+										damage = applyPilotDamage(runData, other, oHum, damage, now)
 										if other == targetModel then
 											mainDamage = damage
 										end

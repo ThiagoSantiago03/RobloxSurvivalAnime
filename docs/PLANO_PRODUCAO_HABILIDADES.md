@@ -120,3 +120,22 @@ Play Solo controlado: Marca com Kamehameha (24 → 30), puxão de inimigo comum 
 Atravessar segue em Goku. Entraram Marca duradoura (Kakashi, 3 → 5 s), Atração ampla (Gojo, +4 studs no raio de puxão, mesmo raio de dano), Calmaria prolongada (Giyu, 0,65 → 1 s) e Passo longo (Minato, 2 → 3 s de impulso). Valores de piloto. O draft sorteia uma evolução entre cartas equipadas elegíveis e completa três escolhas com opções gerais. Cada evolução fica no slot escolhido durante a run e deixa de aparecer depois da aquisição. Duplicatas do mesmo personagem não aumentam sua chance no sorteio.
 
 Play Solo controlado confirmou oferta compatível, três opções, aplicação no slot, ausência de repetição e reset para as cinco cartas. A verificação foi pelo estado do servidor; a medição em combate de cada efeito evoluído segue pendente, assim como opções secundárias, VFX específicos e a run até a Wave 10.
+
+## Produção em lotes de cinco · Team Create v82
+
+Etapa 1. Lote 1: Goku, Kakashi, Gojo, Giyu e Minato (piloto). Lote 2: Luffy, Tanjiro, Rengoku, Rukia e Piccolo. Dez cartas com comportamento base específico em teste. A regra atual é entregar cinco por lote. Esta fila substitui o agrupamento anterior de seis.
+
+Luffy distribui o dano em três socos, com nova verificação frontal nos dois posteriores. Tanjiro atinge um arco e renova uma queimadura com pulsos de meio segundo. Rengoku ganha 25% de dano no impacto contra cada alvo queimando. Rukia reduz a velocidade dos comuns em área, com breve imobilização no centro. Piccolo atravessa dois alvos alinhados desde a base. Estes valores são provisórios. Reuso dos eventos de VFX existentes e locomoção livre.
+
+Play Solo controlado com alvos artificiais no mesmo teste: Luffy totalizou 20 de dano em sequência; Piccolo acertou dois alinhados e poupou o lateral; Tanjiro poupou o alvo atrás e aplicou dano periódico; o golpe de Rengoku passou de 31 para 39 contra alvo queimando; Rukia imobilizou o centro, reduziu a velocidade na borda, preservou a velocidade do chefe e restaurou a dos comuns ao encerrar. Playtest orgânico e simultâneo permanecem pendentes.
+
+| Lote pendente | Cartas |
+|---|---|
+| 3 | Naruto, Vegeta, Gohan, Frieza, Trunks |
+| 4 | Sasuke, Itachi, Madara, Zoro, Sanji |
+| 5 | Ace, Law, Shanks, Yuji, Megumi |
+| 6 | Sukuna, Yuta, Nobara, Nezuko, Zenitsu |
+| 7 | Inosuke, Ichigo, Byakuya, Kenpachi, Aizen |
+| 8 | Sung Jinwoo, Igris, Denji, Power, Makima |
+| 9 | Gon, Killua, Kurapika, Deku, Bakugo |
+| 10 | Todoroki, Saitama, Genos, Levi, Asta |
