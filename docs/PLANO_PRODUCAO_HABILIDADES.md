@@ -131,7 +131,6 @@ Play Solo controlado com alvos artificiais no mesmo teste: Luffy totalizou 20 de
 
 | Lote pendente | Cartas |
 |---|---|
-| 5 | Ace, Law, Shanks, Yuji, Megumi |
 | 6 | Sukuna, Yuta, Nobara, Nezuko, Zenitsu |
 | 7 | Inosuke, Ichigo, Byakuya, Kenpachi, Aizen |
 | 8 | Sung Jinwoo, Igris, Denji, Power, Makima |
@@ -149,3 +148,9 @@ Play Solo controlado com alvos artificiais verificou as cinco cartas: Rasengan r
 Sasuke: Chidori causa +50% contra alvo com até 30% de vida. Itachi: Amaterasu mantém uma zona fixa por 2 s que aplica e renova Queimadura em quem entra. Madara: meteoro com aviso de 1 s sobre o inimigo ao alcance com maior concentração de vizinhos, desempate pela distância ao jogador. Zoro: cobertura frontal ampla dos três cortes, um acerto por inimigo por lançamento. Sanji: três chutes no alvo inicial; o último aplica Queimadura se acertar. Todos usam valores provisórios, com locomoção do avatar livre.
 
 Play Solo controlado: Chidori causou 25 ou 38 conforme a vida; inimigo entrando tarde na zona recebeu Queimadura; meteoro atingiu três inimigos agrupados e poupou o mais próximo isolado; Zoro acertou frente e flancos uma vez e poupou a retaguarda; Sanji aplicou Queimadura na sequência completa e não queimou o alvo que escapou após o primeiro chute. Total: 20/50 habilidades base em teste. Animações finais e balanceamento ficam para etapas posteriores.
+
+## Lote 5 · Team Create v85
+
+Ace causa dano em linha e deixa um corredor incendiário por 1 s. Law marca até três alvos próximos por 3 s; cada lançamento ofensivo pode consumir uma Marca. Shanks varre uma linha e causa 30% a mais contra alvos sob Lentidão. Yuji reforça cada terceira ativação do slot com dano em área, mostra a contagem no número de dano e reinicia o contador a cada run. Megumi atinge um alvo inicial e até dois vizinhos distintos com redução de 30% por salto. Parâmetros de piloto. As animações finais e a calibragem continuam em etapas posteriores.
+
+Play Solo controlado validou entrada tardia no rastro, Marca de Law consumida uma vez pela onda de Shanks, bônus contra alvo resfriado por Rukia, terceiro Kokusen com impacto lateral e reinício do contador, e corrente atingindo três alvos distintos e poupando o quarto. 25 de 50 habilidades base em teste.

@@ -88,14 +88,23 @@ local function findSecondBeamTarget(origin: Vector3, firstRoot: BasePart, enemie
 	return secondRoot, secondHumanoid
 end
 
-local function applyPilotDamage(data: RunLevelService.PlayerRunData?, enemy: Model, humanoid: Humanoid, damage: number, now: number): number
-	if data and data.markedEnemy == enemy and (data.markUntil or 0) > now then
+-- Weak run keys discard pilot state when a run ends.
+local roomMarks = setmetatable({}, { __mode = "k" }) :: any
+local kokusenCounts = setmetatable({}, { __mode = "k" }) :: any
+
+local function dealDirectDamage(data: RunLevelService.PlayerRunData?, enemy: Model, humanoid: Humanoid, damage: number, now: number, allowMark: boolean): (number, boolean)
+	local marks = if data then roomMarks[data] else nil
+	local used = allowMark and data ~= nil and ((data.markedEnemy == enemy and (data.markUntil or 0) > now) or (marks ~= nil and (marks[enemy] or 0) > now))
+	if used and data then
+		if marks then marks[enemy] = nil end
+		if data.markedEnemy == enemy then
 		data.markedEnemy = nil
-		data.markUntil = nil
+			data.markUntil = nil
+		end
 		damage = math.round(damage * 1.25)
 	end
 	humanoid:TakeDamage(damage)
-	return damage
+	return damage, used
 end
 
 type Burn = { expires: number, nextPulse: number, damage: number }
@@ -349,6 +358,13 @@ function AutoCastService.Init()
 						local secondHitPosition: Vector3? = nil
 						local secondDamage = finalDmg
 						local mainDamage = finalDmg
+						local hitLabel: string? = nil
+						local consumedMark = false
+						local function applyPilotDamage(data: RunLevelService.PlayerRunData?, enemy: Model, hum: Humanoid, amount: number, time: number): number
+							local result, used = dealDirectDamage(data, enemy, hum, amount, time, not consumedMark)
+							consumedMark = consumedMark or used
+							return result
+						end
 						if card.cardId == "kakashi" and runData then
 							runData.markedEnemy = targetModel
 							runData.markUntil = now + (if runData.skillUpgradeSlots.kakashi_mark_duration == slotIdx then 5 else 3)
@@ -358,7 +374,98 @@ function AutoCastService.Init()
 							})
 							continue
 						end
-						if card.cardId == "sasuke" then
+						if card.cardId == "law" and runData then
+							local candidates = {}
+							local radius = (card.aoeRadius or 15) * mods.RangeMult
+							for _, enemy in enemies do
+								local root = enemy:FindFirstChild("HumanoidRootPart")
+								if root and root:IsA("BasePart") then
+									local distance = (root.Position - castEnd).Magnitude
+									if distance <= radius then table.insert(candidates, {enemy = enemy, distance = distance}) end
+								end
+							end
+							table.sort(candidates, function(left, right) return left.distance < right.distance end)
+							local marks = roomMarks[runData] or setmetatable({}, { __mode = "k" })
+							roomMarks[runData] = marks
+							for i = 1, math.min(3, #candidates) do marks[candidates[i].enemy] = now + 3 end
+							Remotes.GetEvent("AutoCastVFX"):FireAllClients({origin = castOrigin, target = castEnd, style = "AoE", color = card.vfxColor, skillName = card.skillName, aoeRadius = radius})
+							continue
+						elseif card.cardId == "ace" or card.cardId == "shanks" then
+							local delta = castEnd - castOrigin
+							local facing = if delta.Magnitude > 0.01 then delta.Unit else pRoot.CFrame.LookVector
+							local function inCorridor(position: Vector3): boolean
+								local offset = position - castOrigin
+								local depth = offset:Dot(facing)
+								return depth >= 0 and depth <= effectiveRange and (offset - facing * depth).Magnitude <= 3
+							end
+							castEnd = castOrigin + facing * effectiveRange
+							for _, enemy in enemies do
+								local root = enemy:FindFirstChild("HumanoidRootPart")
+								local hum = enemy:FindFirstChildOfClass("Humanoid")
+								if root and root:IsA("BasePart") and hum and hum.Health > 0 and inCorridor(root.Position) then
+									local chill = effects.chills[hum]
+									local boosted = card.cardId == "shanks" and chill and chill.expires > now
+									local damage = applyPilotDamage(runData, enemy, hum, if boosted then math.round(finalDmg * 1.3) else finalDmg, now)
+									if enemy == targetModel then mainDamage = damage end
+								end
+							end
+							if card.cardId == "ace" then
+								task.spawn(function()
+									repeat
+										if effectsByPlayer[player] ~= effects or pHum.Health <= 0 then return end
+										for _, enemy in currentEnemies() do
+											local root = enemy:FindFirstChild("HumanoidRootPart")
+											local hum = enemy:FindFirstChildOfClass("Humanoid")
+											if root and root:IsA("BasePart") and hum and hum.Health > 0 and inCorridor(root.Position) then
+												ignite(effects, hum, math.max(1, math.round(finalDmg * 0.15)), os.clock())
+											end
+										end
+										task.wait(0.15)
+									until os.clock() >= now + 1
+								end)
+							end
+						elseif card.cardId == "yuji" and runData then
+							local counts = kokusenCounts[runData] or {}
+							kokusenCounts[runData] = counts
+							local count = (counts[slotIdx] or 0) + 1
+							counts[slotIdx] = count % 3
+							hitLabel = "Kokusen " .. count .. "/3"
+							mainDamage = applyPilotDamage(runData, targetModel, targetHum, if count == 3 then math.round(finalDmg * 1.5) else finalDmg, now)
+							if count == 3 then
+								for _, enemy in enemies do
+									local root = enemy:FindFirstChild("HumanoidRootPart")
+									local hum = enemy:FindFirstChildOfClass("Humanoid")
+									if enemy ~= targetModel and root and root:IsA("BasePart") and hum and hum.Health > 0 and (root.Position-castEnd).Magnitude <= (card.aoeRadius or 7) * mods.RangeMult then
+										hum:TakeDamage(math.round(finalDmg * 0.5))
+									end
+								end
+							end
+						elseif card.cardId == "megumi" then
+							mainDamage = applyPilotDamage(runData, targetModel, targetHum, finalDmg, now)
+							local visited = { [targetModel] = true }
+							local previous = castEnd
+							for jump = 1, 2 do
+								local bestDistance = 14 * mods.RangeMult
+								local nextEnemy: Model? = nil
+								local nextHum: Humanoid? = nil
+								local endpoint = previous
+								for _, enemy in enemies do
+									local root = enemy:FindFirstChild("HumanoidRootPart")
+									local hum = enemy:FindFirstChildOfClass("Humanoid")
+									if not visited[enemy] and root and root:IsA("BasePart") and hum and hum.Health > 0 then
+										local distance = (root.Position - previous).Magnitude
+										if distance <= bestDistance then
+											bestDistance, nextEnemy, nextHum, endpoint = distance, enemy, hum, root.Position
+										end
+									end
+								end
+								if not nextEnemy or not nextHum then break end
+								visited[nextEnemy] = true
+								applyPilotDamage(runData, nextEnemy, nextHum, math.round(finalDmg * 0.7^jump), now)
+								Remotes.GetEvent("AutoCastVFX"):FireAllClients({origin = previous, target = endpoint, style = "Ranged", color = card.vfxColor, skillName = card.skillName})
+								previous = endpoint
+							end
+						elseif card.cardId == "sasuke" then
 							local damage = if targetHum.Health <= targetHum.MaxHealth * 0.30 then math.round(finalDmg * 1.5) else finalDmg
 							mainDamage = applyPilotDamage(runData, targetModel, targetHum, damage, now)
 						elseif card.cardId == "itachi" then
@@ -549,7 +656,7 @@ function AutoCastService.Init()
 						end
 						Remotes.GetEvent("DamageNumberVFX"):FireClient(player, {
 							position = targetRoot.Position + Vector3.new(0, 2.2, 0),
-							text = if isCrit then `💥 {mainDamage}!` else `{mainDamage}`,
+							text = if hitLabel then `{hitLabel} · {mainDamage}` elseif isCrit then `💥 {mainDamage}!` else `{mainDamage}`,
 							isCrit = isCrit,
 							isReward = false,
 						})
